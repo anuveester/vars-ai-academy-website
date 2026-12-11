@@ -1,0 +1,1 @@
+# vars-ai-academy-website
