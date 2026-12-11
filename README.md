@@ -23,7 +23,7 @@ This repository is a static site. In Cloudflare Pages choose **Connect to Git**,
 - Production branch: `main`
 - Framework preset: `None`
 - Build command: leave empty (or `exit 0` if the dashboard requires a command)
-- Build output directory: `/` (repository root)
+- Build output directory: `.` (repository root)
 
 Cloudflare Pages will publish the site at a `*.pages.dev` URL, subject to the project name being available.
 
