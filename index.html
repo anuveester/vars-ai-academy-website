@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#080b16">
-  <meta name="description" content="VARS AI Academy — Learn AI. Build Anything. Practical AI learning, app-building courses and project mentorship.">
-  <title>VARS AI Academy | Learn AI. Build Anything.</title>
+  <meta name="description" content="Build your first app with AI in a live, practical VARS AI Academy webinar. Sunday, 13 December 2026 at 12:00 PM IST.">
+  <title>Build Your First App with AI | VARS AI Academy</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -15,122 +15,161 @@
 <body>
   <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
   <header class="site-header">
-    <a class="brand" href="index.html" aria-label="VARS AI Academy home">
+    <a class="brand" href="#home" aria-label="VARS AI Academy home">
       <span class="brand-mark">V</span><span class="brand-copy"><b>VARS <i>AI</i></b><small>ACADEMY</small></span>
     </a>
-    <button class="menu-toggle" aria-label="Toggle navigation" aria-expanded="false">☰</button>
-    <nav class="main-nav">
-      <a href="#home">Home</a><a href="#about">About</a><a href="#programs">Programs</a><a href="#faq">FAQ</a><a href="#contact">Contact</a>
+    <button class="menu-toggle" aria-label="Open navigation" aria-expanded="false">☰</button>
+    <nav class="main-nav" aria-label="Main navigation">
+      <a href="#home">Home</a><a href="#webinar">Webinar</a><a href="#build">What You'll Build</a><a href="#faq">FAQ</a><a href="#registration">Register</a>
     </nav>
-    <a class="button button-small button-primary header-cta" href="#programs">Explore Programs <span>↗</span></a>
+    <a class="button button-small button-primary header-cta" href="#registration">Webinar Details <span>↗</span></a>
   </header>
 
-  <main>
-    <section class="hero section-shell" id="home">
-      <div class="hero-copy">
-        <div class="eyebrow"><span class="pulse"></span> PRACTICAL AI LEARNING ACADEMY</div>
-        <h1>Learn AI.<br><span class="gradient-text">Build Anything.</span></h1>
-        <p class="hero-lede">Turn your ideas into real applications. Learn AI tools, build practical projects, and create something of your own.</p>
-        <div class="hero-actions"><a class="button button-primary" href="#programs">Explore Programs <span>↗</span></a><a class="button button-ghost" href="#about">Discover VARS AI</a></div>
-        <div class="hero-proof"><div><strong>01</strong><span>Learn</span></div><div><strong>02</strong><span>Build</span></div><div><strong>03</strong><span>Create</span></div></div>
+  <main id="home">
+    <section class="hero-carousel" aria-label="VARS AI webinar highlights">
+      <div class="carousel-track">
+        <article class="hero-slide is-active" data-slide="0">
+          <img class="slide-image" src="https://images.unsplash.com/photo-1758270705317-3ef6142d306f?auto=format&fit=crop&fm=jpg&q=82&w=1800" alt="A diverse group of learners smiling and collaborating around a laptop">
+          <div class="slide-shade"></div>
+          <div class="slide-copy">
+            <span class="eyebrow"><span class="pulse"></span> FIRST APP BUILDING LIVE WEBINAR</span>
+            <h1>Your idea.<br><span class="gradient-text">Your first app.</span></h1>
+            <p>See how an idea can become a working application with AI-assisted, step-by-step practical learning.</p>
+            <div class="slide-pills"><span>Live & Practical</span><span>Build Along</span><span>Hindi + English</span></div>
+            <a class="button button-primary" href="#registration">Explore the Webinar <span>↗</span></a>
+          </div>
+          <div class="slide-index">01 <i>/</i> 03</div>
+        </article>
+        <article class="hero-slide" data-slide="1">
+          <img class="slide-image" src="https://images.unsplash.com/photo-1778489769184-45868633c527?auto=format&fit=crop&fm=jpg&q=82&w=1800" alt="A teacher guiding learners during a computer-based practical session" loading="lazy">
+          <div class="slide-shade"></div>
+          <div class="slide-copy">
+            <span class="eyebrow"><span class="pulse"></span> LEARN BY DOING</span>
+            <h2>Don't just watch.<br><span class="gradient-text">Build it yourself.</span></h2>
+            <p>Follow a live build, understand each step, and see the pieces of a real application come together.</p>
+            <div class="slide-pills"><span>Practical Session</span><span>Real App Project</span><span>Guided Learning</span></div>
+            <a class="button button-primary" href="#build">See What You'll Build <span>↗</span></a>
+          </div>
+          <div class="slide-index">02 <i>/</i> 03</div>
+        </article>
+        <article class="hero-slide" data-slide="2">
+          <img class="slide-image" src="https://images.unsplash.com/photo-1753545975907-dcb51efdd0d5?auto=format&fit=crop&fm=jpg&q=82&w=1800" alt="A focused learner working on code on a laptop in a modern workspace" loading="lazy">
+          <div class="slide-shade"></div>
+          <div class="slide-copy">
+            <span class="eyebrow"><span class="pulse"></span> START WITH ONE IDEA</span>
+            <h2>From curious learner<br>to <span class="gradient-text">confident creator.</span></h2>
+            <p>You don't need to know everything before you begin. Start with one useful app and learn through the process.</p>
+            <div class="slide-pills"><span>One Practical Project</span><span>Step by Step</span><span>Build Confidence</span></div>
+            <a class="button button-primary" href="#registration">Join the Live Webinar <span>↗</span></a>
+          </div>
+          <div class="slide-index">03 <i>/</i> 03</div>
+        </article>
       </div>
-      <div class="hero-visual" aria-label="Abstract illustration representing AI and application building">
-        <div class="visual-orbit orbit-a"></div><div class="visual-orbit orbit-b"></div>
-        <div class="visual-core"><div class="core-chip">AI</div><div class="core-lines"><span></span><span></span><span></span></div></div>
-        <div class="float-card float-top"><span class="mini-icon">⌘</span><span><b>Ideas → Apps</b><small>Build with AI</small></span></div>
-        <div class="float-card float-bottom"><span class="mini-icon cyan">✦</span><span><b>Learn by doing</b><small>Practical projects</small></span></div>
-        <div class="visual-caption">FROM IDEA TO IMPACT</div>
+      <button class="carousel-arrow carousel-prev" type="button" aria-label="Previous slide">‹</button>
+      <button class="carousel-arrow carousel-next" type="button" aria-label="Next slide">›</button>
+      <div class="carousel-dots" role="group" aria-label="Choose a slide">
+        <button class="carousel-dot is-active" type="button" aria-label="Show slide 1" aria-current="true"></button>
+        <button class="carousel-dot" type="button" aria-label="Show slide 2"></button>
+        <button class="carousel-dot" type="button" aria-label="Show slide 3"></button>
       </div>
     </section>
 
-    <section class="trust-strip section-shell" aria-label="Learning approach">
-      <div><span class="strip-icon">◈</span><b>Practical learning</b><small>Learn by building</small></div>
-      <div><span class="strip-icon">⌘</span><b>Hands-on projects</b><small>Turn concepts into apps</small></div>
-      <div><span class="strip-icon">✧</span><b>Live guidance</b><small>Learn with a mentor</small></div>
+    <section class="event-ribbon section-shell" aria-label="Webinar details">
+      <div class="event-item"><span class="event-icon">▦</span><div><small>DATE</small><b>Sunday, 13 December 2026</b></div></div>
+      <div class="event-item"><span class="event-icon">◷</span><div><small>TIME</small><b>12:00 PM IST</b></div></div>
+      <div class="event-item"><span class="event-icon">⌁</span><div><small>FORMAT</small><b>Live Online Webinar</b></div></div>
+      <div class="event-item event-price"><span class="event-icon">₹</span><div><small>WEBINAR FEE</small><b>₹399</b></div></div>
     </section>
 
-    <section class="section section-shell" id="about">
-      <div class="section-heading">
-        <span class="section-kicker">THE VARS AI APPROACH</span>
-        <h2>Technology is changing.<br><span class="gradient-text">Your ability to build should too.</span></h2>
-        <p>VARS AI Academy focuses on practical learning. Explore AI-assisted workflows, understand how applications come together, and develop through real projects.</p>
+    <section class="section section-shell intro-section" id="webinar">
+      <div class="intro-copy">
+        <span class="section-kicker">YOUR FIRST BUILD WITH VARS AI</span>
+        <h2>Learn the process.<br><span class="gradient-text">Create something real.</span></h2>
+        <p class="section-lede">This is not just an AI tools introduction. It is a live, practical app-building session where we work towards creating a Smart Daily Planner together.</p>
+        <div class="intro-points">
+          <div><span class="check">✓</span><span><b>Watch the app take shape</b><small>Understand the flow from idea to working interface.</small></span></div>
+          <div><span class="check">✓</span><span><b>Follow the practical steps</b><small>Build along instead of only watching a presentation.</small></span></div>
+          <div><span class="check">✓</span><span><b>Learn in Hindi + English</b><small>Simple explanations with familiar technical terms.</small></span></div>
+        </div>
       </div>
-      <div class="feature-grid">
-        <article class="feature-card"><span class="feature-icon violet">✦</span><h3>Learn practically</h3><p>Understand tools and workflows through guided, hands-on sessions.</p></article>
-        <article class="feature-card"><span class="feature-icon blue">⌘</span><h3>Build real projects</h3><p>Apply what you learn by creating useful applications step by step.</p></article>
-        <article class="feature-card"><span class="feature-icon pink">↗</span><h3>Keep creating</h3><p>Strengthen your skills through experimentation, iteration and practice.</p></article>
+      <div class="intro-visual">
+        <div class="visual-glow"></div>
+        <div class="planner-window">
+          <div class="window-bar"><span></span><span></span><span></span><b>SMART DAILY PLANNER</b></div>
+          <div class="planner-head"><div><small>YOUR DAY, IN CONTROL</small><strong>Today's Tasks</strong></div><span class="planner-add">+</span></div>
+          <div class="planner-task done"><span>✓</span><div><b>Review daily goals</b><small>Completed</small></div></div>
+          <div class="planner-task"><span></span><div><b>Work on my project</b><small>Pending</small></div></div>
+          <div class="planner-task"><span></span><div><b>Learn something new</b><small>Pending</small></div></div>
+          <div class="planner-footer"><span>All tasks</span><span>Pending</span><span>Completed</span></div>
+        </div>
+        <div class="floating-note"><span>✦</span><b>Idea → Working App</b><small>One practical build</small></div>
       </div>
     </section>
 
-    <section class="section programs-section" id="programs">
+    <section class="section build-section" id="build">
       <div class="section-shell">
         <div class="section-heading centered">
-          <span class="section-kicker">LEARNING PROGRAMS</span>
-          <h2>Choose your <span class="gradient-text">learning path.</span></h2>
-          <p>Start with a practical introduction or choose a deeper guided learning experience.</p>
+          <span class="section-kicker">THE PROJECT</span>
+          <h2>What will you <span class="gradient-text">build?</span></h2>
+          <p>We will work on a Smart Daily Planner — a simple app to organise everyday tasks.</p>
         </div>
-        <div class="program-grid">
-          <article class="program-card">
-            <div class="program-top"><span class="program-label label-cyan">GET STARTED</span><span class="program-symbol">▶</span></div>
-            <h3>First App Building Webinar</h3>
-            <p>A live practical session to build your first app with AI assistance. <strong class="session-detail">Sunday, 13 December 2026 · 12:00 PM IST</strong></p>
-            <div class="price">₹399 <small>/ session</small></div>
-            <ul><li>Live practical session</li><li>Build-along learning</li><li>Laptop or desktop required</li></ul>
-            <a class="button button-outline" href="#contact">Enquiry / Register <span>↗</span></a>
-          </article>
-          <article class="program-card featured-card">
-            <div class="popular-tag">POPULAR PROGRAM</div>
-            <div class="program-top"><span class="program-label label-violet">GO DEEPER</span><span class="program-symbol violet-symbol">⌘</span></div>
-            <h3>One-Month App Building Course</h3>
-            <p>A structured month of live classes and practical project learning.</p>
-            <div class="price">₹3,999 <small>/ course</small></div><p class="early-note">Early enrolment: ₹3,599 within 48 hours after the webinar.</p>
-            <ul><li>8 live classes over one month</li><li>Twice weekly · 90 minutes each</li><li>Practical app-building focus</li></ul>
-            <a class="button button-primary" href="#contact">Enquire about course <span>↗</span></a>
-          </article>
-          <article class="program-card">
-            <div class="program-top"><span class="program-label label-pink">PERSONAL GUIDANCE</span><span class="program-symbol pink-symbol">✧</span></div>
-            <h3>Custom Project Mentorship</h3>
-            <p>Guidance to plan and develop an approved minimum viable product (MVP).</p>
-            <div class="price">₹5,999 <small>/ program</small></div>
-            <ul><li>Project-focused guidance</li><li>MVP planning support</li><li>Scope agreed before enrolment</li></ul>
-            <a class="button button-outline" href="#contact">Discuss your project <span>↗</span></a>
-          </article>
+        <div class="build-grid">
+          <article class="build-card"><span class="build-icon purple-icon">＋</span><h3>Add, Edit & Delete</h3><p>Create tasks, update details and remove tasks you no longer need.</p><span class="build-step">01 / MANAGE TASKS</span></article>
+          <article class="build-card"><span class="build-icon cyan-icon">✓</span><h3>Mark Tasks Complete</h3><p>Track what you have finished and what still needs attention.</p><span class="build-step">02 / TRACK PROGRESS</span></article>
+          <article class="build-card"><span class="build-icon blue-icon">▤</span><h3>Pending & Completed Views</h3><p>See your to-do list clearly with separate task views.</p><span class="build-step">03 / STAY ORGANISED</span></article>
+          <article class="build-card"><span class="build-icon pink-icon">⌁</span><h3>Save Your Tasks</h3><p>Keep tasks saved in the browser using local storage.</p><span class="build-step">04 / KEEP YOUR DATA</span></article>
+          <article class="build-card"><span class="build-icon gold-icon">▣</span><h3>Responsive Interface</h3><p>Build a layout designed to work across desktop and mobile screens.</p><span class="build-step">05 / MAKE IT USABLE</span></article>
+          <article class="build-card optional-card"><span class="build-icon cyan-icon">↗</span><h3>Installable PWA</h3><p>Installability may be explored if time permits and the feature is tested successfully.</p><span class="build-step">OPTIONAL / TIME PERMITTING</span></article>
         </div>
-        <p class="program-note">Program details, schedule, prerequisites and availability are confirmed before enrolment. No payment is collected through this demo website.</p>
       </div>
     </section>
 
-    <section class="section section-shell" id="why-vars">
-      <div class="why-panel">
-        <div><span class="section-kicker">WHY VARS AI</span><h2>Less theory-only.<br><span class="gradient-text">More learning by building.</span></h2><p>Our learning experience is designed around practical work, clear explanations and the confidence that comes from making something yourself.</p></div>
-        <div class="why-points"><div><span>01</span><b>Practical-first sessions</b></div><div><span>02</span><b>Guided project work</b></div><div><span>03</span><b>Hindi + English technical language</b></div><div><span>04</span><b>Founder-led learning</b></div></div>
+    <section class="section section-shell pathway-section">
+      <div class="pathway-panel">
+        <div><span class="section-kicker">COME READY TO CREATE</span><h2>Bring your laptop.<br><span class="gradient-text">Bring your curiosity.</span></h2><p>This is a hands-on online session. You will need a laptop or desktop and a reliable internet connection to follow the build.</p></div>
+        <div class="ready-list"><div><span>01</span><b>Laptop or desktop</b><small>Required for the practical build</small></div><div><span>02</span><b>Internet connection</b><small>To join the live online session</small></div><div><span>03</span><b>Ready to try</b><small>Follow the steps and build along</small></div></div>
       </div>
     </section>
 
     <section class="section faq-section" id="faq">
       <div class="section-shell faq-layout">
-        <div class="section-heading"><span class="section-kicker">QUICK ANSWERS</span><h2>Frequently asked <span class="gradient-text">questions.</span></h2><p>Some useful details before you get started.</p></div>
+        <div class="section-heading"><span class="section-kicker">QUICK ANSWERS</span><h2>Before you <span class="gradient-text">join.</span></h2><p>Important details about the first VARS AI app-building webinar.</p></div>
         <div class="faq-list">
-          <details><summary>Do I need prior coding experience?<span>+</span></summary><p>Program prerequisites vary. Share your current experience with us before enrolment so we can guide you to the appropriate program.</p></details>
-          <details><summary>What device do I need for the webinar?<span>+</span></summary><p>A laptop or desktop is required for the current app-building webinar. A mobile phone alone is not sufficient for the hands-on build.</p></details>
-          <details><summary>How is the one-month course structured?<span>+</span></summary><p>The course includes 8 live classes over one month, held twice a week. Each class is 90 minutes.</p></details>
-          <details><summary>Is payment available on this website?<span>+</span></summary><p>Not yet. This website is an information and enquiry site. Enrolment and payment instructions will be shared after the relevant process is confirmed.</p></details>
+          <details><summary>When is the webinar?<span>+</span></summary><p>Sunday, 13 December 2026, at 12:00 PM IST. It will be conducted live online.</p></details>
+          <details><summary>How much does it cost?<span>+</span></summary><p>The fee for this First App Building Live Practical Webinar is ₹399.</p></details>
+          <details><summary>What will we build?<span>+</span></summary><p>We will work on a Smart Daily Planner with add, edit and delete tasks, completed status, pending/completed views, browser storage and a responsive interface.</p></details>
+          <details><summary>Do I need a laptop?<span>+</span></summary><p>Yes. A laptop or desktop is required for the hands-on practical session. A mobile phone alone is not sufficient for the build.</p></details>
+          <details><summary>How long is the session?<span>+</span></summary><p>Plan for approximately 2 to 2.5 hours. Optional PWA installability work will only be covered if time permits and it can be tested.</p></details>
         </div>
       </div>
     </section>
 
-    <section class="section section-shell" id="contact">
-      <div class="contact-panel">
-        <div><span class="section-kicker">YOUR NEXT STEP</span><h2>Have an idea?<br><span class="gradient-text">Let's explore it.</span></h2><p>Contact VARS AI Academy for program details, upcoming schedules and enrolment information.</p></div>
-        <div class="contact-action"><p class="contact-placeholder">Official WhatsApp number and email will be published here after confirmation.</p><a class="button button-primary" href="mailto:CONTACT_EMAIL_PLACEHOLDER?subject=VARS%20AI%20Academy%20Enquiry" id="email-link">Email enquiry <span>↗</span></a><small>Replace the placeholder email before publishing.</small></div>
+    <section class="section section-shell registration-section" id="registration">
+      <div class="registration-panel">
+        <div class="registration-main">
+          <span class="section-kicker">YOUR FIRST APP STARTS HERE</span>
+          <h2>Ready to turn an idea<br>into <span class="gradient-text">your first app?</span></h2>
+          <p>Join the VARS AI First App Building Live Practical Webinar.</p>
+          <div class="registration-details"><span>▦ Sunday, 13 December 2026</span><span>◷ 12:00 PM IST</span><span>⌁ Live Online</span></div>
+        </div>
+        <div class="registration-price">
+          <small>ONE-TIME WEBINAR FEE</small>
+          <strong>₹399</strong>
+          <p>Approx. 2–2.5 hours · Laptop/Desktop required</p>
+          <a class="button button-primary register-cta" href="#registration-help">Get Registration Details <span>↗</span></a>
+        </div>
+      </div>
+      <div class="registration-help" id="registration-help">
+        <div><b>Registration link</b><p>The official Google Form link will be connected here. Please use only the official VARS AI registration and payment instructions.</p></div>
+        <span class="status-pill"><i></i> Form link to be added</span>
       </div>
     </section>
   </main>
 
   <footer class="site-footer">
     <div class="footer-main section-shell">
-      <div class="footer-brand"><a class="brand" href="#home"><span class="brand-mark">V</span><span class="brand-copy"><b>VARS <i>AI</i></b><small>ACADEMY</small></span></a><p>Learn AI. Build Anything.</p></div>
-      <div class="footer-links"><b>Explore</b><a href="#about">About</a><a href="#programs">Programs & Pricing</a><a href="#faq">FAQ</a><a href="#contact">Contact</a></div>
+      <div class="footer-brand"><a class="brand" href="#home"><span class="brand-mark">V</span><span class="brand-copy"><b>VARS <i>AI</i></b><small>ACADEMY</small></span></a><p>Learn AI. Build Anything.</p><small class="footer-note">One webinar. One real project. A first step into building with AI.</small></div>
+      <div class="footer-links"><b>Webinar</b><a href="#webinar">About the session</a><a href="#build">What you'll build</a><a href="#registration">Registration details</a><a href="#faq">FAQ</a></div>
       <div class="footer-links"><b>Information</b><a href="terms.html">Terms & Conditions</a><a href="privacy.html">Privacy Policy</a><a href="refund.html">Cancellation & Refund</a></div>
     </div>
     <div class="footer-bottom section-shell"><span>© <span id="year"></span> VARS AI Academy. All rights reserved.</span><span>Learn AI. Build Anything.</span></div>
