@@ -1,39 +1,48 @@
-# VARS AI Academy Website
+# VARS AI Academy — First Webinar Website
 
-A responsive, static website for **VARS AI Academy**.
+A responsive static site for the **VARS AI First App Building Live Practical Webinar**.
 
-**Brand tagline:** Learn AI. Build Anything.
+- **Brand:** VARS AI Academy
+- **Tagline:** Learn AI. Build Anything.
+- **Webinar:** First App Building Live Practical Webinar
+- **Date/time:** Sunday, 13 December 2026 · 12:00 PM IST
+- **Fee:** ₹399
+- **Format:** Live online
+- **Duration:** Approximately 2–2.5 hours
+- **Device:** Laptop or desktop required
+- **Practical project:** Smart Daily Planner
 
-## Design
-- Approved direction: Professional layout + dark background
-- Deep navy / charcoal surfaces
-- Purple and electric-blue accents
-- Responsive desktop and mobile layouts
-- Plain HTML, CSS and JavaScript; no build command or paid dependencies
+## Project outcomes planned
+- Add, edit and delete tasks
+- Mark tasks complete
+- Pending and completed task views
+- Save tasks in browser local storage
+- Responsive interface
+- PWA installability only if time permits and the feature is tested successfully
 
-## Programs currently displayed
-- First App Building Webinar — ₹399
-- One-Month App Building Course — ₹3,999 (8 live classes over one month, twice weekly, 90 minutes each)
-- Custom Project Mentorship — ₹5,999
+## Implementation
+Plain HTML, CSS and JavaScript. No build command, package install or paid dependency is required.
 
-Program schedules, scope, availability and prerequisites are to be confirmed before enrolment.
-
-## Deploy to Cloudflare Pages
-This repository is a static site. In Cloudflare Pages choose **Connect to Git**, select this repository and use:
+## Cloudflare Pages
 - Production branch: `main`
 - Framework preset: `None`
-- Build command: leave empty (or `exit 0` if the dashboard requires a command)
+- Build command: blank
 - Build output directory: `.` (repository root)
 
-Cloudflare Pages will publish the site at a `*.pages.dev` URL, subject to the project name being available.
+GitHub commits to `main` trigger automatic Cloudflare Pages deployments.
 
-## Before public launch — required
-1. Replace the contact email placeholder and add verified WhatsApp/phone details.
-2. Confirm legal operator name, business address and business/contact details.
-3. Review and finalize Terms, Privacy and Cancellation & Refund policies. Current legal pages are **draft templates**, not finalized legal commitments.
-4. Verify all program schedules and availability.
-5. Add a real registration and payment flow only after it has been tested and the payment provider has approved the website/account.
-6. Do not describe Razorpay approval or merchant verification as complete until confirmed by Razorpay.
+## Before promoting / submitting to a payment provider
+1. Connect the official Google Form URL to the Register CTA.
+2. Add verified WhatsApp/email/contact details.
+3. Finalize the legal operator name, address and policy wording.
+4. Review the Terms, Privacy and Cancellation & Refund drafts.
+5. Verify the webinar schedule, registration, payment and confirmation process.
+6. Do not claim payment provider approval until it is explicitly confirmed.
+
+## Image credits
+- Learner collaboration photo: Vitaly Gariev, Unsplash License.
+- Guided learning photo: Poddar Group of Institutions, Unsplash License.
+- Coding workspace photo: Chirayu Trivedi, Unsplash License.
 
 ## Local preview
-Open `index.html` in a browser. No package installation is required.
+Open `index.html` in a browser.
