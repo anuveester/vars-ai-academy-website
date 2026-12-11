@@ -39,10 +39,10 @@ GitHub commits to `main` trigger automatic Cloudflare Pages deployments.
 5. Verify the webinar schedule, registration, payment and confirmation process.
 6. Do not claim payment provider approval until it is explicitly confirmed.
 
-## Image credits
-- Learner collaboration photo: Vitaly Gariev, Unsplash License.
-- Guided learning photo: Poddar Group of Institutions, Unsplash License.
-- Coding workspace photo: Chirayu Trivedi, Unsplash License.
+## Photo credits
+- Collaborative student group: Vitaly Gariev — [Unsplash photo](https://unsplash.com/photos/diverse-group-of-students-collaborating-around-a-laptop--X4Qx4_4iMU), Unsplash License.
+- Instructor guiding learners: Poddar Group of Institutions — [Unsplash photo](https://unsplash.com/photos/teacher-guiding-students-on-computer-in-classroom-ereEoYDIl20), Unsplash License.
+- Learner studying at home: Vitaly Gariev — [Unsplash photo](https://unsplash.com/photos/young-woman-working-on-a-laptop-at-home-WrevB3gLLBs), Unsplash License.
 
 ## Local preview
 Open `index.html` in a browser.
