@@ -46,3 +46,6 @@ GitHub commits to `main` trigger automatic Cloudflare Pages deployments.
 
 ## Local preview
 Open `index.html` in a browser.
+
+## Cloudflare deployment trigger
+This commit confirms the GitHub repository-access update for Cloudflare Pages. The production site should deploy from the latest `main` branch commit.
