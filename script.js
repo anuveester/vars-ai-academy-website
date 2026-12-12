@@ -72,3 +72,130 @@ if (year) year.textContent = new Date().getFullYear();
 
 // The registration CTA currently scrolls to the registration area. The official Google
 // Form URL will be connected once the verified public form link is supplied.
+
+
+// Razorpay Standard Checkout. Orders and payment verification are handled server-side.
+const paymentForm = document.querySelector('#razorpay-registration-form');
+const payButton = document.querySelector('#razorpay-pay-button');
+const paymentStatus = document.querySelector('#payment-status');
+const paymentSuccess = document.querySelector('#payment-success');
+const verifiedPaymentId = document.querySelector('#verified-payment-id');
+const postPaymentLink = document.querySelector('#post-payment-registration-link');
+
+let paymentConfig = null;
+
+async function loadPaymentConfig() {
+  if (!paymentForm || !payButton || !paymentStatus) return;
+  try {
+    const response = await fetch('/api/config', { headers: { Accept: 'application/json' } });
+    paymentConfig = await response.json();
+    const formUrl = paymentConfig.registrationFormUrl || '';
+    const validFormUrl = formUrl.startsWith('https://docs.google.com/forms/') || formUrl.startsWith('https://forms.gle/');
+    if (paymentConfig.paymentReady && paymentConfig.keyId && validFormUrl) {
+      payButton.disabled = false;
+      payButton.textContent = 'Pay ₹399 Securely with Razorpay';
+      paymentStatus.textContent = 'Complete your details, pay securely, then submit the official Google Form to finish enrolment.';
+    } else {
+      payButton.disabled = true;
+      payButton.textContent = 'Payment setup in progress';
+      paymentStatus.textContent = 'Online payment will open after Razorpay credentials and the official registration form are connected. Please do not pay to any unofficial account.';
+    }
+  } catch {
+    payButton.disabled = true;
+    paymentStatus.textContent = 'Payment setup is temporarily unavailable. Please try again later.';
+  }
+}
+
+if (paymentForm) {
+  loadPaymentConfig();
+  paymentForm.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (!paymentConfig || !paymentConfig.paymentReady || !paymentConfig.registrationFormUrl) {
+      paymentStatus.textContent = 'Payment is not configured yet. Please do not send money to any unofficial account.';
+      return;
+    }
+    if (typeof window.Razorpay !== 'function') {
+      paymentStatus.textContent = 'Razorpay Checkout could not be loaded. Check your internet connection and try again.';
+      return;
+    }
+
+    const formData = new FormData(paymentForm);
+    const customer = {
+      name: String(formData.get('name') || '').trim(),
+      email: String(formData.get('email') || '').trim(),
+      whatsapp: String(formData.get('whatsapp') || '').trim()
+    };
+
+    payButton.disabled = true;
+    payButton.textContent = 'Creating secure order…';
+    paymentStatus.textContent = 'Connecting securely to Razorpay. Do not refresh this page.';
+    paymentSuccess.hidden = true;
+
+    try {
+      const orderResponse = await fetch('/api/create-order', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify(customer)
+      });
+      const order = await orderResponse.json();
+      if (!orderResponse.ok || !order.orderId || !order.keyId) {
+        throw new Error(order.error || 'Unable to create a payment order.');
+      }
+
+      const checkout = new window.Razorpay({
+        key: order.keyId,
+        amount: order.amount,
+        currency: order.currency,
+        name: 'VARS AI Academy',
+        description: 'First App Building Live Practical Webinar – 20 Dec 2026',
+        order_id: order.orderId,
+        prefill: { name: customer.name, email: customer.email, contact: customer.whatsapp },
+        notes: { webinar: 'VARS AI Webinar' },
+        theme: { color: '#8b63f6' },
+        handler: async response => {
+          paymentStatus.textContent = 'Payment received by Checkout. Verifying it securely with Razorpay…';
+          try {
+            const verifyResponse = await fetch('/api/verify-payment', {
+              method: 'POST',
+              headers: { 'content-type': 'application/json', Accept: 'application/json' },
+              body: JSON.stringify(response)
+            });
+            const verified = await verifyResponse.json();
+            if (!verifyResponse.ok || !verified.verified) {
+              throw new Error(verified.error || 'Payment verification is pending. Please contact support before retrying.');
+            }
+            verifiedPaymentId.textContent = verified.paymentId;
+            postPaymentLink.href = verified.registrationFormUrl;
+            postPaymentLink.hidden = !verified.registrationFormUrl;
+            paymentSuccess.hidden = false;
+            paymentStatus.textContent = 'Your Razorpay payment is verified and captured. Complete the Google Form to finish enrolment.';
+            payButton.textContent = 'Payment verified';
+          } catch (error) {
+            paymentStatus.textContent = error.message || 'We could not verify the payment automatically. Do not pay again until the status is checked in Razorpay.';
+            payButton.disabled = false;
+            payButton.textContent = 'Check payment status before retrying';
+          }
+        },
+        modal: {
+          ondismiss: () => {
+            if (!paymentSuccess.hidden) return;
+            paymentStatus.textContent = 'Checkout closed. No payment confirmation was received. You can try again.';
+            payButton.disabled = false;
+            payButton.textContent = 'Pay ₹399 Securely with Razorpay';
+          }
+        }
+      });
+      checkout.on('payment.failed', response => {
+        paymentStatus.textContent = response?.error?.description || 'Payment did not complete. Check Razorpay before retrying.';
+        payButton.disabled = false;
+        payButton.textContent = 'Try payment again';
+      });
+      checkout.open();
+      payButton.textContent = 'Razorpay Checkout opened';
+    } catch (error) {
+      paymentStatus.textContent = error.message || 'Could not start checkout. Please try again.';
+      payButton.disabled = false;
+      payButton.textContent = 'Pay ₹399 Securely with Razorpay';
+    }
+  });
+}
