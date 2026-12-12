@@ -172,8 +172,10 @@ if (paymentForm) {
             payButton.textContent = 'Payment verified';
           } catch (error) {
             paymentStatus.textContent = error.message || 'We could not verify the payment automatically. Do not pay again until the status is checked in Razorpay.';
-            payButton.disabled = false;
-            payButton.textContent = 'Check payment status before retrying';
+            // A payment may have been captured even if verification could not complete.
+            // Keep checkout locked to prevent an accidental duplicate payment.
+            payButton.disabled = true;
+            payButton.textContent = 'Payment check required';
           }
         },
         modal: {
