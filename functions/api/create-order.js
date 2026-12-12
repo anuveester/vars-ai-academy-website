@@ -6,7 +6,9 @@ const json = (data, status = 200) => new Response(JSON.stringify(data), {
 const clean = (value, max) => String(value || "").trim().replace(/[<>]/g, "").slice(0, max);
 
 export async function onRequestPost({ request, env }) {
-  if (!env.RAZORPAY_KEY_ID || !env.RAZORPAY_KEY_SECRET) {
+  const formUrl = env.REGISTRATION_FORM_URL || "";
+  const validFormUrl = formUrl.startsWith("https://docs.google.com/forms/") || formUrl.startsWith("https://forms.gle/");
+  if (!env.RAZORPAY_KEY_ID || !env.RAZORPAY_KEY_SECRET || !validFormUrl) {
     return json({ error: "Online payment is not configured yet. Please try again later." }, 503);
   }
 
