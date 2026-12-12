@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#080b16">
-  <meta name="description" content="Build your first app with AI in a live, practical VARS AI Academy webinar. Sunday, 13 December 2026 at 12:00 PM IST.">
+  <meta name="description" content="Build your first app with AI in a live, practical VARS AI Academy webinar. Sunday, 20 December 2026 at 11:00 AM IST.">
   <title>Build Your First App with AI | VARS AI Academy</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -16,7 +16,7 @@
   <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
   <header class="site-header">
     <a class="brand" href="#home" aria-label="VARS AI Academy home">
-      <span class="brand-mark">V</span><span class="brand-copy"><b>VARS <i>AI</i></b><small>ACADEMY</small></span>
+      <img class="brand-logo" src="assets/vars-ai-logo.svg" alt="VARS AI Academy — Learn AI. Build Anything.">
     </a>
     <button class="menu-toggle" aria-label="Open navigation" aria-expanded="false">☰</button>
     <nav class="main-nav" aria-label="Main navigation">
@@ -75,8 +75,8 @@
     </section>
 
     <section class="event-ribbon section-shell" aria-label="Webinar details">
-      <div class="event-item"><span class="event-icon">▦</span><div><small>DATE</small><b>Sunday, 13 December 2026</b></div></div>
-      <div class="event-item"><span class="event-icon">◷</span><div><small>TIME</small><b>12:00 PM IST</b></div></div>
+      <div class="event-item"><span class="event-icon">▦</span><div><small>DATE</small><b>Sunday, 20 December 2026</b></div></div>
+      <div class="event-item"><span class="event-icon">◷</span><div><small>TIME</small><b>11:00 AM IST</b></div></div>
       <div class="event-item"><span class="event-icon">⌁</span><div><small>FORMAT</small><b>Live Online Webinar</b></div></div>
       <div class="event-item event-price"><span class="event-icon">₹</span><div><small>WEBINAR FEE</small><b>₹399</b></div></div>
     </section>
@@ -135,7 +135,7 @@
       <div class="section-shell faq-layout">
         <div class="section-heading"><span class="section-kicker">QUICK ANSWERS</span><h2>Before you <span class="gradient-text">join.</span></h2><p>Important details about the first VARS AI app-building webinar.</p></div>
         <div class="faq-list">
-          <details><summary>When is the webinar?<span>+</span></summary><p>Sunday, 13 December 2026, at 12:00 PM IST. It will be conducted live online.</p></details>
+          <details><summary>When is the webinar?<span>+</span></summary><p>Sunday, 20 December 2026, at 11:00 AM IST. It will be conducted live online.</p></details>
           <details><summary>How much does it cost?<span>+</span></summary><p>The fee for this First App Building Live Practical Webinar is ₹399.</p></details>
           <details><summary>What will we build?<span>+</span></summary><p>We will work on a Smart Daily Planner with add, edit and delete tasks, completed status, pending/completed views, browser storage and a responsive interface.</p></details>
           <details><summary>Do I need a laptop?<span>+</span></summary><p>Yes. A laptop or desktop is required for the hands-on practical session. A mobile phone alone is not sufficient for the build.</p></details>
@@ -150,25 +150,39 @@
           <span class="section-kicker">YOUR FIRST APP STARTS HERE</span>
           <h2>Ready to turn an idea<br>into <span class="gradient-text">your first app?</span></h2>
           <p>Join the VARS AI First App Building Live Practical Webinar.</p>
-          <div class="registration-details"><span>▦ Sunday, 13 December 2026</span><span>◷ 12:00 PM IST</span><span>⌁ Live Online</span></div>
+          <div class="registration-details"><span>▦ Sunday, 20 December 2026</span><span>◷ 11:00 AM IST</span><span>⌁ Live Online</span></div>
         </div>
-        <div class="registration-price">
+        <div class="registration-price payment-card">
           <small>ONE-TIME WEBINAR FEE</small>
           <strong>₹399</strong>
           <p>Approx. 2–2.5 hours · Laptop/Desktop required</p>
-          <a class="button button-primary register-cta" href="#registration-help">Get Registration Details <span>↗</span></a>
+          <form id="razorpay-registration-form" class="payment-form">
+            <label for="payer-name">Full name</label>
+            <input id="payer-name" name="name" type="text" autocomplete="name" maxlength="80" required placeholder="Your full name">
+            <label for="payer-email">Email address</label>
+            <input id="payer-email" name="email" type="email" autocomplete="email" maxlength="120" required placeholder="you@example.com">
+            <label for="payer-whatsapp">WhatsApp number</label>
+            <input id="payer-whatsapp" name="whatsapp" type="tel" autocomplete="tel" inputmode="tel" maxlength="16" required placeholder="10-digit mobile number">
+            <button class="button button-primary register-cta" id="razorpay-pay-button" type="submit" disabled>Payment setup in progress</button>
+            <p class="payment-status" id="payment-status" role="status" aria-live="polite">Secure online checkout will open here once the Razorpay keys and registration form are connected.</p>
+          </form>
+          <div class="payment-success" id="payment-success" hidden>
+            <b>Payment verified successfully.</b>
+            <p>Your payment reference: <span id="verified-payment-id"></span></p>
+            <a class="button button-primary" id="post-payment-registration-link" href="#" target="_blank" rel="noopener" hidden>Complete Webinar Registration <span>↗</span></a>
+          </div>
         </div>
       </div>
       <div class="registration-help" id="registration-help">
-        <div><b>Registration link</b><p>The official Google Form link will be connected here. Please use only the official VARS AI registration and payment instructions.</p></div>
-        <span class="status-pill"><i></i> Form link to be added</span>
+        <div><b>Secure payment & enrolment</b><p>Pay ₹399 through Razorpay Checkout. After payment is verified, use the official Google Form to complete your learner details. Your seat is confirmed only after both steps are complete.</p></div>
+        <span class="status-pill"><i></i> Secure checkout setup</span>
       </div>
     </section>
   </main>
 
   <footer class="site-footer">
     <div class="footer-main section-shell">
-      <div class="footer-brand"><a class="brand" href="#home"><span class="brand-mark">V</span><span class="brand-copy"><b>VARS <i>AI</i></b><small>ACADEMY</small></span></a><p>Learn AI. Build Anything.</p><small class="footer-note">One webinar. One real project. A first step into building with AI.</small></div>
+      <div class="footer-brand"><a class="brand" href="#home"><img class="brand-logo" src="assets/vars-ai-logo.svg" alt="VARS AI Academy — Learn AI. Build Anything."></a><p>Learn AI. Build Anything.</p><small class="footer-note">One webinar. One real project. A first step into building with AI.</small></div>
       <div class="footer-links"><b>Webinar</b><a href="#webinar">About the session</a><a href="#build">What you'll build</a><a href="#registration">Registration details</a><a href="#faq">FAQ</a></div>
       <div class="footer-links"><b>Information</b><a href="terms.html">Terms & Conditions</a><a href="privacy.html">Privacy Policy</a><a href="refund.html">Cancellation & Refund</a></div>
     </div>
