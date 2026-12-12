@@ -5,7 +5,7 @@ A responsive static site for the **VARS AI First App Building Live Practical Web
 - **Brand:** VARS AI Academy
 - **Tagline:** Learn AI. Build Anything.
 - **Webinar:** First App Building Live Practical Webinar
-- **Date/time:** Sunday, 13 December 2026 · 12:00 PM IST
+- **Date/time:** Sunday, 20 December 2026 · 11:00 AM IST
 - **Fee:** ₹399
 - **Format:** Live online
 - **Duration:** Approximately 2–2.5 hours
@@ -21,7 +21,14 @@ A responsive static site for the **VARS AI First App Building Live Practical Web
 - PWA installability only if time permits and the feature is tested successfully
 
 ## Implementation
-Plain HTML, CSS and JavaScript. No build command, package install or paid dependency is required.
+Plain HTML, CSS and JavaScript, plus Cloudflare Pages Functions for Razorpay order creation and server-side payment verification. No build command, package install or paid dependency is required.
+
+## Razorpay configuration (Cloudflare Pages → Settings → Variables and Secrets)
+- `RAZORPAY_KEY_ID` — Live Mode Key ID.
+- `RAZORPAY_KEY_SECRET` — Live Mode Key Secret; add as an encrypted Secret, never commit it to GitHub or share it in chat.
+- `REGISTRATION_FORM_URL` — official public Google Forms responder URL.
+
+The live checkout remains disabled until all three values are configured and the deployed payment flow has passed a real low-value test/refund check. The checkout amount is server-locked to ₹399.
 
 ## Cloudflare Pages
 - Production branch: `main`
@@ -32,12 +39,12 @@ Plain HTML, CSS and JavaScript. No build command, package install or paid depend
 GitHub commits to `main` trigger automatic Cloudflare Pages deployments.
 
 ## Before promoting / submitting to a payment provider
-1. Connect the official Google Form URL to the Register CTA.
+1. Add the official Google Form URL as the `REGISTRATION_FORM_URL` Cloudflare variable.
 2. Add verified WhatsApp/email/contact details.
 3. Finalize the legal operator name, address and policy wording.
 4. Review the Terms, Privacy and Cancellation & Refund drafts.
 5. Verify the webinar schedule, registration, payment and confirmation process.
-6. Do not claim payment provider approval until it is explicitly confirmed.
+6. Complete one real payment, verify capture in Razorpay, submit the registration form and test the refund process before ads.
 
 ## Photo credits
 - Collaborative student group: Vitaly Gariev — [Unsplash photo](https://unsplash.com/photos/diverse-group-of-students-collaborating-around-a-laptop--X4Qx4_4iMU), Unsplash License.
