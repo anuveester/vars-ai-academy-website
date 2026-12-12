@@ -1,0 +1,72 @@
+const json = (data, status = 200) => new Response(JSON.stringify(data), {
+  status,
+  headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }
+});
+
+const clean = (value, max) => String(value || "").trim().replace(/[<>]/g, "").slice(0, max);
+
+export async function onRequestPost({ request, env }) {
+  if (!env.RAZORPAY_KEY_ID || !env.RAZORPAY_KEY_SECRET) {
+    return json({ error: "Online payment is not configured yet. Please try again later." }, 503);
+  }
+
+  const origin = request.headers.get("Origin");
+  if (origin && origin !== new URL(request.url).origin) {
+    return json({ error: "Request origin not allowed." }, 403);
+  }
+
+  let data;
+  try { data = await request.json(); } catch { return json({ error: "Invalid request." }, 400); }
+
+  const name = clean(data.name, 80);
+  const email = clean(data.email, 120).toLowerCase();
+  const whatsapp = clean(data.whatsapp, 16).replace(/[^0-9+]/g, "");
+
+  if (name.length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !/^\+?[0-9]{10,15}$/.test(whatsapp)) {
+    return json({ error: "Please enter a valid name, email and WhatsApp number." }, 400);
+  }
+
+  const receipt = "varsai_" + crypto.randomUUID().replace(/-/g, "").slice(0, 24);
+  const payload = {
+    amount: 39900,
+    currency: "INR",
+    receipt,
+    notes: {
+      product: "VARS AI Webinar",
+      customer_name: name,
+      customer_email: email,
+      customer_whatsapp: whatsapp,
+      webinar_date: "Sunday, 20 December 2026",
+      webinar_time: "11:00 AM IST"
+    }
+  };
+
+  let response;
+  try {
+    response = await fetch("https://api.razorpay.com/v1/orders", {
+      method: "POST",
+      headers: {
+        "authorization": "Basic " + btoa(env.RAZORPAY_KEY_ID + ":" + env.RAZORPAY_KEY_SECRET),
+        "content-type": "application/json"
+      },
+      body: JSON.stringify(payload)
+    });
+  } catch {
+    return json({ error: "Razorpay could not be reached. Please try again." }, 502);
+  }
+
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok || !result.id) {
+    return json({ error: "Unable to create a payment order. Please retry or contact VARS AI." }, 502);
+  }
+
+  return json({
+    orderId: result.id,
+    amount: result.amount,
+    currency: result.currency,
+    keyId: env.RAZORPAY_KEY_ID,
+    name,
+    email,
+    whatsapp
+  });
+}
