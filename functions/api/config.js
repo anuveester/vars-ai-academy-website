@@ -5,12 +5,14 @@ const json = (data, status = 200) => new Response(JSON.stringify(data), {
 
 export async function onRequestGet({ env }) {
   const keyId = env.RAZORPAY_KEY_ID || "";
+  const formUrl = env.REGISTRATION_FORM_URL || "";
+  const validFormUrl = formUrl.startsWith("https://docs.google.com/forms/") || formUrl.startsWith("https://forms.gle/");
   return json({
-    paymentReady: Boolean(keyId && env.RAZORPAY_KEY_SECRET),
+    paymentReady: Boolean(keyId && env.RAZORPAY_KEY_SECRET && validFormUrl),
     keyId,
     amount: 39900,
     currency: "INR",
     productName: "VARS AI – First App Building Live Practical Webinar",
-    registrationFormUrl: env.REGISTRATION_FORM_URL || ""
+    registrationFormUrl: validFormUrl ? formUrl : ""
   });
 }
