@@ -168,7 +168,13 @@ if (paymentForm) {
             postPaymentLink.href = verified.registrationFormUrl;
             postPaymentLink.hidden = !verified.registrationFormUrl;
             paymentSuccess.hidden = false;
-            paymentStatus.textContent = 'Your Razorpay payment is verified and captured. Complete the Google Form to finish enrolment.';
+            if (verified.registrationSync?.synced && verified.registrationSync?.matched) {
+              paymentStatus.textContent = 'Payment verified. Your Registration Tracker has also been updated to PAID.';
+            } else if (verified.registrationSync?.synced) {
+              paymentStatus.textContent = 'Payment verified and safely recorded. Complete the Google Form using the same email and WhatsApp number; the Tracker will match it automatically.';
+            } else {
+              paymentStatus.textContent = 'Payment is verified by Razorpay, but Google Sheet sync is pending. Complete the Form using the same details. Do not pay again; contact VARS AI if your Tracker is not updated.';
+            }
             payButton.textContent = 'Payment verified';
           } catch (error) {
             paymentStatus.textContent = error.message || 'We could not verify the payment automatically. Do not pay again until the status is checked in Razorpay.';
