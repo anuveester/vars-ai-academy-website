@@ -85,6 +85,6 @@ export async function onRequestPost({ request, env }) {
       email: order.notes?.customer_email || "",
       whatsapp: order.notes?.customer_whatsapp || ""
     },
-    registrationFormUrl: env.REGISTRATION_FORM_URL || ""
+    registrationFormUrl: "https://docs.google.com/forms/d/e/1FAIpQLSffOTwbBHT5GzhiTG3Vd6bjRVmynpf0ixiIn-aLzAclNq31xw/viewform"
   });
 }
