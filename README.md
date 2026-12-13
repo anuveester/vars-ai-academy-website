@@ -25,10 +25,12 @@ Plain HTML, CSS and JavaScript, plus Cloudflare Pages Functions for Razorpay ord
 
 ## Razorpay configuration (Cloudflare Pages → Settings → Variables and Secrets)
 - `RAZORPAY_KEY_ID` — Live Mode Key ID.
-- `RAZORPAY_KEY_SECRET` — Live Mode Key Secret; add as an encrypted Secret, never commit it to GitHub or share it in chat.
-- The official Google Forms responder URL is connected in the Pages Functions source code; it does not need a Cloudflare secret.
+- `RAZORPAY_KEY_SECRET` — Razorpay Key Secret; add as an encrypted Secret, never commit it to GitHub or share it in chat.
+- `REGISTRATION_SYNC_URL` — Google Apps Script Web App deployment URL ending in `/exec`; add as a text variable.
+- `REGISTRATION_SYNC_SECRET` — Shared secret generated once by the Apps Script project; add as an encrypted Secret.
+- The official Google Forms responder URL is connected in the Pages Functions source code; it does not need a Cloudflare variable.
 
-The checkout remains disabled until both Razorpay keys are configured. Use Test Mode keys first and verify the flow before switching to Live Mode. The checkout amount is server-locked to ₹399.
+The checkout remains disabled until the Razorpay keys and authenticated Google Apps Script sync endpoint are configured. Use Test Mode keys first and verify the full payment-to-sheet flow before switching to Live Mode. The checkout amount is server-locked to ₹399.
 
 ## Cloudflare Pages
 - Production branch: `main`
