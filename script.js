@@ -74,18 +74,86 @@ if (year) year.textContent = new Date().getFullYear();
 // Form URL will be connected once the verified public form link is supplied.
 
 
-// Razorpay Standard Checkout. Orders and payment verification are handled server-side.
+// Razorpay Standard Checkout with a one-payment-per-tab-session guard.
 const paymentForm = document.querySelector('#razorpay-registration-form');
 const payButton = document.querySelector('#razorpay-pay-button');
 const paymentStatus = document.querySelector('#payment-status');
 const paymentSuccess = document.querySelector('#payment-success');
 const verifiedPaymentId = document.querySelector('#verified-payment-id');
+const paymentSuccessMessage = document.querySelector('#payment-success-message');
 const postPaymentLink = document.querySelector('#post-payment-registration-link');
 
+const PAYMENT_SESSION_KEY = 'varsai.webinar.payment.session.v1';
+const OFFICIAL_REGISTRATION_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSffOTwbBHT5GzhiTG3Vd6bjRVmynpf0ixiIn-aLzAclNq31xw/viewform';
 let paymentConfig = null;
+
+function readPaymentSession() {
+  try {
+    const raw = sessionStorage.getItem(PAYMENT_SESSION_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+function writePaymentSession(value) {
+  try {
+    sessionStorage.setItem(PAYMENT_SESSION_KEY, JSON.stringify(value));
+  } catch {
+    // The in-memory UI lock still applies if browser storage is unavailable.
+  }
+}
+
+function hidePaymentAction() {
+  if (payButton) {
+    payButton.disabled = true;
+    payButton.hidden = true;
+    payButton.setAttribute('aria-hidden', 'true');
+  }
+}
+
+function showVerifiedRegistration(state) {
+  if (!paymentForm || !paymentSuccess) return;
+  paymentForm.hidden = true;
+  hidePaymentAction();
+  paymentSuccess.hidden = false;
+
+  if (verifiedPaymentId) verifiedPaymentId.textContent = state.paymentId || 'Verified';
+  if (paymentSuccessMessage) {
+    paymentSuccessMessage.textContent = state.message ||
+      'Your ₹399 payment has been verified. Continue to the registration form to complete your enrolment.';
+  }
+
+  const registrationUrl = state.registrationFormUrl || OFFICIAL_REGISTRATION_URL;
+  if (postPaymentLink) {
+    postPaymentLink.href = registrationUrl;
+    postPaymentLink.hidden = !registrationUrl;
+    postPaymentLink.target = '_self';
+  }
+}
+
+function showPendingPaymentLock(state) {
+  if (!paymentForm || !paymentStatus) return;
+  paymentStatus.textContent =
+    'A payment attempt for this browser session is already in progress or awaiting verification. Do not pay again. ' +
+    'Please contact VARS AI with this order reference: ' + (state.orderId || 'available in your Razorpay receipt') + '.';
+  hidePaymentAction();
+  paymentForm.querySelectorAll('input').forEach(input => { input.disabled = true; });
+}
 
 async function loadPaymentConfig() {
   if (!paymentForm || !payButton || !paymentStatus) return;
+
+  const savedSession = readPaymentSession();
+  if (savedSession?.status === 'verified') {
+    showVerifiedRegistration(savedSession);
+    return;
+  }
+  if (savedSession?.status === 'pending') {
+    showPendingPaymentLock(savedSession);
+    return;
+  }
+
   try {
     const response = await fetch('/api/config', { headers: { Accept: 'application/json' } });
     paymentConfig = await response.json();
@@ -93,12 +161,14 @@ async function loadPaymentConfig() {
     const validFormUrl = formUrl.startsWith('https://docs.google.com/forms/') || formUrl.startsWith('https://forms.gle/');
     if (paymentConfig.paymentReady && paymentConfig.keyId && validFormUrl) {
       payButton.disabled = false;
+      payButton.hidden = false;
+      payButton.removeAttribute('aria-hidden');
       payButton.textContent = 'Pay ₹399 Securely with Razorpay';
       paymentStatus.textContent = 'Complete your details, pay securely, then submit the official Google Form to finish enrolment.';
     } else {
       payButton.disabled = true;
       payButton.textContent = 'Payment setup in progress';
-      paymentStatus.textContent = 'Online payment will open after Razorpay credentials and the official registration form are connected. Please do not pay to any unofficial account.';
+      paymentStatus.textContent = 'Online payment is not configured yet. Please do not pay to any unofficial account.';
     }
   } catch {
     payButton.disabled = true;
@@ -106,10 +176,79 @@ async function loadPaymentConfig() {
   }
 }
 
+async function verifyAndCompletePayment(razorpayResponse, customer, orderId) {
+  writePaymentSession({
+    status: 'pending',
+    customer,
+    orderId: orderId || razorpayResponse.razorpay_order_id || '',
+    createdAt: new Date().toISOString()
+  });
+  hidePaymentAction();
+  paymentStatus.textContent = 'Payment received. Verifying securely with Razorpay. Do not refresh or pay again.';
+
+  try {
+    const verifyResponse = await fetch('/api/verify-payment', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify(razorpayResponse)
+    });
+    const verified = await verifyResponse.json();
+    if (!verifyResponse.ok || !verified.verified) {
+      throw new Error(verified.error || 'Payment verification is pending. Do not pay again; contact VARS AI.');
+    }
+
+    let message;
+    if (verified.registrationSync?.synced && verified.registrationSync?.matched) {
+      message = 'Your payment is verified and your Registration Tracker has been updated to PAID.';
+    } else if (verified.registrationSync?.synced) {
+      message = 'Your payment is verified. Now complete the Google Form using the same email and WhatsApp number so your Registration Tracker can match it.';
+    } else {
+      message = 'Your Razorpay payment is verified. Google Sheet sync is still pending; complete the form using the same details and do not make another payment.';
+    }
+
+    const state = {
+      status: 'verified',
+      paymentId: verified.paymentId,
+      orderId: verified.orderId || orderId || '',
+      registrationFormUrl: verified.registrationFormUrl || OFFICIAL_REGISTRATION_URL,
+      message,
+      registrationSync: verified.registrationSync || {},
+      verifiedAt: new Date().toISOString()
+    };
+    writePaymentSession(state);
+    showVerifiedRegistration(state);
+  } catch (error) {
+    const state = {
+      status: 'pending',
+      customer,
+      orderId: orderId || razorpayResponse.razorpay_order_id || '',
+      createdAt: new Date().toISOString()
+    };
+    writePaymentSession(state);
+    paymentStatus.textContent =
+      (error.message || 'We could not complete the verification check.') +
+      ' Do not pay again. Contact VARS AI with order reference ' + state.orderId + '.';
+    hidePaymentAction();
+    paymentForm.querySelectorAll('input').forEach(input => { input.disabled = true; });
+  }
+}
+
 if (paymentForm) {
   loadPaymentConfig();
+
   paymentForm.addEventListener('submit', async event => {
     event.preventDefault();
+
+    const existingSession = readPaymentSession();
+    if (existingSession?.status === 'verified') {
+      showVerifiedRegistration(existingSession);
+      return;
+    }
+    if (existingSession?.status === 'pending') {
+      showPendingPaymentLock(existingSession);
+      return;
+    }
+
     if (!paymentConfig || !paymentConfig.paymentReady || !paymentConfig.registrationFormUrl) {
       paymentStatus.textContent = 'Payment is not configured yet. Please do not send money to any unofficial account.';
       return;
@@ -122,7 +261,7 @@ if (paymentForm) {
     const formData = new FormData(paymentForm);
     const customer = {
       name: String(formData.get('name') || '').trim(),
-      email: String(formData.get('email') || '').trim(),
+      email: String(formData.get('email') || '').trim().toLowerCase(),
       whatsapp: String(formData.get('whatsapp') || '').trim()
     };
 
@@ -152,58 +291,63 @@ if (paymentForm) {
         prefill: { name: customer.name, email: customer.email, contact: customer.whatsapp },
         notes: { webinar: 'VARS AI Webinar' },
         theme: { color: '#8b63f6' },
-        handler: async response => {
-          paymentStatus.textContent = 'Payment received by Checkout. Verifying it securely with Razorpay…';
-          try {
-            const verifyResponse = await fetch('/api/verify-payment', {
-              method: 'POST',
-              headers: { 'content-type': 'application/json', Accept: 'application/json' },
-              body: JSON.stringify(response)
-            });
-            const verified = await verifyResponse.json();
-            if (!verifyResponse.ok || !verified.verified) {
-              throw new Error(verified.error || 'Payment verification is pending. Please contact support before retrying.');
-            }
-            verifiedPaymentId.textContent = verified.paymentId;
-            postPaymentLink.href = verified.registrationFormUrl;
-            postPaymentLink.hidden = !verified.registrationFormUrl;
-            paymentSuccess.hidden = false;
-            if (verified.registrationSync?.synced && verified.registrationSync?.matched) {
-              paymentStatus.textContent = 'Payment verified. Your Registration Tracker has also been updated to PAID.';
-            } else if (verified.registrationSync?.synced) {
-              paymentStatus.textContent = 'Payment verified and safely recorded. Complete the Google Form using the same email and WhatsApp number; the Tracker will match it automatically.';
-            } else {
-              paymentStatus.textContent = 'Payment is verified by Razorpay, but Google Sheet sync is pending. Complete the Form using the same details. Do not pay again; contact VARS AI if your Tracker is not updated.';
-            }
-            payButton.textContent = 'Payment verified';
-          } catch (error) {
-            paymentStatus.textContent = error.message || 'We could not verify the payment automatically. Do not pay again until the status is checked in Razorpay.';
-            // A payment may have been captured even if verification could not complete.
-            // Keep checkout locked to prevent an accidental duplicate payment.
-            payButton.disabled = true;
-            payButton.textContent = 'Payment check required';
-          }
-        },
+        handler: response => verifyAndCompletePayment(response, customer, order.orderId),
         modal: {
           ondismiss: () => {
-            if (!paymentSuccess.hidden) return;
-            paymentStatus.textContent = 'Checkout closed. No payment confirmation was received. You can try again.';
-            payButton.disabled = false;
-            payButton.textContent = 'Pay ₹399 Securely with Razorpay';
+            const current = readPaymentSession();
+            if (current?.status === 'verified') {
+              showVerifiedRegistration(current);
+              return;
+            }
+            // A bank success screen can return late; never re-enable Pay on dismiss.
+            writePaymentSession({
+              status: 'pending',
+              customer,
+              orderId: order.orderId,
+              createdAt: new Date().toISOString()
+            });
+            paymentStatus.textContent =
+              'Checkout was closed before we received a final status. Do not pay again until this order is checked. ' +
+              'Order reference: ' + order.orderId + '. Contact VARS AI for help.';
+            hidePaymentAction();
+            paymentForm.querySelectorAll('input').forEach(input => { input.disabled = true; });
           }
         }
       });
+
       checkout.on('payment.failed', response => {
-        paymentStatus.textContent = response?.error?.description || 'Payment did not complete. Check Razorpay before retrying.';
+        // A definitive failure allows a retry. Clear only this tab's pending order state.
+        try { sessionStorage.removeItem(PAYMENT_SESSION_KEY); } catch {}
+        paymentForm.querySelectorAll('input').forEach(input => { input.disabled = false; });
+        payButton.hidden = false;
+        payButton.removeAttribute('aria-hidden');
         payButton.disabled = false;
         payButton.textContent = 'Try payment again';
+        paymentStatus.textContent = response?.error?.description || 'Payment failed. You may retry.';
       });
+
       checkout.open();
+      writePaymentSession({
+        status: 'pending',
+        customer,
+        orderId: order.orderId,
+        createdAt: new Date().toISOString()
+      });
       payButton.textContent = 'Razorpay Checkout opened';
     } catch (error) {
-      paymentStatus.textContent = error.message || 'Could not start checkout. Please try again.';
+      try { sessionStorage.removeItem(PAYMENT_SESSION_KEY); } catch {}
+      payButton.hidden = false;
+      payButton.removeAttribute('aria-hidden');
       payButton.disabled = false;
       payButton.textContent = 'Pay ₹399 Securely with Razorpay';
+      paymentStatus.textContent = error.message || 'Could not start checkout. Please try again.';
     }
   });
 }
+
+// Restore the one-payment lock when a browser returns to this tab or uses Back/Forward.
+window.addEventListener('pageshow', () => {
+  const state = readPaymentSession();
+  if (state?.status === 'verified') showVerifiedRegistration(state);
+  else if (state?.status === 'pending') showPendingPaymentLock(state);
+});
