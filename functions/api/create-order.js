@@ -8,7 +8,9 @@ const clean = (value, max) => String(value || "").trim().replace(/[<>]/g, "").sl
 export async function onRequestPost({ request, env }) {
   const formUrl = "https://docs.google.com/forms/d/e/1FAIpQLSffOTwbBHT5GzhiTG3Vd6bjRVmynpf0ixiIn-aLzAclNq31xw/viewform";
   const validFormUrl = formUrl.startsWith("https://docs.google.com/forms/") || formUrl.startsWith("https://forms.gle/");
-  if (!env.RAZORPAY_KEY_ID || !env.RAZORPAY_KEY_SECRET || !validFormUrl) {
+  const syncUrl = env.REGISTRATION_SYNC_URL || "";
+  const validSyncUrl = syncUrl.startsWith("https://script.google.com/macros/s/") && syncUrl.endsWith("/exec");
+  if (!env.RAZORPAY_KEY_ID || !env.RAZORPAY_KEY_SECRET || !validFormUrl || !validSyncUrl || !env.REGISTRATION_SYNC_SECRET) {
     return json({ error: "Online payment is not configured yet. Please try again later." }, 503);
   }
 
