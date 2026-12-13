@@ -74,8 +74,46 @@ export async function onRequestPost({ request, env }) {
     return json({ error: "Payment is not yet marked as captured by Razorpay. Please check your payment status before retrying." }, 409);
   }
 
+  // Save the captured payment to the existing Google Apps Script registration system.
+  // A successful gateway capture remains verified even if the Sheet sync is temporarily delayed.
+  let registrationSync = { synced: false, matched: false };
+  const syncUrl = env.REGISTRATION_SYNC_URL || "";
+  const syncSecret = env.REGISTRATION_SYNC_SECRET || "";
+  if (syncUrl && syncSecret) {
+    try {
+      const syncResponse = await fetch(syncUrl, {
+        method: "POST",
+        headers: { "content-type": "application/json", "accept": "application/json" },
+        redirect: "follow",
+        body: JSON.stringify({
+          action: "record_payment",
+          secret: syncSecret,
+          payment: {
+            paymentId: payment.id,
+            orderId: order.id,
+            amount: payment.amount,
+            currency: payment.currency,
+            status: payment.status,
+            name: order.notes?.customer_name || "",
+            email: order.notes?.customer_email || "",
+            whatsapp: order.notes?.customer_whatsapp || ""
+          }
+        })
+      });
+      const syncResult = await syncResponse.json().catch(() => ({}));
+      registrationSync = {
+        synced: Boolean(syncResponse.ok && syncResult.ok === true),
+        matched: Boolean(syncResult.matched),
+        message: String(syncResult.message || syncResult.error || "")
+      };
+    } catch {
+      registrationSync = { synced: false, matched: false, message: "Google Sheet sync could not be reached. Do not retry the payment." };
+    }
+  }
+
   return json({
     verified: true,
+    registrationSync,
     paymentId: payment.id,
     orderId: order.id,
     amount: payment.amount,
