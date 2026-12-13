@@ -5,7 +5,7 @@ const json = (data, status = 200) => new Response(JSON.stringify(data), {
 
 export async function onRequestGet({ env }) {
   const keyId = env.RAZORPAY_KEY_ID || "";
-  const formUrl = env.REGISTRATION_FORM_URL || "";
+  const formUrl = "https://docs.google.com/forms/d/e/1FAIpQLSffOTwbBHT5GzhiTG3Vd6bjRVmynpf0ixiIn-aLzAclNq31xw/viewform";
   const validFormUrl = formUrl.startsWith("https://docs.google.com/forms/") || formUrl.startsWith("https://forms.gle/");
   return json({
     paymentReady: Boolean(keyId && env.RAZORPAY_KEY_SECRET && validFormUrl),
