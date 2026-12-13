@@ -281,6 +281,7 @@ if (paymentForm) {
         throw new Error(order.error || 'Unable to create a payment order.');
       }
 
+      let definitivePaymentFailure = false;
       const checkout = new window.Razorpay({
         key: order.keyId,
         amount: order.amount,
@@ -294,6 +295,7 @@ if (paymentForm) {
         handler: response => verifyAndCompletePayment(response, customer, order.orderId),
         modal: {
           ondismiss: () => {
+            if (definitivePaymentFailure) return;
             const current = readPaymentSession();
             if (current?.status === 'verified') {
               showVerifiedRegistration(current);
@@ -317,6 +319,7 @@ if (paymentForm) {
 
       checkout.on('payment.failed', response => {
         // A definitive failure allows a retry. Clear only this tab's pending order state.
+        definitivePaymentFailure = true;
         try { sessionStorage.removeItem(PAYMENT_SESSION_KEY); } catch {}
         paymentForm.querySelectorAll('input').forEach(input => { input.disabled = false; });
         payButton.hidden = false;
