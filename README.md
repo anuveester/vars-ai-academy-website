@@ -26,9 +26,9 @@ Plain HTML, CSS and JavaScript, plus Cloudflare Pages Functions for Razorpay ord
 ## Razorpay configuration (Cloudflare Pages → Settings → Variables and Secrets)
 - `RAZORPAY_KEY_ID` — Live Mode Key ID.
 - `RAZORPAY_KEY_SECRET` — Live Mode Key Secret; add as an encrypted Secret, never commit it to GitHub or share it in chat.
-- `REGISTRATION_FORM_URL` — official public Google Forms responder URL.
+- The official Google Forms responder URL is connected in the Pages Functions source code; it does not need a Cloudflare secret.
 
-The live checkout remains disabled until all three values are configured and the deployed payment flow has passed a real low-value test/refund check. The checkout amount is server-locked to ₹399.
+The checkout remains disabled until both Razorpay keys are configured. Use Test Mode keys first and verify the flow before switching to Live Mode. The checkout amount is server-locked to ₹399.
 
 ## Cloudflare Pages
 - Production branch: `main`
@@ -39,7 +39,7 @@ The live checkout remains disabled until all three values are configured and the
 GitHub commits to `main` trigger automatic Cloudflare Pages deployments.
 
 ## Before promoting / submitting to a payment provider
-1. Add the official Google Form URL as the `REGISTRATION_FORM_URL` Cloudflare variable.
+1. The official public Google Form URL is already connected in the Pages Functions source code.
 2. Add verified WhatsApp/email/contact details.
 3. Finalize the legal operator name, address and policy wording.
 4. Review the Terms, Privacy and Cancellation & Refund drafts.
