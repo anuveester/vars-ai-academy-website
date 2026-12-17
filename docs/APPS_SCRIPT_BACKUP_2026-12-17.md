@@ -10,13 +10,17 @@
 - Form: `docs.google.com/forms/d/e/1FAIpQLSffOTwbBHT5GzhiTG3Vd6bjRVmynpf0ixiIn-aLzAclNq31xw/viewform` — exact match to the URL hardcoded in the website's `functions/api/config.js` and `create-order.js`. Confirms the GitHub repo and this Apps Script project are the same live system.
 
 ## Project History (no code is lost)
-Only two save points exist, both same day, both by Anuj Pratap:
+Save points as of this file's original capture (Dec 13, 2026, both by Anuj Pratap):
 - Version 1 — Dec 13, 2026, 10:55 AM
 - Current version (unversioned draft) — Dec 13, 2026, 12:32 PM
 
+**Since then (not reflected in the reconstructed source below — see docs/HANDOVER.md session log for details):**
+- **Version 2** (Dec 17, 2026, 10:24 AM) — promoted the Dec 13 draft live; purely additive (the WhatsApp assisted-send workflow), `doPost`/payment logic byte-identical to Version 1.
+- **Version 3** (Dec 17, 2026, 7:18 PM) — added `sendPaymentConfirmationEmail_(tracker, rowNumber)`, called once from `applyPaymentToTrackerRow_` right after `refreshVARSWhatsAppDraftForRow_`. Sends an email (via `MailApp.sendEmail`) to the registrant with payment confirmation, webinar date/time/mode, and a WhatsApp group invite link (`VARS_CONFIG.whatsappGroupLink`, added to the config object). Wrapped in try/catch — never blocks the payment-matching flow. Not live-tested via the Apps Script Run UI (a function-list staleness bug in the editor prevented it); relies on code review + the existing try/catch safety net + the proven MailApp API. Verify via the Apps Script Executions log on the next real payment match.
+
 ## Deployment
 - 1 active deployment, named **"VARS AI Payment Sync"**
-- **Pinned to Version 1 (10:55 AM)** — NOT the current 12:32 PM draft. Any edits made after 10:55 AM are sitting in the editor but are not live until someone creates a new version and updates this deployment.
+- Now pinned to **Version 3** (see above). Same Web app URL / Deployment ID as before — no Cloudflare config change was needed.
 - Web app URL: `[REDACTED — matches the REGISTRATION_SYNC_URL Cloudflare Pages secret; see Cloudflare dashboard, not this doc]`
   — this should match the `REGISTRATION_SYNC_URL` Cloudflare Pages variable. Worth confirming they're identical.
 - Deployment ID: `[REDACTED — same value as the web app URL above]` (truncated in UI anyway)
