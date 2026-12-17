@@ -56,7 +56,7 @@ export async function onRequestPost({ request, env }) {
     return json({ ok: true, ignored: "no payment entity" }, 200);
   }
 
-  if (payment.amount !== 100 /* TEMP: P6-4b test, revert to 39900 */ || payment.currency !== "INR" || payment.notes?.product !== "VARS AI Webinar") {
+  if (payment.amount !== 39900 || payment.currency !== "INR" || payment.notes?.product !== "VARS AI Webinar") {
     return json({ ok: true, ignored: "not a VARS AI webinar payment" }, 200);
   }
 

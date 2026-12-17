@@ -56,7 +56,7 @@ export async function onRequestPost({ request, env }) {
     return json({ error: "Could not verify the order with Razorpay. Please contact support before trying again." }, 502);
   }
   const order = await orderResponse.json().catch(() => ({}));
-  if (!orderResponse.ok || order.id !== orderId || order.amount !== 100 /* TEMP: P6-4b test, revert to 39900 */ || order.currency !== "INR" || order.notes?.product !== "VARS AI Webinar") {
+  if (!orderResponse.ok || order.id !== orderId || order.amount !== 39900 || order.currency !== "INR" || order.notes?.product !== "VARS AI Webinar") {
     return json({ error: "The Razorpay order could not be validated." }, 400);
   }
 
@@ -73,7 +73,7 @@ export async function onRequestPost({ request, env }) {
   }
   const payment = await paymentResponse.json().catch(() => ({}));
 
-  if (!paymentResponse.ok || payment.order_id !== order.id || payment.amount !== 100 /* TEMP: P6-4b test, revert to 39900 */ || payment.currency !== "INR" || payment.status !== "captured") {
+  if (!paymentResponse.ok || payment.order_id !== order.id || payment.amount !== 39900 || payment.currency !== "INR" || payment.status !== "captured") {
     return json({ error: "Payment is not yet marked as captured by Razorpay. Please check your payment status before retrying." }, 409);
   }
 

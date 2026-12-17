@@ -38,7 +38,7 @@ export async function onRequestPost({ request, env }) {
 
   const receipt = "varsai_" + crypto.randomUUID().replace(/-/g, "").slice(0, 24);
   const payload = {
-    amount: 100, // TEMP: ₹1 for live end-to-end test (P6-4b) — revert to 39900 after confirming the flow works
+    amount: 39900,
     currency: "INR",
     receipt,
     notes: {
