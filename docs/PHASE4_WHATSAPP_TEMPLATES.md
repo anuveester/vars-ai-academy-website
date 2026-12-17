@@ -118,9 +118,14 @@ Please join 10 minutes early with your laptop/desktop ready.
 **Variables:** `{{1}}` name · `{{2}}` event date label · `{{3}}` event time label ·
 `{{4}}` "tomorrow" / "in 1 hour" (reminder-interval label) · `{{5}}` live session join link
 
-**Platform decided (2026-12-17): Zoom.** `eventConfig.zoomJoinLink` (in
-`functions/lib/event-config.js`) is the single source for `{{5}}` — currently empty;
-Founder needs to create the Zoom meeting and fill it in. Nothing reads this field yet.
+**Platform decided (2026-12-17): Zoom.** Meeting created (ID 860 5292 6073, Dec 20 2026
+11:00 AM India); `eventConfig.zoomJoinLink` is the single source for `{{5}}`. Nothing reads
+this field yet (reminder trigger isn't built — see below).
+
+**Open risk, not yet resolved:** the Zoom account is on the Basic plan, which caps this
+meeting at 40 minutes. The webinar itself runs 2-2.5 hours. Founder needs to upgrade to
+Zoom Workplace Pro (or an equivalent plan) before go-live, or the live session will be cut
+off mid-way through.
 
 **Trigger:** not built yet — needs a scheduled job (Cloudflare Cron Trigger or similar) to
 fire 24h and 1h before `eventConfig.dateISO`; out of scope for Phase 3, would be a new
