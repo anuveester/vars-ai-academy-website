@@ -141,6 +141,23 @@ function showPendingPaymentLock(state) {
   paymentForm.querySelectorAll('input').forEach(input => { input.disabled = true; });
 }
 
+function applyEventConfigToPage(config) {
+  const dateSpans = ['#event-date-ribbon', '#event-date-faq', '#event-date-registration'];
+  const timeSpans = ['#event-time-ribbon', '#event-time-faq', '#event-time-registration'];
+  if (config.eventDateLabel) {
+    dateSpans.forEach(selector => {
+      const el = document.querySelector(selector);
+      if (el) el.textContent = config.eventDateLabel;
+    });
+  }
+  if (config.eventTimeLabel) {
+    timeSpans.forEach(selector => {
+      const el = document.querySelector(selector);
+      if (el) el.textContent = config.eventTimeLabel;
+    });
+  }
+}
+
 async function loadPaymentConfig() {
   if (!paymentForm || !payButton || !paymentStatus) return;
 
@@ -157,6 +174,7 @@ async function loadPaymentConfig() {
   try {
     const response = await fetch('/api/config', { headers: { Accept: 'application/json' } });
     paymentConfig = await response.json();
+    applyEventConfigToPage(paymentConfig);
     const formUrl = paymentConfig.registrationFormUrl || '';
     const validFormUrl = formUrl.startsWith('https://docs.google.com/forms/') || formUrl.startsWith('https://forms.gle/');
     if (paymentConfig.paymentReady && paymentConfig.keyId && validFormUrl) {
@@ -262,8 +280,14 @@ if (paymentForm) {
     const customer = {
       name: String(formData.get('name') || '').trim(),
       email: String(formData.get('email') || '').trim().toLowerCase(),
-      whatsapp: String(formData.get('whatsapp') || '').trim()
+      whatsapp: String(formData.get('whatsapp') || '').trim(),
+      whatsappConsent: formData.get('whatsappConsent') === 'on'
     };
+
+    if (!customer.whatsappConsent) {
+      paymentStatus.textContent = 'Please agree to receive webinar updates on WhatsApp to continue.';
+      return;
+    }
 
     payButton.disabled = true;
     payButton.textContent = 'Creating secure order…';
@@ -287,7 +311,7 @@ if (paymentForm) {
         amount: order.amount,
         currency: order.currency,
         name: 'VARS AI Academy',
-        description: 'First App Building Live Practical Webinar – 20 Dec 2026',
+        description: 'First App Building Live Practical Webinar – ' + (paymentConfig?.eventDateLabel || '20 Dec 2026'),
         order_id: order.orderId,
         prefill: { name: customer.name, email: customer.email, contact: customer.whatsapp },
         notes: { webinar: 'VARS AI Webinar' },

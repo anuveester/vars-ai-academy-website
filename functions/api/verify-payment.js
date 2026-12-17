@@ -1,3 +1,6 @@
+import { syncPaymentToRegistrationSheet } from "../lib/payment-sync.js";
+import { notifyPaymentCaptured, notifyRegistrationReceived } from "../lib/notifications.js";
+
 const json = (data, status = 200) => new Response(JSON.stringify(data), {
   status,
   headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }
@@ -76,39 +79,16 @@ export async function onRequestPost({ request, env }) {
 
   // Save the captured payment to the existing Google Apps Script registration system.
   // A successful gateway capture remains verified even if the Sheet sync is temporarily delayed.
-  let registrationSync = { synced: false, matched: false };
-  const syncUrl = env.REGISTRATION_SYNC_URL || "";
-  const syncSecret = env.REGISTRATION_SYNC_SECRET || "";
-  if (syncUrl && syncSecret) {
-    try {
-      const syncResponse = await fetch(syncUrl, {
-        method: "POST",
-        headers: { "content-type": "application/json", "accept": "application/json" },
-        redirect: "follow",
-        body: JSON.stringify({
-          action: "record_payment",
-          secret: syncSecret,
-          payment: {
-            paymentId: payment.id,
-            orderId: order.id,
-            amount: payment.amount,
-            currency: payment.currency,
-            status: payment.status,
-            name: order.notes?.customer_name || "",
-            email: order.notes?.customer_email || "",
-            whatsapp: order.notes?.customer_whatsapp || ""
-          }
-        })
-      });
-      const syncResult = await syncResponse.json().catch(() => ({}));
-      registrationSync = {
-        synced: Boolean(syncResponse.ok && syncResult.ok === true),
-        matched: Boolean(syncResult.matched),
-        message: String(syncResult.message || syncResult.error || "")
-      };
-    } catch {
-      registrationSync = { synced: false, matched: false, message: "Google Sheet sync could not be reached. Do not retry the payment." };
-    }
+  const registrationSync = await syncPaymentToRegistrationSheet(payment, order, env);
+
+  // Fire the payment-successful WhatsApp notification. Never let this affect the
+  // response below — the gateway capture is already verified regardless of send outcome.
+  // Deduped (pay:<payment_id>:success) against the Razorpay webhook firing for the same payment.
+  try {
+    await notifyPaymentCaptured(payment, order, env);
+    if (registrationSync.matched) await notifyRegistrationReceived(order, env);
+  } catch {
+    // Notification failures are logged inside notifyPaymentCaptured; never surfaced here.
   }
 
   return json({

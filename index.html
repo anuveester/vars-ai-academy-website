@@ -75,8 +75,8 @@
     </section>
 
     <section class="event-ribbon section-shell" aria-label="Webinar details">
-      <div class="event-item"><span class="event-icon">▦</span><div><small>DATE</small><b>Sunday, 20 December 2026</b></div></div>
-      <div class="event-item"><span class="event-icon">◷</span><div><small>TIME</small><b>11:00 AM IST</b></div></div>
+      <div class="event-item"><span class="event-icon">▦</span><div><small>DATE</small><b id="event-date-ribbon">Sunday, 20 December 2026</b></div></div>
+      <div class="event-item"><span class="event-icon">◷</span><div><small>TIME</small><b id="event-time-ribbon">11:00 AM IST</b></div></div>
       <div class="event-item"><span class="event-icon">⌁</span><div><small>FORMAT</small><b>Live Online Webinar</b></div></div>
       <div class="event-item event-price"><span class="event-icon">₹</span><div><small>WEBINAR FEE</small><b>₹399</b></div></div>
     </section>
@@ -135,7 +135,7 @@
       <div class="section-shell faq-layout">
         <div class="section-heading"><span class="section-kicker">QUICK ANSWERS</span><h2>Before you <span class="gradient-text">join.</span></h2><p>Important details about the first VARS AI app-building webinar.</p></div>
         <div class="faq-list">
-          <details><summary>When is the webinar?<span>+</span></summary><p>Sunday, 20 December 2026, at 11:00 AM IST. It will be conducted live online.</p></details>
+          <details><summary>When is the webinar?<span>+</span></summary><p><span id="event-date-faq">Sunday, 20 December 2026</span>, at <span id="event-time-faq">11:00 AM IST</span>. It will be conducted live online.</p></details>
           <details><summary>How much does it cost?<span>+</span></summary><p>The fee for this First App Building Live Practical Webinar is ₹399.</p></details>
           <details><summary>What will we build?<span>+</span></summary><p>We will work on a Smart Daily Planner with add, edit and delete tasks, completed status, pending/completed views, browser storage and a responsive interface.</p></details>
           <details><summary>Do I need a laptop?<span>+</span></summary><p>Yes. A laptop or desktop is required for the hands-on practical session. A mobile phone alone is not sufficient for the build.</p></details>
@@ -150,7 +150,7 @@
           <span class="section-kicker">YOUR FIRST APP STARTS HERE</span>
           <h2>Ready to turn an idea<br>into <span class="gradient-text">your first app?</span></h2>
           <p>Join the VARS AI First App Building Live Practical Webinar.</p>
-          <div class="registration-details"><span>▦ Sunday, 20 December 2026</span><span>◷ 11:00 AM IST</span><span>⌁ Live Online</span></div>
+          <div class="registration-details"><span>▦ <span id="event-date-registration">Sunday, 20 December 2026</span></span><span>◷ <span id="event-time-registration">11:00 AM IST</span></span><span>⌁ Live Online</span></div>
         </div>
         <div class="registration-price payment-card">
           <small>ONE-TIME WEBINAR FEE</small>
@@ -163,6 +163,10 @@
             <input id="payer-email" name="email" type="email" autocomplete="email" maxlength="120" required placeholder="you@example.com">
             <label for="payer-whatsapp">WhatsApp number</label>
             <input id="payer-whatsapp" name="whatsapp" type="tel" autocomplete="tel" inputmode="tel" maxlength="16" required placeholder="10-digit mobile number">
+            <label class="consent-checkbox" for="payer-whatsapp-consent">
+              <input id="payer-whatsapp-consent" name="whatsappConsent" type="checkbox" required>
+              I agree to receive webinar updates (registration confirmation, payment receipt, reminders) on this WhatsApp number from VARS AI.
+            </label>
             <button class="button button-primary register-cta" id="razorpay-pay-button" type="submit" disabled>Payment setup in progress</button>
             <p class="payment-status" id="payment-status" role="status" aria-live="polite">Secure online checkout will open here once the Razorpay keys and registration form are connected.</p>
           </form>

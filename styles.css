@@ -24,6 +24,8 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid #67
 .payment-form input:focus{border-color:#9e80ff;box-shadow:0 0 0 3px #8a6cff22}
 .payment-form input::placeholder{color:#71809d}
 .payment-form button:disabled{opacity:.65;cursor:not-allowed;transform:none;box-shadow:none}
+.consent-checkbox{display:flex;align-items:flex-start;gap:8px;font-size:10px;font-weight:400;color:#c1cbe0;line-height:1.5;cursor:pointer}
+.consent-checkbox input{width:auto;flex:0 0 auto;margin-top:2px;accent-color:#9e80ff}
 .payment-status{min-height:30px;font-size:10px!important;line-height:1.6!important;color:#b4c0d8!important;margin:3px 0 0!important}
 .payment-success{margin-top:13px;padding:14px;border-radius:11px;border:1px solid #5ce1b766;background:#1b8e6520}
 .payment-success b{font-size:12px;color:#91f2cc}

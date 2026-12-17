@@ -1,3 +1,5 @@
+import { eventConfig } from "../lib/event-config.js";
+
 const json = (data, status = 200) => new Response(JSON.stringify(data), {
   status,
   headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }
@@ -25,9 +27,13 @@ export async function onRequestPost({ request, env }) {
   const name = clean(data.name, 80);
   const email = clean(data.email, 120).toLowerCase();
   const whatsapp = clean(data.whatsapp, 16).replace(/[^0-9+]/g, "");
+  const whatsappConsent = data.whatsappConsent === true;
 
   if (name.length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !/^\+?[0-9]{10,15}$/.test(whatsapp)) {
     return json({ error: "Please enter a valid name, email and WhatsApp number." }, 400);
+  }
+  if (!whatsappConsent) {
+    return json({ error: "Please agree to receive webinar updates on WhatsApp to continue." }, 400);
   }
 
   const receipt = "varsai_" + crypto.randomUUID().replace(/-/g, "").slice(0, 24);
@@ -40,8 +46,9 @@ export async function onRequestPost({ request, env }) {
       customer_name: name,
       customer_email: email,
       customer_whatsapp: whatsapp,
-      webinar_date: "Sunday, 20 December 2026",
-      webinar_time: "11:00 AM IST"
+      customer_whatsapp_consent: String(whatsappConsent),
+      webinar_date: eventConfig.dateLabel,
+      webinar_time: eventConfig.timeLabel
     }
   };
 
