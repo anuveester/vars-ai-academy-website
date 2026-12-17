@@ -94,7 +94,7 @@ Status values: done, progress, awaiting, decision, notstarted, backlog, deferred
 | P6-2 | Onboard real VARS AI number | +91 6393539579 — blocked at MSG91's Facebook embedded-signup step on Meta Business Verification ("portfolio is locked") | — | blocked |
 | P6-3 | Send test message to own number | Blocked on P6-2 | — | blocked |
 | P6-4a | Raw Live Mode collection sanity check | Founder paid a standalone ₹1 Razorpay Payment Link (not through the site) — confirmed "Paid". Proves the Razorpay account can take live payments; does NOT exercise the site's own checkout/webhook/Sheet-sync code | 2026-12-17 | done |
-| P6-4b | End-to-end Razorpay test flow via the actual site | **Founder to do one real ₹399 payment on vars-ai-academy.pages.dev** (the real registration/checkout flow) to confirm capture -> verify-payment.js -> Sheet sync works with real money, before public launch. This must be the Founder's own real purchase, not something this session can execute | — | awaiting |
+| P6-4b | End-to-end Razorpay test flow via the actual site | **Founder to do one real ₹399 payment on vars-ai-academy.pages.dev** (the real registration/checkout flow) to confirm capture -> verify-payment.js -> Sheet sync works with real money, before public launch. Held for now — Founder doesn't currently have funds available for the test; not something this session can execute on his behalf | — | awaiting |
 
 ### Phase 7 — Production Release
 | ID | Title | Description | Date | Status |
