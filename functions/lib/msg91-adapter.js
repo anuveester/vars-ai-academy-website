@@ -3,9 +3,14 @@
 // never the MSG91 REST API directly — so a vendor or API change only touches this file.
 //
 // Needs env.MSG91_AUTH_KEY and env.MSG91_WEBHOOK_SECRET, which are not configured yet
-// (MSG91 vendor clarifications P1-1..P1-6 are still awaiting a reply — see docs/HANDOVER.md).
-// Until then sendTemplate/verifyWebhook fail closed (ok:false / false) instead of throwing,
-// so the rest of the notification pipeline can be built and deployed ahead of go-live.
+// (account not created — see docs/HANDOVER.md). Until then sendTemplate/verifyWebhook
+// fail closed (ok:false / false) instead of throwing, so the rest of the notification
+// pipeline can be built and deployed ahead of go-live.
+//
+// MSG91 support confirmed (2026-12-17, see docs/HANDOVER.md P1-4) that their webhook auth
+// is a custom header configured in Dashboard > WhatsApp > Webhook, sent back unchanged with
+// every callback — not HMAC-signed. We configure that header ourselves at setup time to be
+// MSG91_WEBHOOK_SECRET's value under the MSG91_WEBHOOK_HEADER_NAME header name.
 
 const MSG91_SEND_URL = "https://control.msg91.com/api/v5/whatsapp/whatsapp-outbound-message/bulk/";
 
@@ -49,13 +54,14 @@ export async function sendTemplate({ to, templateName, params, env }) {
   return { ok: true, providerMessageId: String(result.messageId || result.request_id || "") };
 }
 
-// verifyWebhook — validate an inbound MSG91 delivery-status webhook request.
-// Scheme is a placeholder (shared-secret query param) until MSG91 confirms their actual
-// auth method (P1-4). Swap the body of this function only, once that answer comes back.
+// verifyWebhook — validate an inbound MSG91 delivery-status webhook request by checking
+// the custom header MSG91 is configured to echo back on every callback (confirmed scheme,
+// see file header comment). The header's name is itself configurable in MSG91's dashboard,
+// so it's an env var too — defaults to "X-Webhook-Secret", matching what we'll set there.
 export function verifyWebhook(request, env) {
   if (!env.MSG91_WEBHOOK_SECRET) return false;
-  const url = new URL(request.url);
-  return url.searchParams.get("secret") === env.MSG91_WEBHOOK_SECRET;
+  const headerName = env.MSG91_WEBHOOK_HEADER_NAME || "X-Webhook-Secret";
+  return request.headers.get(headerName) === env.MSG91_WEBHOOK_SECRET;
 }
 
 // parseStatus — normalize an MSG91 delivery webhook payload to this project's

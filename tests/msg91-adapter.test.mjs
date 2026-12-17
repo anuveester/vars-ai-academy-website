@@ -47,11 +47,17 @@ test("sendTemplate returns ok:false on a non-2xx MSG91 response, never throws", 
 
 test("verifyWebhook requires both the secret to be configured and to match", () => {
   const env = { MSG91_WEBHOOK_SECRET: "topsecret" };
-  const matching = new Request("https://example.com/api/webhook-msg91?secret=topsecret", { method: "POST" });
-  const mismatched = new Request("https://example.com/api/webhook-msg91?secret=wrong", { method: "POST" });
+  const matching = new Request("https://example.com/api/webhook-msg91", { method: "POST", headers: { "X-Webhook-Secret": "topsecret" } });
+  const mismatched = new Request("https://example.com/api/webhook-msg91", { method: "POST", headers: { "X-Webhook-Secret": "wrong" } });
   assert.equal(verifyWebhook(matching, env), true);
   assert.equal(verifyWebhook(mismatched, env), false);
   assert.equal(verifyWebhook(matching, {}), false); // no secret configured at all
+});
+
+test("verifyWebhook supports a custom header name via MSG91_WEBHOOK_HEADER_NAME", () => {
+  const env = { MSG91_WEBHOOK_SECRET: "topsecret", MSG91_WEBHOOK_HEADER_NAME: "X-MSG91-Auth" };
+  const request = new Request("https://example.com/api/webhook-msg91", { method: "POST", headers: { "X-MSG91-Auth": "topsecret" } });
+  assert.equal(verifyWebhook(request, env), true);
 });
 
 test("parseStatus normalizes MSG91's status strings to the notifications.status enum", () => {

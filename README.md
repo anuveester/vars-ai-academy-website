@@ -40,12 +40,16 @@ for the full design.
 - `RAZORPAY_WEBHOOK_SECRET` — from Razorpay Dashboard → Settings → Webhooks, after adding
   `https://<site>/api/webhook-razorpay` as a webhook URL subscribed to `payment.captured`
   and `payment.failed`. Add as an encrypted Secret.
-- `MSG91_AUTH_KEY` — MSG91 account auth key, once onboarding (P1-1..P1-6) is complete. Add
+- `MSG91_AUTH_KEY` — MSG91 account auth key, once onboarding (P1-1..P1-7) is complete. Add
   as an encrypted Secret.
-- `MSG91_WHATSAPP_NUMBER` — the onboarded WABA-integrated number MSG91 sends from.
-- `MSG91_WEBHOOK_SECRET` — shared secret for `https://<site>/api/webhook-msg91?secret=...`;
-  placeholder scheme pending MSG91's confirmed webhook auth method (P1-4). Add as an
-  encrypted Secret.
+- `MSG91_WHATSAPP_NUMBER` — the onboarded WABA-integrated number MSG91 sends from
+  (+91 6393539579, via WhatsApp Coexistence — confirmed by MSG91 support 2026-12-17).
+- `MSG91_WEBHOOK_SECRET` — a secret value you generate yourself, then set as a custom
+  header's value in MSG91 Dashboard → WhatsApp → Webhook (MSG91 echoes that header back on
+  every delivery callback — confirmed by MSG91 support 2026-12-17, not HMAC-signed). Add as
+  an encrypted Secret.
+- `MSG91_WEBHOOK_HEADER_NAME` — the header name you chose in that same MSG91 dashboard
+  screen (defaults to `X-Webhook-Secret` if unset).
 - `MSG91_TEMPLATE_PAYMENT_SUCCESS` / `MSG91_TEMPLATE_PAYMENT_FAILED` /
   `MSG91_TEMPLATE_REGISTRATION_RECEIVED` — Meta-approved template names once Phase 4
   templates are submitted and approved.
