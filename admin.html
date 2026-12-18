@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#080b16"><meta name="robots" content="noindex,nofollow"><title>Webinar Admin | VARS AI Academy</title><link rel="stylesheet" href="styles.css"></head><body><header class="site-header"><a class="brand" href="index.html"><img class="brand-logo" src="assets/vars-ai-logo.svg" alt="VARS AI Academy — Learn AI. Build Anything."></a><a class="button button-small button-primary" href="index.html">Back to site</a></header><main class="section-shell legal-main"><span class="section-kicker">ADMIN ONLY</span><h1>Webinar Details</h1><p class="updated">Set the date, time and Zoom link here once — the website, legal pages and the post-payment confirmation all read from this automatically.</p>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#080b16"><meta name="robots" content="noindex,nofollow"><title>Webinar Admin | VARS AI Academy</title><link rel="stylesheet" href="styles.css"><style>.button:disabled{opacity:.45;cursor:not-allowed;transform:none!important;box-shadow:none!important}</style></head><body><header class="site-header"><a class="brand" href="index.html"><img class="brand-logo" src="assets/vars-ai-logo.svg" alt="VARS AI Academy — Learn AI. Build Anything."></a><a class="button button-small button-primary" href="index.html">Back to site</a></header><main class="section-shell legal-main"><span class="section-kicker">ADMIN ONLY</span><h1>Webinar Details</h1><p class="updated">Set the date, time and Zoom link here once — the website, legal pages and the post-payment confirmation all read from this automatically.</p>
 
 <div class="legal-content" style="max-width:520px">
   <div id="email-panel">
@@ -23,7 +23,7 @@
       <label>Mode<br><input id="field-mode" type="text" placeholder="Live Online" required></label>
       <label>Zoom join link (sent only after a verified payment)<br><input id="field-zoom" type="url" placeholder="https://us05web.zoom.us/j/..."></label>
     </div>
-    <button class="button button-primary" id="save-button" type="submit" style="margin-top:16px">Save changes</button>
+    <button class="button button-primary" id="save-button" type="submit" style="margin-top:16px" disabled>Save changes</button>
     <p id="save-status" style="font-size:12px"></p>
   </form>
 </div>
@@ -42,10 +42,24 @@
   const saveStatus = document.querySelector('#save-status');
   let sessionToken = '';
   let pendingEmail = '';
+  let loadedSnapshot = '';
+
+  const saveButton = document.querySelector('#save-button');
+  const formFieldIds = ['#field-datetime', '#field-date-label', '#field-time-label', '#field-mode', '#field-zoom'];
 
   function toDatetimeLocal(iso) {
     return (iso || '').slice(0, 16);
   }
+
+  function currentFormSnapshot() {
+    return formFieldIds.map(id => document.querySelector(id).value).join('|');
+  }
+
+  function refreshSaveButton() {
+    saveButton.disabled = currentFormSnapshot() === loadedSnapshot;
+  }
+
+  formFieldIds.forEach(id => document.querySelector(id).addEventListener('input', refreshSaveButton));
 
   async function requestCode() {
     pendingEmail = emailInput.value.trim();
@@ -93,6 +107,8 @@
       document.querySelector('#field-time-label').value = configData.config.timeLabel || '';
       document.querySelector('#field-mode').value = configData.config.mode || '';
       document.querySelector('#field-zoom').value = configData.config.zoomJoinLink || '';
+      loadedSnapshot = currentFormSnapshot();
+      refreshSaveButton();
       codePanel.hidden = true;
       eventForm.hidden = false;
     } catch {
@@ -132,6 +148,8 @@
       }
       saveStatus.style.color = '#65e6d1';
       saveStatus.textContent = 'Saved. The site now reflects this everywhere.';
+      loadedSnapshot = currentFormSnapshot();
+      refreshSaveButton();
     } catch {
       saveStatus.style.color = '#e58bff';
       saveStatus.textContent = 'Could not reach the server. Try again.';
