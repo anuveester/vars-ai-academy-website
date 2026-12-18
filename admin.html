@@ -1,0 +1,97 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#080b16"><meta name="robots" content="noindex,nofollow"><title>Webinar Admin | VARS AI Academy</title><link rel="stylesheet" href="styles.css"></head><body><header class="site-header"><a class="brand" href="index.html"><img class="brand-logo" src="assets/vars-ai-logo.svg" alt="VARS AI Academy — Learn AI. Build Anything."></a><a class="button button-small button-primary" href="index.html">Back to site</a></header><main class="section-shell legal-main"><span class="section-kicker">ADMIN ONLY</span><h1>Webinar Details</h1><p class="updated">Set the date, time and Zoom link here once — the website, legal pages and the post-payment confirmation all read from this automatically.</p>
+
+<div class="legal-content" style="max-width:520px">
+  <div id="lock-panel">
+    <label for="admin-password"><b>Admin password</b></label><br>
+    <div class="payment-form" style="margin:10px 0"><input id="admin-password" type="password" placeholder="Enter admin password" autocomplete="off"></div>
+    <button class="button button-primary" id="unlock-button" type="button">Unlock</button>
+    <p id="lock-status" style="color:#e58bff;font-size:12px"></p>
+  </div>
+
+  <form id="event-form" hidden>
+    <div class="payment-form" style="display:flex;flex-direction:column;gap:14px">
+      <label>Webinar date &amp; time (IST)<br><input id="field-datetime" type="datetime-local" required></label>
+      <label>Date label (shown on the site)<br><input id="field-date-label" type="text" placeholder="Sunday, 20 December 2026" required></label>
+      <label>Time label (shown on the site)<br><input id="field-time-label" type="text" placeholder="11:00 AM IST" required></label>
+      <label>Mode<br><input id="field-mode" type="text" placeholder="Live Online" required></label>
+      <label>Zoom join link (sent only after a verified payment)<br><input id="field-zoom" type="url" placeholder="https://us05web.zoom.us/j/..."></label>
+    </div>
+    <button class="button button-primary" id="save-button" type="submit" style="margin-top:16px">Save changes</button>
+    <p id="save-status" style="font-size:12px"></p>
+  </form>
+</div>
+</main>
+<footer class="site-footer"><div class="footer-bottom section-shell"><span>© <span id="year"></span> VARS AI Academy</span></div></footer>
+<script>
+  document.querySelector('#year').textContent = new Date().getFullYear();
+
+  const lockPanel = document.querySelector('#lock-panel');
+  const eventForm = document.querySelector('#event-form');
+  const passwordInput = document.querySelector('#admin-password');
+  const lockStatus = document.querySelector('#lock-status');
+  const saveStatus = document.querySelector('#save-status');
+  let adminPassword = '';
+
+  function toDatetimeLocal(iso) {
+    return (iso || '').slice(0, 16);
+  }
+
+  async function unlock() {
+    const pwd = passwordInput.value;
+    lockStatus.textContent = 'Checking…';
+    try {
+      const res = await fetch('/api/admin/event-config', { headers: { Authorization: 'Bearer ' + pwd } });
+      if (!res.ok) {
+        lockStatus.textContent = 'Incorrect password.';
+        return;
+      }
+      const data = await res.json();
+      adminPassword = pwd;
+      document.querySelector('#field-datetime').value = toDatetimeLocal(data.config.dateISO);
+      document.querySelector('#field-date-label').value = data.config.dateLabel || '';
+      document.querySelector('#field-time-label').value = data.config.timeLabel || '';
+      document.querySelector('#field-mode').value = data.config.mode || '';
+      document.querySelector('#field-zoom').value = data.config.zoomJoinLink || '';
+      lockPanel.hidden = true;
+      eventForm.hidden = false;
+    } catch {
+      lockStatus.textContent = 'Could not reach the server. Try again.';
+    }
+  }
+
+  document.querySelector('#unlock-button').addEventListener('click', unlock);
+  passwordInput.addEventListener('keydown', e => { if (e.key === 'Enter') unlock(); });
+
+  eventForm.addEventListener('submit', async event => {
+    event.preventDefault();
+    saveStatus.textContent = 'Saving…';
+    saveStatus.style.color = '#b2bdd1';
+    const datetimeValue = document.querySelector('#field-datetime').value;
+    const body = {
+      dateISO: datetimeValue ? datetimeValue + ':00+05:30' : '',
+      dateLabel: document.querySelector('#field-date-label').value,
+      timeLabel: document.querySelector('#field-time-label').value,
+      mode: document.querySelector('#field-mode').value,
+      zoomJoinLink: document.querySelector('#field-zoom').value
+    };
+    try {
+      const res = await fetch('/api/admin/event-config', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', Authorization: 'Bearer ' + adminPassword },
+        body: JSON.stringify(body)
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        saveStatus.style.color = '#e58bff';
+        saveStatus.textContent = data.error || 'Could not save changes.';
+        return;
+      }
+      saveStatus.style.color = '#65e6d1';
+      saveStatus.textContent = 'Saved. The site now reflects this everywhere.';
+    } catch {
+      saveStatus.style.color = '#e58bff';
+      saveStatus.textContent = 'Could not reach the server. Try again.';
+    }
+  });
+</script>
+</body></html>

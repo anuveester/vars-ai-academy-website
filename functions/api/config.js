@@ -1,4 +1,4 @@
-import { eventConfig } from "../lib/event-config.js";
+import { getEventConfig } from "../lib/event-config.js";
 
 const json = (data, status = 200) => new Response(JSON.stringify(data), {
   status,
@@ -6,6 +6,7 @@ const json = (data, status = 200) => new Response(JSON.stringify(data), {
 });
 
 export async function onRequestGet({ env }) {
+  const eventConfig = await getEventConfig(env);
   const keyId = env.RAZORPAY_KEY_ID || "";
   const formUrl = "https://docs.google.com/forms/d/e/1FAIpQLSffOTwbBHT5GzhiTG3Vd6bjRVmynpf0ixiIn-aLzAclNq31xw/viewform";
   const validFormUrl = formUrl.startsWith("https://docs.google.com/forms/") || formUrl.startsWith("https://forms.gle/");

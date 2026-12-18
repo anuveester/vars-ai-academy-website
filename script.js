@@ -82,6 +82,8 @@ const paymentSuccess = document.querySelector('#payment-success');
 const verifiedPaymentId = document.querySelector('#verified-payment-id');
 const paymentSuccessMessage = document.querySelector('#payment-success-message');
 const postPaymentLink = document.querySelector('#post-payment-registration-link');
+const zoomLinkRow = document.querySelector('#payment-success-zoom');
+const zoomLinkAnchor = document.querySelector('#payment-success-zoom-link');
 
 const PAYMENT_SESSION_KEY = 'varsai.webinar.payment.session.v1';
 const OFFICIAL_REGISTRATION_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSffOTwbBHT5GzhiTG3Vd6bjRVmynpf0ixiIn-aLzAclNq31xw/viewform';
@@ -130,6 +132,15 @@ function showVerifiedRegistration(state) {
     postPaymentLink.hidden = !registrationUrl;
     postPaymentLink.target = '_self';
   }
+
+  if (zoomLinkRow && zoomLinkAnchor) {
+    if (state.zoomJoinLink) {
+      zoomLinkAnchor.href = state.zoomJoinLink;
+      zoomLinkRow.hidden = false;
+    } else {
+      zoomLinkRow.hidden = true;
+    }
+  }
 }
 
 function showPendingPaymentLock(state) {
@@ -142,8 +153,8 @@ function showPendingPaymentLock(state) {
 }
 
 function applyEventConfigToPage(config) {
-  const dateSpans = ['#event-date-ribbon', '#event-date-faq', '#event-date-registration'];
-  const timeSpans = ['#event-time-ribbon', '#event-time-faq', '#event-time-registration'];
+  const dateSpans = ['#event-date-ribbon', '#event-date-faq', '#event-date-registration', '#event-date-legal'];
+  const timeSpans = ['#event-time-ribbon', '#event-time-faq', '#event-time-registration', '#event-time-legal'];
   if (config.eventDateLabel) {
     dateSpans.forEach(selector => {
       const el = document.querySelector(selector);
@@ -157,6 +168,18 @@ function applyEventConfigToPage(config) {
     });
   }
 }
+
+// Runs on every page that includes this script (not just the registration page) so the
+// webinar date/time set in /admin shows up on terms.html, privacy.html and refund.html too.
+async function loadEventDisplay() {
+  try {
+    const response = await fetch('/api/config', { headers: { Accept: 'application/json' } });
+    applyEventConfigToPage(await response.json());
+  } catch {
+    // Non-fatal — the static fallback text already in the HTML is left as-is.
+  }
+}
+loadEventDisplay();
 
 async function loadPaymentConfig() {
   if (!paymentForm || !payButton || !paymentStatus) return;
@@ -231,6 +254,7 @@ async function verifyAndCompletePayment(razorpayResponse, customer, orderId) {
       registrationFormUrl: verified.registrationFormUrl || OFFICIAL_REGISTRATION_URL,
       message,
       registrationSync: verified.registrationSync || {},
+      zoomJoinLink: verified.zoomJoinLink || '',
       verifiedAt: new Date().toISOString()
     };
     writePaymentSession(state);

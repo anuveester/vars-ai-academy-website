@@ -1,5 +1,6 @@
 import { syncPaymentToRegistrationSheet } from "../lib/payment-sync.js";
 import { notifyPaymentCaptured, notifyRegistrationReceived } from "../lib/notifications.js";
+import { getEventConfig } from "../lib/event-config.js";
 
 const json = (data, status = 200) => new Response(JSON.stringify(data), {
   status,
@@ -91,6 +92,8 @@ export async function onRequestPost({ request, env }) {
     // Notification failures are logged inside notifyPaymentCaptured; never surfaced here.
   }
 
+  const eventConfig = await getEventConfig(env);
+
   return json({
     verified: true,
     registrationSync,
@@ -103,6 +106,9 @@ export async function onRequestPost({ request, env }) {
       email: order.notes?.customer_email || "",
       whatsapp: order.notes?.customer_whatsapp || ""
     },
-    registrationFormUrl: "https://docs.google.com/forms/d/e/1FAIpQLSffOTwbBHT5GzhiTG3Vd6bjRVmynpf0ixiIn-aLzAclNq31xw/viewform"
+    registrationFormUrl: "https://docs.google.com/forms/d/e/1FAIpQLSffOTwbBHT5GzhiTG3Vd6bjRVmynpf0ixiIn-aLzAclNq31xw/viewform",
+    eventDateLabel: eventConfig.dateLabel,
+    eventTimeLabel: eventConfig.timeLabel,
+    zoomJoinLink: eventConfig.zoomJoinLink || ""
   });
 }
