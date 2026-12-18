@@ -1,32 +1,26 @@
 import { getEventConfig, defaultEventConfig } from "../../lib/event-config.js";
+import { verifySession } from "../../lib/admin-auth.js";
 
 const json = (data, status = 200) => new Response(JSON.stringify(data), {
   status,
   headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }
 });
 
-function safeEqual(a, b) {
-  if (typeof a !== "string" || typeof b !== "string" || a.length !== b.length) return false;
-  let diff = 0;
-  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
-  return diff === 0;
-}
-
-function checkAuth(request, env) {
-  if (!env.ADMIN_PASSWORD) return false;
+async function checkAuth(request, env) {
+  if (!env.ADMIN_SESSION_SECRET || !env.ADMIN_EMAIL) return false;
   const header = request.headers.get("Authorization") || "";
-  const given = header.startsWith("Bearer ") ? header.slice(7) : "";
-  return safeEqual(given, env.ADMIN_PASSWORD);
+  const token = header.startsWith("Bearer ") ? header.slice(7) : "";
+  return verifySession(token, env.ADMIN_SESSION_SECRET, env.ADMIN_EMAIL);
 }
 
 export async function onRequestGet({ request, env }) {
-  if (!checkAuth(request, env)) return json({ error: "Unauthorised." }, 401);
+  if (!(await checkAuth(request, env))) return json({ error: "Unauthorised." }, 401);
   const config = await getEventConfig(env);
   return json({ config });
 }
 
 export async function onRequestPost({ request, env }) {
-  if (!checkAuth(request, env)) return json({ error: "Unauthorised." }, 401);
+  if (!(await checkAuth(request, env))) return json({ error: "Unauthorised." }, 401);
   if (!env.NOTIFICATIONS_DB) return json({ error: "Database is not bound yet." }, 503);
 
   let data;
