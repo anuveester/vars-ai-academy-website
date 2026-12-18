@@ -34,7 +34,7 @@ test("accepts a valid order request with consent and sends the centralized event
   const originalFetch = globalThis.fetch;
   globalThis.fetch = async (url, options) => {
     sentPayload = JSON.parse(options.body);
-    return new Response(JSON.stringify({ id: "order_new1", amount: 39900, currency: "INR" }), { status: 200 });
+    return new Response(JSON.stringify({ id: "order_new1", amount: 49900, currency: "INR" }), { status: 200 });
   };
   try {
     const response = await onRequestPost({

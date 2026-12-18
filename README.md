@@ -6,7 +6,7 @@ A responsive static site for the **VARS AI First App Building Live Practical Web
 - **Tagline:** Learn AI. Build Anything.
 - **Webinar:** First App Building Live Practical Webinar
 - **Date/time:** Sunday, 20 December 2026 · 11:00 AM IST
-- **Fee:** ₹399
+- **Fee:** ₹499
 - **Format:** Live online
 - **Duration:** Approximately 2–2.5 hours
 - **Device:** Laptop or desktop required
@@ -30,7 +30,7 @@ Plain HTML, CSS and JavaScript, plus Cloudflare Pages Functions for Razorpay ord
 - `REGISTRATION_SYNC_SECRET` — Shared secret generated once by the Apps Script project; add as an encrypted Secret.
 - The official Google Forms responder URL is connected in the Pages Functions source code; it does not need a Cloudflare variable.
 
-The checkout remains disabled until the Razorpay keys and authenticated Google Apps Script sync endpoint are configured. Use Test Mode keys first and verify the full payment-to-sheet flow before switching to Live Mode. The checkout amount is server-locked to ₹399.
+The checkout remains disabled until the Razorpay keys and authenticated Google Apps Script sync endpoint are configured. Use Test Mode keys first and verify the full payment-to-sheet flow before switching to Live Mode. The checkout amount is server-locked to ₹499.
 
 ## WhatsApp notification configuration (Phase 3 — not live yet)
 All variables below are optional: every piece of code that uses them fails closed (no-op,

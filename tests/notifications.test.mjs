@@ -4,7 +4,7 @@ import { notifyPaymentCaptured, notifyRegistrationReceived } from "../functions/
 import { createFakeD1 } from "./helpers/fake-d1.mjs";
 
 function fakePayment(overrides = {}) {
-  return { id: "pay_abc123", order_id: "order_abc123", amount: 39900, currency: "INR", status: "captured", ...overrides };
+  return { id: "pay_abc123", order_id: "order_abc123", amount: 49900, currency: "INR", status: "captured", ...overrides };
 }
 function fakeOrder(overrides = {}) {
   return {

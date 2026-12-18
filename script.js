@@ -123,7 +123,7 @@ function showVerifiedRegistration(state) {
   if (verifiedPaymentId) verifiedPaymentId.textContent = state.paymentId || 'Verified';
   if (paymentSuccessMessage) {
     paymentSuccessMessage.textContent = state.message ||
-      'Your ₹399 payment has been verified. Continue to the registration form to complete your enrolment.';
+      'Your ₹499 payment has been verified. Continue to the registration form to complete your enrolment.';
   }
 
   const registrationUrl = state.registrationFormUrl || OFFICIAL_REGISTRATION_URL;
@@ -204,7 +204,7 @@ async function loadPaymentConfig() {
       payButton.disabled = false;
       payButton.hidden = false;
       payButton.removeAttribute('aria-hidden');
-      payButton.textContent = 'Pay ₹399 Securely with Razorpay';
+      payButton.textContent = 'Pay ₹499 Securely with Razorpay';
       paymentStatus.textContent = 'Complete your details, pay securely, then submit the official Google Form to finish enrolment.';
     } else {
       payButton.disabled = true;
@@ -390,7 +390,7 @@ if (paymentForm) {
       payButton.hidden = false;
       payButton.removeAttribute('aria-hidden');
       payButton.disabled = false;
-      payButton.textContent = 'Pay ₹399 Securely with Razorpay';
+      payButton.textContent = 'Pay ₹499 Securely with Razorpay';
       paymentStatus.textContent = error.message || 'Could not start checkout. Please try again.';
     }
   });

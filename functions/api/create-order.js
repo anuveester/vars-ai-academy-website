@@ -39,7 +39,7 @@ export async function onRequestPost({ request, env }) {
 
   const receipt = "varsai_" + crypto.randomUUID().replace(/-/g, "").slice(0, 24);
   const payload = {
-    amount: 39900,
+    amount: 49900,
     currency: "INR",
     receipt,
     notes: {
