@@ -97,6 +97,13 @@ Send from the number they registered with. Keep the gaps natural; never send the
 
 ---
 
+## C0. Demo Day + "Built by our students" (Purple Cow #2) — final program session
+
+- Final session of the Builder Program = **Demo Day**: each student shows their app live (2–3 min each).
+- With each student's permission, list their app on a **"Built by our students"** page on the website (name, one line about the app, link). Needs to be built before batch 1 ends.
+- Ask each student to share their app link on LinkedIn/WhatsApp, tagging VARS AI Academy — free marketing and testimonials for batch 2.
+- The 1:1 offer (Section C) comes right after the demos.
+
 ## C. 1:1 Program offer — end of the 1-month program
 
 Offer it in the final demo session, **after** students have shown their apps (that's when they feel what they can do). Don't pitch 1:1 during the webinar beyond the one-line FAQ answer above.
