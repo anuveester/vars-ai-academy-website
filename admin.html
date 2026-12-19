@@ -26,6 +26,14 @@
     <button class="button button-primary" id="save-button" type="submit" style="margin-top:16px" disabled>Save changes</button>
     <p id="save-status" style="font-size:12px"></p>
   </form>
+
+  <div id="whatsapp-test-panel" hidden style="margin-top:28px">
+    <h2 style="font-size:18px">WhatsApp test message</h2>
+    <p style="font-size:12px">Sends the approved "update" template to this number through Meta.</p>
+    <div class="payment-form" style="margin:10px 0"><input id="whatsapp-test-number" type="tel" placeholder="98765 43210" autocomplete="off"></div>
+    <button class="button button-primary" id="whatsapp-test-button" type="button">Send test message</button>
+    <p id="whatsapp-test-status" style="font-size:12px"></p>
+  </div>
 </div>
 </main>
 <footer class="site-footer"><div class="footer-bottom section-shell"><span>© <span id="year"></span> VARS AI Academy</span></div></footer>
@@ -111,6 +119,7 @@
       refreshSaveButton();
       codePanel.hidden = true;
       eventForm.hidden = false;
+      document.querySelector('#whatsapp-test-panel').hidden = false;
     } catch {
       codeStatus.style.color = '#e58bff';
       codeStatus.textContent = 'Could not reach the server. Try again.';
@@ -153,6 +162,25 @@
     } catch {
       saveStatus.style.color = '#e58bff';
       saveStatus.textContent = 'Could not reach the server. Try again.';
+    }
+  });
+
+  document.querySelector('#whatsapp-test-button').addEventListener('click', async () => {
+    const status = document.querySelector('#whatsapp-test-status');
+    status.style.color = '#b2bdd1';
+    status.textContent = 'Sending…';
+    try {
+      const res = await fetch('/api/admin/whatsapp-test', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', Authorization: 'Bearer ' + sessionToken },
+        body: JSON.stringify({ to: document.querySelector('#whatsapp-test-number').value })
+      });
+      const data = await res.json();
+      status.style.color = res.ok ? '#65e6d1' : '#e58bff';
+      status.textContent = res.ok ? 'Sent. Check WhatsApp on that number.' : (data.error || 'Could not send.');
+    } catch {
+      status.style.color = '#e58bff';
+      status.textContent = 'Could not reach the server. Try again.';
     }
   });
 </script>
