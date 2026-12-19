@@ -45,7 +45,7 @@ test("accepts a valid order request with consent and sends the centralized event
     const data = await response.json();
     assert.equal(data.orderId, "order_new1");
     assert.equal(sentPayload.notes.customer_whatsapp_consent, "true");
-    assert.equal(sentPayload.notes.webinar_date, "Sunday, 20 December 2026");
+    assert.equal(sentPayload.notes.webinar_date, "Sunday, 27 December 2026");
     assert.equal(sentPayload.notes.webinar_time, "11:00 AM IST");
   } finally {
     globalThis.fetch = originalFetch;
