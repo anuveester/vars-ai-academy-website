@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#080b16">
+  <meta name="description" content="VARS AI Builder Program: one month, 8 live sessions, build one real app with AI. No coding background needed.">
+  <title>Builder Program | VARS AI Academy</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .program-grid{display:grid;gap:14px;margin:18px 0}
+    .program-card{border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:16px 18px;background:rgba(255,255,255,.03)}
+    .program-card h3{margin:0 0 6px;font-size:16px}
+    .program-card p{margin:0}
+    .price-line{font-size:30px;font-weight:700;margin:6px 0}
+    .price-line s{font-size:18px;opacity:.55;margin-right:8px}
+    .code-row{display:flex;gap:8px}
+    .code-row input{flex:1}
+    .button:disabled{opacity:.45;cursor:not-allowed;transform:none!important;box-shadow:none!important}
+    #program-form input{width:100%;box-sizing:border-box}
+  </style>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="index.html"><img class="brand-logo" src="assets/vars-ai-logo.svg" alt="VARS AI Academy — Learn AI. Build Anything."></a>
+  <a class="button button-small button-primary" href="#enrol">Enrol</a>
+</header>
+<main class="section-shell legal-main">
+  <span class="section-kicker">FOUNDING BATCH · MAX 20 PEOPLE</span>
+  <h1>VARS AI Builder Program</h1>
+  <p class="updated">One month. Eight live sessions. One real app that you build yourself, with AI, and can share with a link.</p>
+
+  <div class="legal-content">
+    <div class="program-grid">
+      <div class="program-card"><h3>When</h3><p>Week of Monday, 4 January 2027<br>Wednesday &amp; Saturday, 8:00 PM IST · 8 live sessions (6 – 30 January 2027)</p></div>
+      <div class="program-card"><h3>Week 1 · Foundations</h3><p>The AI tool-stack for building without writing code, and we lock in the app you will build.</p></div>
+      <div class="program-card"><h3>Weeks 2–3 · Build live</h3><p>Logic, data and a real interface for your app, built together in the live sessions.</p></div>
+      <div class="program-card"><h3>Week 4 · Ship it</h3><p>Deploy it, get a shareable link, and show it in the final demo session.</p></div>
+      <div class="program-card"><h3>Plus</h3><p>Direct access to me for questions while you build. Live and taught personally, which is why the batch is capped at 20.</p></div>
+      <div class="program-card"><h3>Zero-risk promise</h3><p>Attend the first session. If you feel it's not for you, tell us and you get a full refund.</p></div>
+    </div>
+
+    <h2 id="enrol">Enrol</h2>
+    <p class="price-line" id="price-line">₹2,999</p>
+    <p style="font-size:13px">Attended the 27 December webinar? Enter the code shared in the session to pay ₹2,500 (your ₹499 is adjusted). Valid till 29 December 2026.</p>
+
+    <form id="program-form" class="payment-form" style="display:flex;flex-direction:column;gap:12px;max-width:520px">
+      <label>Full name<br><input name="name" type="text" autocomplete="name" required></label>
+      <label>Email<br><input name="email" type="email" autocomplete="email" required></label>
+      <label>WhatsApp number<br><input name="whatsapp" type="tel" autocomplete="tel" placeholder="98765 43210" required></label>
+      <label>Webinar code (optional)<br>
+        <span class="code-row"><input name="code" type="text" autocomplete="off" placeholder="Code from the webinar"><button class="button button-small" id="apply-code" type="button">Apply</button></span>
+      </label>
+      <p id="code-status" style="font-size:12px;margin:0"></p>
+      <button class="button button-primary" id="pay-button" type="submit">Pay ₹2,999 securely with Razorpay</button>
+      <p id="pay-status" style="font-size:12px"></p>
+      <p style="font-size:12px">One-time payment. Refund terms: <a href="refund.html">Refund Policy</a>.</p>
+    </form>
+
+    <div id="program-success" hidden>
+      <h2>You're in! 🎉</h2>
+      <p id="success-text"></p>
+      <p>We'll add you to the program WhatsApp group within 24 hours and share the session link there. Questions: <a href="mailto:urbanlootventures@gmail.com">urbanlootventures@gmail.com</a> or +91 6393539579.</p>
+    </div>
+  </div>
+</main>
+<footer class="site-footer"><div class="footer-bottom section-shell"><span>© <span id="year"></span> VARS AI Academy</span><a href="terms.html">Terms</a><a href="refund.html">Refunds</a><a href="privacy.html">Privacy</a></div></footer>
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+  document.querySelector('#year').textContent = new Date().getFullYear();
+  const form = document.querySelector('#program-form');
+  const payButton = document.querySelector('#pay-button');
+  const payStatus = document.querySelector('#pay-status');
+  const codeStatus = document.querySelector('#code-status');
+  const priceLine = document.querySelector('#price-line');
+  const rupees = paise => '₹' + (paise / 100).toLocaleString('en-IN');
+
+  async function post(url, body) {
+    const res = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+    const data = await res.json().catch(() => ({}));
+    return { ok: res.ok, data };
+  }
+
+  function showPrice(amount, credit) {
+    priceLine.innerHTML = credit ? '<s>₹2,999</s>' + rupees(amount) : rupees(amount);
+    payButton.textContent = 'Pay ' + rupees(amount) + ' securely with Razorpay';
+  }
+
+  document.querySelector('#apply-code').addEventListener('click', async () => {
+    const code = form.elements['code'].value.trim();
+    if (!code) { showPrice(299900, false); codeStatus.textContent = ''; return; }
+    const { data } = await post('/api/program-order', { quoteOnly: true, code });
+    showPrice(data.amount || 299900, data.creditApplied);
+    codeStatus.style.color = data.creditApplied ? '#65e6d1' : '#e58bff';
+    codeStatus.textContent = data.creditApplied ? 'Code applied: your ₹499 is adjusted.' : (data.codeError || 'Could not check the code.');
+  });
+
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    const customer = { name: form.elements['name'].value.trim(), email: form.elements['email'].value.trim(), whatsapp: form.elements['whatsapp'].value.trim(), code: form.elements['code'].value.trim() };
+    payButton.disabled = true;
+    payStatus.style.color = '#b2bdd1';
+    payStatus.textContent = 'Creating a secure order…';
+    try {
+      const { ok, data: order } = await post('/api/program-order', customer);
+      if (!ok || !order.orderId) throw new Error(order.error || 'Unable to create a payment order.');
+      const checkout = new window.Razorpay({
+        key: order.keyId,
+        amount: order.amount,
+        currency: order.currency,
+        name: 'VARS AI Academy',
+        description: 'VARS AI Builder Program (January 2027)',
+        order_id: order.orderId,
+        prefill: { name: customer.name, email: customer.email, contact: customer.whatsapp },
+        theme: { color: '#8b63f6' },
+        handler: async response => {
+          payStatus.textContent = 'Payment received. Confirming…';
+          const { data } = await post('/api/program-verify', response);
+          if (!data.verified) {
+            payStatus.style.color = '#e58bff';
+            payStatus.textContent = (data.error || 'We could not confirm the payment yet.') + ' Order reference: ' + order.orderId + '. Please do not pay again; contact us.';
+            return;
+          }
+          form.hidden = true;
+          document.querySelector('#program-success').hidden = false;
+          document.querySelector('#success-text').textContent = 'Thank you, ' + (data.name || 'friend') + '. Your ' + rupees(data.amount) + ' payment is confirmed (reference ' + data.paymentId + '). The program runs ' + data.scheduleLabel + '.';
+        },
+        modal: {
+          ondismiss: () => {
+            payButton.disabled = false;
+            payStatus.textContent = 'Checkout closed. If money was debited, do not pay again; contact us with reference ' + order.orderId + '.';
+          }
+        }
+      });
+      checkout.on('payment.failed', response => {
+        payButton.disabled = false;
+        payStatus.style.color = '#e58bff';
+        payStatus.textContent = response?.error?.description || 'Payment failed. You may retry.';
+      });
+      checkout.open();
+      payStatus.textContent = 'Razorpay Checkout opened.';
+    } catch (error) {
+      payButton.disabled = false;
+      payStatus.style.color = '#e58bff';
+      payStatus.textContent = error.message || 'Could not start checkout. Please try again.';
+    }
+  });
+</script>
+</body>
+</html>

@@ -4,6 +4,7 @@
 // network drop, crash) between a successful capture and the browser reporting it.
 import { syncPaymentToRegistrationSheet } from "../lib/payment-sync.js";
 import { notifyPaymentCaptured, notifyPaymentFailed, notifyRegistrationReceived } from "../lib/notifications.js";
+import { isProgramOrder, recordEnrollment } from "../lib/program.js";
 
 const json = (data, status = 200) => new Response(JSON.stringify(data), {
   status,
@@ -54,6 +55,26 @@ export async function onRequestPost({ request, env }) {
   const payment = event.payload?.payment?.entity;
   if (!payment || !payment.order_id) {
     return json({ ok: true, ignored: "no payment entity" }, 200);
+  }
+
+  // Builder Program payments: only a captured one matters, and it is just recorded
+  // (idempotent with functions/api/program-verify.js). No Sheet sync, no webinar WhatsApp.
+  if (isProgramOrder(payment)) {
+    if (eventType !== "payment.captured") return json({ ok: true, ignored: "program payment not captured" }, 200);
+    let order;
+    try {
+      const orderResponse = await fetch("https://api.razorpay.com/v1/orders/" + encodeURIComponent(payment.order_id), {
+        headers: { authorization: "Basic " + btoa(env.RAZORPAY_KEY_ID + ":" + env.RAZORPAY_KEY_SECRET) }
+      });
+      order = orderResponse.ok ? await orderResponse.json() : {};
+    } catch {
+      return json({ error: "Could not verify the order with Razorpay." }, 502);
+    }
+    if (order.id !== payment.order_id || !isProgramOrder(order) || order.amount !== payment.amount) {
+      return json({ ok: true, ignored: "program order lookup failed" }, 200);
+    }
+    await recordEnrollment(payment, order, env);
+    return json({ ok: true, handled: "program payment.captured" }, 200);
   }
 
   if (payment.amount !== 49900 || payment.currency !== "INR" || payment.notes?.product !== "VARS AI Webinar") {

@@ -18,7 +18,9 @@ Rules that apply everywhere:
 - **One-time payment**, no installments.
 - **Honesty:** never claim a "real value" or "next batch price" that isn't true. If you say the price goes up next batch, actually raise it.
 
-Open placeholders to fill before going live: `[CHECKOUT LINK]` (program payment page — not built yet), `[1:1 CHECKOUT LINK]`, `[PROGRAM START DATE]`, `[SESSION DAYS/TIME]`, `[CREDIT DEADLINE]` (= webinar end + 48h), `[1:1 SLOTS]`, `[1:1 CREDIT DEADLINE]` (= final session + 48h).
+Filled 2026-12-20 (Founder): checkout = `academy.urbanlootventures.com/program`; start = week of Mon 4 Jan 2027, sessions Wed + Sat 8 PM IST (6–30 Jan); webinar code **WEBINAR499** (say it live, never post it) gives ₹2,500 until 29 Dec 2026 11:59 PM IST; refund = ask before the second session starts (refund.html §5).
+
+Still open (1:1 only): `[1:1 CHECKOUT LINK]`, `[1:1 SLOTS]`, `[1:1 CREDIT DEADLINE]` (= final session + 48h).
 
 ---
 
@@ -54,7 +56,7 @@ And because you're here today: you've already paid ₹499 for this webinar. If y
 And so there's zero risk: come to the first session. If you feel it's not for you, tell me and you get a **full refund**. No questions."
 
 **9:00 — Call to action**
-"The link is in the chat right now: [CHECKOUT LINK]. Seats are first-come since the batch is capped at 20. The program starts [PROGRAM START DATE], sessions are [SESSION DAYS/TIME]. Questions? Drop them in the chat — I'll answer live for the next few minutes."
+"The link is in the chat right now: academy.urbanlootventures.com/program. Seats are first-come since the batch is capped at 20. The program starts the week of Monday 4 January 2027 (first session Wednesday 6 January), sessions are every Wednesday and Saturday at 8 PM IST. Questions? Drop them in the chat — I'll answer live for the next few minutes."
 
 **10:00+ — Live Q&A / objections**
 - *"I have zero coding background, will I keep up?"* → "That's exactly who it's built for — today was the proof. The program just goes deeper, with me there at every step."
@@ -72,13 +74,13 @@ Send from the number they registered with. Keep the gaps natural; never send the
 **1. Same day, 2–3 hours after the webinar — recap**
 > Hi [Name]! 👋 Thanks for joining today's live session at VARS AI Academy.
 > Quick recap: [1-line summary of what we built].
-> If you want to go from "I understood it" to "I built a real app myself", here's the VARS AI Builder Program — 1 month, 8 live sessions, max 20 people: [CHECKOUT LINK]
-> Since you attended today, your ₹499 is adjusted if you join by [CREDIT DEADLINE] — so it's just ₹2,500.
+> If you want to go from "I understood it" to "I built a real app myself", here's the VARS AI Builder Program — 1 month, 8 live sessions, max 20 people: academy.urbanlootventures.com/program
+> Since you attended today, your ₹499 is adjusted if you join by 29 December, 11:59 PM — so it's just ₹2,500.
 > Any questions, just reply here.
 
 **2. Day 2 — credit reminder (send before the deadline)**
-> [Name], quick reminder — your ₹499 adjustment for the Builder Program is valid only till [CREDIT DEADLINE]. After that it's the full ₹2,999.
-> Link: [CHECKOUT LINK]
+> [Name], quick reminder — your ₹499 adjustment for the Builder Program is valid only till 29 December, 11:59 PM. After that it's the full ₹2,999.
+> Link: academy.urbanlootventures.com/program
 > And if after the first session you feel it's not for you, you get a full refund. 🙏
 
 **3. Day 3–4 — objection handling**
@@ -87,12 +89,12 @@ Send from the number they registered with. Keep the gaps natural; never send the
 > Want me to answer anything specific before you decide?
 
 **4. Day 5–6 — seats**
-> [Name], heads-up — the founding batch is capped at 20 and [X] seats are filled. Program starts [PROGRAM START DATE].
-> If you've been meaning to join: [CHECKOUT LINK]
+> [Name], heads-up — the founding batch is capped at 20 and [X] seats are filled. Program starts the week of Monday 4 January 2027 (first session Wednesday 6 January).
+> If you've been meaning to join: academy.urbanlootventures.com/program
 
 **5. Day 7 — final message**
 > Last message from me on this, [Name] — enrolment for this batch closes [DATE/TIME]. After that I'll be focused on teaching the group that joined.
-> If you want in: [CHECKOUT LINK]
+> If you want in: academy.urbanlootventures.com/program
 > If now isn't the right time, no worries at all — I'll keep you posted on the next one. 🙏
 
 ---

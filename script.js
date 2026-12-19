@@ -335,7 +335,7 @@ if (paymentForm) {
         amount: order.amount,
         currency: order.currency,
         name: 'VARS AI Academy',
-        description: 'First App Building Live Practical Webinar – ' + (paymentConfig?.eventDateLabel || '20 Dec 2026'),
+        description: 'First App Building Live Practical Webinar – ' + (paymentConfig?.eventDateLabel || '27 Dec 2026'),
         order_id: order.orderId,
         prefill: { name: customer.name, email: customer.email, contact: customer.whatsapp },
         notes: { webinar: 'VARS AI Webinar' },
