@@ -8,15 +8,17 @@ Source of truth for the webinar pitch, the WhatsApp follow-ups and the 1:1 offer
 |---|---|---|---|
 | 1. Webinar | Ads / organic posts | ₹499 | One live practical session (27 Dec 2026, 11:00 AM IST) |
 | 2. VARS AI Builder Program | Last ~10 min of the webinar | ₹2,999 | 1 month, 8 live group sessions (2/week), each student builds one realistic, sizeable app. Max 20 seats |
-| 3. 1:1 Program | End of the 1-month program | ₹6,999 | 1 month, 2 one-to-one sessions per week (8 sessions), on the student's own app idea. Limited slots per month |
+| 3. 1:1 Program | End of the 1-month program | ₹9,999 (₹7,000 for program students who join within 48h) | 1 month, 2 one-to-one sessions per week (8 sessions), on the student's own app idea. Limited slots per month |
 
 Rules that apply everywhere:
 - **₹499 credit:** webinar attendees who join the Builder Program within **48 hours** of the webinar pay only **₹2,500** (their ₹499 is adjusted).
+- **₹2,999 credit:** Builder Program students who join the 1:1 Program within **48 hours** of the final session get their ₹2,999 adjusted — they pay **₹7,000**. Anyone else pays ₹9,999.
+- **"Your money always carries forward":** full path = ₹499 + ₹2,500 + ₹7,000 = **₹9,999 total** for webinar + 1-month group program + 1-month 1:1.
 - **Refund:** Builder Program — if, after the **first session**, the student isn't happy, they get a **full refund**. (Must be added to `refund.html` when the program checkout is built.)
 - **One-time payment**, no installments.
 - **Honesty:** never claim a "real value" or "next batch price" that isn't true. If you say the price goes up next batch, actually raise it.
 
-Open placeholders to fill before going live: `[CHECKOUT LINK]` (program payment page — not built yet), `[1:1 CHECKOUT LINK]`, `[PROGRAM START DATE]`, `[SESSION DAYS/TIME]`, `[CREDIT DEADLINE]` (= webinar end + 48h), `[1:1 SLOTS]`.
+Open placeholders to fill before going live: `[CHECKOUT LINK]` (program payment page — not built yet), `[1:1 CHECKOUT LINK]`, `[PROGRAM START DATE]`, `[SESSION DAYS/TIME]`, `[CREDIT DEADLINE]` (= webinar end + 48h), `[1:1 SLOTS]`, `[1:1 CREDIT DEADLINE]` (= final session + 48h).
 
 ---
 
@@ -102,15 +104,17 @@ Offer it in the final demo session, **after** students have shown their apps (th
 **In the final session (2–3 minutes)**
 "Look at what you've built in one month. For some of you, this app was practice — and that's great. But a few of you have a bigger idea: something for your business, your shop, your job.
 For those people, I'm opening a **1:1 month**: just you and me, **two sessions every week** for a month, working on **your own idea** until it's built and running.
-It's **₹6,999**, and since I'm doing it personally, I only take **[1:1 SLOTS] people per month**. If that's you, message me today — link: [1:1 CHECKOUT LINK]."
+The 1:1 fee is **₹9,999**. But just like last time, your money carries forward: if you join in the next **48 hours**, your ₹2,999 from this program is adjusted — you pay **₹7,000**.
+Since I'm doing it personally, I only take **[1:1 SLOTS] people per month**. If that's you, message me today — link: [1:1 CHECKOUT LINK]."
 
 **WhatsApp — next day, only to program students**
 > Hi [Name]! Congrats on finishing the Builder Program — your [app name] came out really well. 🎉
-> If you want to build your own idea with me 1:1 — 2 sessions a week for a month — I have [1:1 SLOTS] slots this month. ₹6,999.
+> If you want to build your own idea with me 1:1 — 2 sessions a week for a month — I have [1:1 SLOTS] slots this month.
+> Fee is ₹9,999, but your ₹2,999 is adjusted if you join by [1:1 CREDIT DEADLINE] — so it's ₹7,000 for you.
 > Want to talk about your idea first? Just reply here.
 
 ---
 
 ## Notes for the Founder
 - **Capacity check:** each 1:1 student is ~8 hours of your time per month, plus prep. Keep `[1:1 SLOTS]` small (3–5) while you have a full-time job.
-- **Price review after the first batch:** if 1:1 fills up instantly, raise it next time (₹9,999+). If the program converts well, raise it for batch 2 — and only then say "next batch costs more".
+- **Price review after the first batch:** if 1:1 fills up instantly, raise it next time. If the program converts well, raise it for batch 2 — and only then say "next batch costs more".
