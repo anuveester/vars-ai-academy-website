@@ -2,8 +2,8 @@
 // `event_config` table (D1, binding env.NOTIFICATIONS_DB, migration 0002). This object is
 // only the seed/fallback used the first time (before that row exists) or if the DB read fails.
 export const defaultEventConfig = {
-  dateISO: "2026-12-20T11:00:00+05:30",
-  dateLabel: "Sunday, 20 December 2026",
+  dateISO: "2026-12-27T11:00:00+05:30",
+  dateLabel: "Sunday, 27 December 2026",
   timeLabel: "11:00 AM IST",
   mode: "Live Online",
   zoomJoinLink: "https://us05web.zoom.us/j/86052926073?pwd=aEeDc8LXFAXusjhAcdvTZVpLy7yaSY.1"

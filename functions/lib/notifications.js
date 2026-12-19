@@ -7,7 +7,19 @@
 // binding the database is a Cloudflare dashboard action for the Founder (see
 // functions/migrations/0001_create_notifications.sql). Until that binding exists, every
 // function below no-ops instead of throwing, so this file is safe to deploy ahead of it.
-import { sendTemplate } from "./msg91-adapter.js";
+import { sendTemplate as sendViaMsg91 } from "./msg91-adapter.js";
+import { sendTemplate as sendViaMeta } from "./whatsapp-cloud-adapter.js";
+import { getEventConfig } from "./event-config.js";
+
+// Same Google Form the site links to after payment (functions/api/config.js).
+const REGISTRATION_FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSffOTwbBHT5GzhiTG3Vd6bjRVmynpf0ixiIn-aLzAclNq31xw/viewform";
+
+// Provider choice: Meta Cloud API once WHATSAPP_TOKEN is set, else the (never activated)
+// MSG91 path. bodyParams fill the approved templates' {{1}}, {{2}}, ... in order.
+function sendTemplate({ to, templateName, bodyParams, env }) {
+  if (env.WHATSAPP_TOKEN) return sendViaMeta({ to, templateName, bodyParams, env });
+  return sendViaMsg91({ to, templateName, params: [], env });
+}
 
 // Dedupe key rule — identical to docs/PHASE2_D1_NOTIFICATIONS_SCHEMA.md so the
 // Razorpay webhook and the client-callback path never send the same message twice.
@@ -22,9 +34,14 @@ function dedupeKeyFor(type, { paymentId, orderId, updateId, eventDateISO }) {
   }
 }
 
+// Templates greet by first name; Meta rejects empty parameters, so fall back to "there".
+function firstName(fullName) {
+  return String(fullName || "").trim().split(/\s+/)[0] || "there";
+}
+
 // send — the one entry point. Inserts the dedupe row first; if it already exists
 // (UNIQUE constraint), stops before calling MSG91 at all.
-async function send({ type, to, name, paymentId, orderId, templateName, params, env }) {
+async function send({ type, to, name, paymentId, orderId, templateName, bodyParams, env }) {
   const db = env.NOTIFICATIONS_DB;
   if (!db) return; // D1 not bound yet — nothing to do until Phase 6 setup.
 
@@ -41,7 +58,7 @@ async function send({ type, to, name, paymentId, orderId, templateName, params, 
     return;
   }
 
-  const result = await sendTemplate({ to, templateName, params, env });
+  const result = await sendTemplate({ to, templateName, bodyParams, env });
 
   if (result.ok) {
     await db.prepare(
@@ -62,6 +79,7 @@ export async function notifyPaymentCaptured(payment, order, env) {
   const whatsapp = order.notes?.customer_whatsapp;
   if (!whatsapp) return;
   if (order.notes?.customer_whatsapp_consent !== "true") return; // P2-6: no consent, no send.
+  const event = await getEventConfig(env);
 
   await send({
     type: "payment_successful",
@@ -70,7 +88,14 @@ export async function notifyPaymentCaptured(payment, order, env) {
     paymentId: payment.id,
     orderId: order.id,
     templateName: env.MSG91_TEMPLATE_PAYMENT_SUCCESS || "payment_successful",
-    params: [],
+    bodyParams: [
+      firstName(order.notes?.customer_name),
+      String(Math.round((payment.amount || order.amount || 0) / 100)),
+      payment.id,
+      event.dateLabel,
+      event.timeLabel,
+      REGISTRATION_FORM_URL
+    ],
     env
   });
 }
@@ -90,6 +115,7 @@ export async function notifyRegistrationReceived(order, env) {
   const whatsapp = order.notes?.customer_whatsapp;
   if (!whatsapp) return;
   if (order.notes?.customer_whatsapp_consent !== "true") return;
+  const event = await getEventConfig(env);
 
   await send({
     type: "registration_received",
@@ -97,7 +123,7 @@ export async function notifyRegistrationReceived(order, env) {
     name: order.notes?.customer_name,
     orderId: order.id,
     templateName: env.MSG91_TEMPLATE_REGISTRATION_RECEIVED || "registration_received",
-    params: [],
+    bodyParams: [firstName(order.notes?.customer_name), event.dateLabel, event.timeLabel],
     env
   });
 }
@@ -115,7 +141,7 @@ export async function notifyPaymentFailed(payment, env) {
     paymentId: payment.id,
     orderId: payment.order_id,
     templateName: env.MSG91_TEMPLATE_PAYMENT_FAILED || "payment_failed",
-    params: [],
+    bodyParams: [firstName(payment.notes?.customer_name)],
     env
   });
 }
