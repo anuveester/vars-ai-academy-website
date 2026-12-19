@@ -4,9 +4,43 @@ This file is the single source of truth for project status. Both Claude accounts
 
 **Communication rule (Founder, 2026-12-19):** Always talk to the Founder in **Hinglish** (Hindi in Roman script mixed with English) — every chat reply, every session, every Claude account. Code, commit messages and repo docs (including this file) stay in English unless the Founder says otherwise.
 
-Last updated: 2026-12-19
+Last updated: 2026-12-20 (~01:00 IST)
 
 > **⚠️ 2026-12-19 correction — read this first.** The status lines below were written 2026-12-17 and are stale on two points: (1) the **webinar was postponed from 20 Dec to Sun 27 Dec 2026, 11:00 AM IST** (decided 2026-12-18, no payments had come in so no refunds/notices needed), and (2) the **fee is now ₹499** (49900 paise), not ₹399. See "RELAUNCH PLAN (Dec 27)" below for the current marketing/relaunch work.
+
+## START HERE — status as of 2026-12-20, ~01:00 IST
+
+Webinar: **Sun 27 Dec 2026, 11:00 AM IST**, ₹499. Upsell: **Builder Program** ₹2,999 (₹2,500 with code `WEBINAR499` till 29 Dec 23:59 IST — say it live only, never post it), starts week of 4 Jan 2027, Wed + Sat 8 PM IST.
+
+**Live and working**
+- **FB + Instagram auto-posting** — Worker `vars-social-poster`, cron 09:30 / 19:30 IST, `POSTING_ENABLED=true`. D1 `social_posts` has 15 approved posts (20 Dec 09:30 → 27 Dec 09:30). **First real post = 20 Dec 09:30 — not yet confirmed.** Batches: `docs/social/`. Health check: `https://vars-social-poster.anuveester.workers.dev/check`.
+- **WhatsApp via Meta Cloud API (MSG91 dropped)** — number +91 95601 41243 (WhatsApp Business app profile "College Mitra", coexistence: replies arrive in the phone app), WABA 1361357169486198 in the **UrbanLoot Ventures** portfolio (Business-Verified), ₹200 prepaid. Pages has `WHATSAPP_TOKEN` (secret) + `WHATSAPP_PHONE_NUMBER_ID`. 5 Utility templates **still In review**. Payment-success / registration / failed messages fire automatically once approved.
+- **Admin panel** (`/admin`, email OTP): event date/Zoom link, **WhatsApp test message**, **Webinar reminders** ("tomorrow" / "today" buttons → all consented paid orders, never double-sends).
+- **Builder Program checkout** `/program` → records to D1 `program_enrollments` + emails ADMIN_EMAIL; Razorpay webhook is the backup recorder. Refund: full refund if asked before the 2nd session (refund.html §5, Founder-approved).
+- Internal paths `/docs`, `/tests`, `/workers`, `/functions`, `/README.md` return 404 on the site.
+
+**Founder to-do**
+| When | Task |
+|---|---|
+| 20 Dec after 09:30 | Check FB Page + Instagram for the first auto post; report back |
+| ASAP | **Zoom Pro upgrade** (free plan cuts at 40 min) and put the new link in `/admin` |
+| After Meta approves templates | `/admin` → WhatsApp test message to own number |
+| First real ₹499 payment | Check the Google Sheet row + confirmation email (Apps Script v7 never tested with a real ₹499) |
+| Optional | Real ₹2,500/₹2,999 test on `/program`, then refund in Razorpay |
+| 21–22 Dec | Founder intro video (optional) |
+| 24–25 Dec | Rehearsal per `docs/WEBINAR_RUN_OF_SHOW.md`; **put demo data in the expense app** (its screen shows real names/salaries) |
+| 26 Dec evening / 27 Dec 09–10 AM | `/admin` → "Send tomorrow reminder" / "Send today reminder" |
+| 27 Dec pitch | Give `academy.urbanlootventures.com/program`, say code WEBINAR499 |
+| Later | LinkedIn verify; optional WhatsApp display name change "College Mitra" → "VARS AI Academy" |
+
+**Claude to-do**
+| When | Task |
+|---|---|
+| By 24 Dec | Draft + submit **Marketing** templates for the post-webinar WhatsApp follow-ups (`docs/SALES_SCRIPTS.md` §B) — the current 5 Utility templates can't carry promotional follow-ups. Show the Founder the text first |
+| After template approval | Help with the test message if it fails |
+| 23 Dec (if ads) | New ad image + rebuild ad as draft (publish only on explicit budget go-ahead) |
+| 27 Dec evening | "Thank you + what we built" post from a real screenshot (post #12) |
+| By 30 Jan | 1:1 program (₹9,999 / ₹7,000) checkout |
 
 ## RELAUNCH PLAN (Dec 27) — reconstructed 2026-12-19 from the other account's 12-18 chat
 
@@ -38,8 +72,8 @@ Recovered from `.claude-account2`'s local session transcripts, since none of it 
 |---|---|---|
 | ~~ASAP~~ DONE 2026-12-19 | Fix Apps Script: `doPost` amount 39900 → 49900, `VARS_CONFIG.date` → "Sunday, 27 December 2026", `VARS_CONFIG.fee` → ₹499, tracker `appendRow` 399 → 499, `Number(values[8] \|\| 499)` default. Ran `updateVARSWebinarSchedule()` (log: "Updated Successfully: Sunday, 27 December 2026 at 11:00 AM IST"). Deployed **Version 7** on the existing deployment (same Web app URL). Verified live code has no `399`/`39900`/`20 December` left. WhatsApp group renamed to 27 Dec by Founder (2026-12-19) | done |
 | ~~ASAP~~ DONE 2026-12-19 | Instructor card filled (Anuj Pratap — NIT Warangal, IIT Madras Data Science & AI certification, 3 yrs remote IB Team Manager, 95% job automated with AI apps, showroom POS, home-expense app, LinkedIn link) and live. LinkedIn updated to match: headline, About, IIT Madras experience entry (retitled as certification program, ended Jan 2024, "pursuing a degree" wording removed). Still open for Founder: LinkedIn "Verify" badge (needs ID) | Founder (LinkedIn verify) |
-| deferred (Founder 2026-12-19: "discuss at the end") | Build ₹5,999 program checkout page (pitch link doesn't exist yet) — raise again after the other relaunch tasks | Claude, awaiting go-ahead |
-| pending | Complete Meta "Confirm Account" (shown at developers.facebook.com/apps when creating the posting app, "unusual activity") — free, Founder does it themself; then continue FB auto-posting setup | Founder, then Claude |
+| DONE 2026-12-20 | Builder Program checkout `/program` (₹2,999 / ₹2,500 with webinar code) — see START HERE | done |
+| DONE 2026-12-19 | Complete Meta "Confirm Account" (shown at developers.facebook.com/apps when creating the posting app, "unusual activity") — free, Founder does it themself; then continue FB auto-posting setup | Founder, then Claude |
 | 21–22 Dec | Shoot founder-intro video | Founder |
 | from 20 Dec | **2 posts/day on FB + Instagram** per `docs/SOCIAL_POSTING_PLAN.md`. Until the API cron is live, Claude schedules approved posts in Meta Business Suite Planner (FB + IG together) via Chrome. Founder: approve each week's batch once, make images in ChatGPT from Claude's prompts, switch IG to Professional + link to Page | Claude / Founder |
 | 23 Dec | Design new ad image (date as text, not baked in); rebuild ad in Ads Manager as draft | Together / Claude |
@@ -50,6 +84,8 @@ Recovered from `.claude-account2`'s local session transcripts, since none of it 
 | 26 Dec | Publish ad (only on explicit budget go-ahead); "tomorrow" reminder post | Founder approval / Claude |
 | before 27 Dec | Zoom plan upgrade (Basic = 40-min cap) | Founder |
 | 27 Dec | Run webinar + live pitch, then WhatsApp follow-up | Founder |
+> **Stale (2026-12-17 text, kept for history):** the MSG91 plan below is superseded — WhatsApp now runs directly on Meta Cloud API (see START HERE).
+
 Current focus: **Razorpay is now LIVE** (Founder explicitly approved going live 2026-12-17) — real students can pay real ₹399 on the production site as of this deployment. A ₹1 real end-to-end site test (P6-4b) also ran today — confirmed the webhook/Sheet-sync plumbing is correctly authenticated and reachable (Apps Script's own fixed-amount check rejected the ₹1 as expected/by design, not a bug). The new payment-confirmation email feature (Apps Script Version 6) is **built, authorized, and verified working end-to-end** — a real test email with the WhatsApp group link and webinar info was received and confirmed in the Founder's inbox. MSG91/WABA is separately still blocked on Meta Business Verification ("In review" since 2026-12-16, Meta's own ~2 working day estimate) — WhatsApp *automation* remains no-op until that clears; this does not block Razorpay/registration, and the new confirmation email is independent of MSG91.
 Decision pending: Zoom plan upgrade (deferred by Founder's choice to closer to the webinar date) and template wording review (docs/PHASE4_WHATSAPP_TEMPLATES.md) are still open. P6-4b (the real-site test) is now done in spirit — no further ₹399 test is required given what the ₹1 test already proved (see session log) — but the Founder has not yet made a real ₹399 payment; that can simply be the first real registration rather than a dedicated test, since funds for a dedicated test aren't available right now.
 Next step: Founder can start the registration/marketing campaign now — the confirmation email is confirmed working, no further verification needed there. Whenever Meta Business Verification clears: resume the WABA number-add flow for +91 6393539579 in MSG91 (WhatsApp > Number > Add Number > Connect WhatsApp Business App) — was blocked at the Facebook embedded-signup step with "Your business portfolio is locked, so it can't add phone numbers" (a Meta-level gate on the business portfolio, not MSG91-specific — no workaround via another BSP or direct Cloud API). Once unblocked: get MSG91_AUTH_KEY, configure the webhook custom header (MSG91_WEBHOOK_SECRET / MSG91_WEBHOOK_HEADER_NAME) in MSG91 Dashboard > WhatsApp > Webhook pointed at `/api/webhook-msg91`, submit the 5 templates for Meta approval (P4-2), and fill in all MSG91_* secrets in Cloudflare. Until then, Founder can send WhatsApp messages manually — the existing Apps Script system already has an assisted-send workflow (wa.me draft links in the Sheet) for exactly this.
