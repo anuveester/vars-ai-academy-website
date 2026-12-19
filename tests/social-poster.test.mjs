@@ -96,3 +96,17 @@ test("retry of a partial row does not post to Facebook again", async () => {
   assert.equal(calls.some((c) => c.path.endsWith("/photos")), false);
   assert.equal(db.updates[0][0], "posted");
 });
+
+test("checkAccess reports Page name and IG username but never the token", async () => {
+  const { checkAccess } = await import("../workers/social-poster/worker.js");
+  const fetchImpl = async (url) => {
+    const u = new URL(url);
+    const data = u.pathname.endsWith("/111") ? { name: "VARS AI Academy", access_token: "page-token" } : { username: "varsaiacademy" };
+    return { ok: true, status: 200, json: async () => data };
+  };
+  const result = await checkAccess(baseEnv, { fetchImpl });
+  assert.deepEqual(result.page, { name: "VARS AI Academy", page_token: true });
+  assert.deepEqual(result.instagram, { username: "varsaiacademy" });
+  assert.equal(JSON.stringify(result).includes("page-token"), false);
+  assert.equal(JSON.stringify(result).includes("sys-token"), false);
+});

@@ -157,11 +157,42 @@ export async function postDue(env, { fetchImpl = fetch, now = new Date(), sleep 
   return { posted: report };
 }
 
+// Read-only health check: confirms the token can see the Page and the Instagram account.
+// Never posts and never returns the token, only names and whether a page token came back.
+export async function checkAccess(env, { fetchImpl = fetch } = {}) {
+  const result = { posting_enabled: env.POSTING_ENABLED === "true", page: null, instagram: null, errors: [] };
+  if (!env.META_TOKEN) return { ...result, errors: ["META_TOKEN is not set"] };
+  try {
+    const page = await graph(env, fetchImpl, "GET", "/" + env.PAGE_ID, {
+      fields: "name,access_token",
+      access_token: env.META_TOKEN
+    });
+    result.page = { name: page.name, page_token: Boolean(page.access_token) };
+  } catch (err) {
+    result.errors.push("Page: " + err.message);
+  }
+  try {
+    const ig = await graph(env, fetchImpl, "GET", "/" + env.IG_USER_ID, {
+      fields: "username",
+      access_token: env.META_TOKEN
+    });
+    result.instagram = { username: ig.username };
+  } catch (err) {
+    result.errors.push("Instagram: " + err.message);
+  }
+  return result;
+}
+
 export default {
   async scheduled(event, env, ctx) {
     ctx.waitUntil(postDue(env).then((r) => console.log(JSON.stringify(r))));
   },
-  async fetch() {
+  async fetch(request, env) {
+    if (new URL(request.url).pathname === "/check") {
+      return new Response(JSON.stringify(await checkAccess(env), null, 2) + "\n", {
+        headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }
+      });
+    }
     return new Response("VARS AI auto-poster. Runs on a schedule; nothing to see here.\n", { status: 200 });
   }
 };
