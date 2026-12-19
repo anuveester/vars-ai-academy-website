@@ -42,10 +42,10 @@ Publishing is public, so the Founder approves **once per batch**, not per post: 
 
 | # | Step | Who | Status |
 |---|---|---|---|
-| 1 | Meta "Confirm Account" on the UrbanLoot Ventures FB account (developers.facebook.com/apps showed "Account confirmation needed") | Founder | **blocking** |
+| 1 | Meta "Confirm Account" on the UrbanLoot Ventures FB account | Founder | **done** — no longer shown on 2026-12-19; app creation only asked for a password re-entry (Founder did it) |
 | 2 | Instagram → Professional account, linked to the FB Page | Founder (Claude can guide in Chrome) | **done** — checked 2026-12-19: @varsaiacademy (IG ID 17841455205247034) is owned by the "VARS AI Academy" business portfolio (ID 2152249052057901) and connected to the VARS AI Academy FB Page (ID 1570876562773870); bio link is academy.urbanlootventures.com. Note: Business Suite opens on the UrbanLoot Ventures portfolio by default — switch to VARS AI Academy first |
-| 3 | Create Meta app, add Founder as admin, create System User, assign Page + IG assets, generate token | Claude in Chrome, Founder does any OTP/login | after 1 |
-| 4 | Build Worker + D1 table + `social/` folder, test with one real post at a time | Claude | after 3 |
+| 3 | Create Meta app, add Founder as admin, create System User, assign Page + IG assets, generate token | Claude in Chrome, Founder does any OTP/login | **done except token** (2026-12-19): app **VARS AI Auto Poster** (ID 1624875226062408, Development mode, business VARS AI Academy) with use cases Pages API + Instagram API; permissions added: pages_manage_posts, pages_read_engagement, pages_show_list, business_management, instagram_basic, instagram_content_publish. System user **vars-auto-poster** (ID 61597411156679, Employee) with Page (Content, Insights), IG (Content, Insights) and the app (Develop app). **Token still to generate — Founder does it and pastes it straight into Cloudflare as secret `META_TOKEN`; Claude never sees it** |
+| 4 | Build Worker + D1 table + `social/` folder, test with one real post at a time | Claude | **built** (2026-12-19): Worker `vars-social-poster` (code = `workers/social-poster/worker.js`, pasted via dashboard), D1 binding `DB` → vars-ai-notifications, table `social_posts` created (migration 0004), vars PAGE_ID / IG_USER_ID / SITE_BASE / ALERT_EMAIL set, `POSTING_ENABLED=false` (kill switch on), cron `0 4,14 * * *`. Open: `META_TOKEN` secret, optional `RESEND_API_KEY` secret for failure emails, `social/` images, one approved test post, then `POSTING_ENABLED=true` |
 | 5 | Founder generates the month's images in ChatGPT from Claude's prompt list | Founder | monthly |
 
 ## Bridge until the API is ready (from 20 Dec)
