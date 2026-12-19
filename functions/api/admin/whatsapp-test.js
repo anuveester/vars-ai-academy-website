@@ -31,6 +31,8 @@ export async function onRequestPost({ request, env }) {
     bodyParams: ["there", "This is a test message from the VARS AI Academy website. WhatsApp updates are working."],
     env
   });
-  if (!result.ok) return json({ error: result.error }, 502);
+  // 200 even on failure: a 5xx from a Pages Function can be swapped for Cloudflare's own
+  // error page, which hides Meta's message from the admin.
+  if (!result.ok) return json({ ok: false, error: result.error });
   return json({ ok: true, messageId: result.providerMessageId });
 }

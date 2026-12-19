@@ -21,7 +21,8 @@ export function toWhatsAppNumber(raw) {
 }
 
 // sendTemplate — bodyParams is a plain list of strings, in {{1}}, {{2}}, ... order.
-export async function sendTemplate({ to, templateName, bodyParams = [], env, fetchImpl = fetch }) {
+// fetchImpl defaults to a wrapper: the Workers runtime rejects a detached `fetch` reference.
+export async function sendTemplate({ to, templateName, bodyParams = [], env, fetchImpl = (...args) => fetch(...args) }) {
   if (!env.WHATSAPP_TOKEN || !env.WHATSAPP_PHONE_NUMBER_ID) {
     return { ok: false, error: "WHATSAPP_TOKEN / WHATSAPP_PHONE_NUMBER_ID are not configured." };
   }

@@ -175,9 +175,12 @@
         headers: { 'content-type': 'application/json', Authorization: 'Bearer ' + sessionToken },
         body: JSON.stringify({ to: document.querySelector('#whatsapp-test-number').value })
       });
-      const data = await res.json();
-      status.style.color = res.ok ? '#65e6d1' : '#e58bff';
-      status.textContent = res.ok ? 'Sent. Check WhatsApp on that number.' : (data.error || 'Could not send.');
+      const raw = await res.text();
+      let data = {};
+      try { data = JSON.parse(raw); } catch { data = { error: 'HTTP ' + res.status + ': ' + raw.slice(0, 200) }; }
+      const sent = res.ok && data.ok;
+      status.style.color = sent ? '#65e6d1' : '#e58bff';
+      status.textContent = sent ? 'Sent. Check WhatsApp on that number.' : (data.error || 'Could not send.');
     } catch {
       status.style.color = '#e58bff';
       status.textContent = 'Could not reach the server. Try again.';
