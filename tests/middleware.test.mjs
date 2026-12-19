@@ -1,0 +1,24 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { isPrivatePath, onRequest } from "../functions/_middleware.js";
+
+test("internal repo paths are private, including encoded and case-changed variants", () => {
+  for (const path of ["/docs/HANDOVER.md", "/DOCS/handover.md", "/%64ocs/HANDOVER.md", "//docs/x",
+    "/tests/notifications.test.mjs", "/workers/social-poster/worker.js", "/README.md", "/docs"]) {
+    assert.equal(isPrivatePath(path), true, path);
+  }
+});
+
+test("public site paths stay public", () => {
+  for (const path of ["/", "/index.html", "/admin", "/social/20dec-am.jpg", "/assets/vars-ai-logo.svg",
+    "/api/config", "/privacy.html", "/documents-not-real"]) {
+    assert.equal(isPrivatePath(path), false, path);
+  }
+});
+
+test("onRequest returns 404 for a private path and passes public paths through", async () => {
+  const blocked = await onRequest({ request: new Request("https://academy.urbanlootventures.com/docs/HANDOVER.md"), next: () => new Response("asset") });
+  assert.equal(blocked.status, 404);
+  const passed = await onRequest({ request: new Request("https://academy.urbanlootventures.com/social/20dec-am.jpg"), next: () => new Response("asset") });
+  assert.equal(await passed.text(), "asset");
+});
