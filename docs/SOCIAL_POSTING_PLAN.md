@@ -43,7 +43,7 @@ Publishing is public, so the Founder approves **once per batch**, not per post: 
 | # | Step | Who | Status |
 |---|---|---|---|
 | 1 | Meta "Confirm Account" on the UrbanLoot Ventures FB account (developers.facebook.com/apps showed "Account confirmation needed") | Founder | **blocking** |
-| 2 | Instagram → Professional account, linked to the FB Page | Founder (Claude can guide in Chrome) | open |
+| 2 | Instagram → Professional account, linked to the FB Page | Founder (Claude can guide in Chrome) | **done** — checked 2026-12-19: @varsaiacademy (IG ID 17841455205247034) is owned by the "VARS AI Academy" business portfolio (ID 2152249052057901) and connected to the VARS AI Academy FB Page (ID 1570876562773870); bio link is academy.urbanlootventures.com. Note: Business Suite opens on the UrbanLoot Ventures portfolio by default — switch to VARS AI Academy first |
 | 3 | Create Meta app, add Founder as admin, create System User, assign Page + IG assets, generate token | Claude in Chrome, Founder does any OTP/login | after 1 |
 | 4 | Build Worker + D1 table + `social/` folder, test with one real post at a time | Claude | after 3 |
 | 5 | Founder generates the month's images in ChatGPT from Claude's prompt list | Founder | monthly |
