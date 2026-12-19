@@ -33,3 +33,4 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid #67
 .payment-success .button{width:100%;font-size:10px}
 [hidden]{display:none!important}
 @media(max-width:680px){.brand-logo{width:164px;max-height:49px}.payment-card{width:100%}}
+.build-card p a{color:#6fe7ec;font-weight:600;text-decoration:none}
