@@ -23,12 +23,12 @@ function sendTemplate({ to, templateName, bodyParams, env }) {
 
 // Dedupe key rule — identical to docs/PHASE2_D1_NOTIFICATIONS_SCHEMA.md so the
 // Razorpay webhook and the client-callback path never send the same message twice.
-function dedupeKeyFor(type, { paymentId, orderId, updateId, eventDateISO }) {
+function dedupeKeyFor(type, { paymentId, orderId, updateId, eventDateISO, stage }) {
   switch (type) {
     case "payment_successful": return `pay:${paymentId}:success`;
     case "payment_failed": return `pay:${paymentId}:failed`;
     case "registration_received": return `reg:${orderId}`;
-    case "reminder": return `reminder:${orderId}:${eventDateISO}`;
+    case "reminder": return `reminder:${orderId}:${eventDateISO}:${stage}`;
     case "update": return `update:${orderId}:${updateId}`;
     default: throw new Error("Unknown notification_type: " + type);
   }
@@ -41,11 +41,12 @@ function firstName(fullName) {
 
 // send — the one entry point. Inserts the dedupe row first; if it already exists
 // (UNIQUE constraint), stops before calling MSG91 at all.
-async function send({ type, to, name, paymentId, orderId, templateName, bodyParams, env }) {
+// Returns "sent" | "failed" | "duplicate" | "skipped" (callers other than reminders ignore it).
+async function send({ type, to, name, paymentId, orderId, templateName, bodyParams, env, eventDateISO, stage }) {
   const db = env.NOTIFICATIONS_DB;
-  if (!db) return; // D1 not bound yet — nothing to do until Phase 6 setup.
+  if (!db) return "skipped"; // D1 not bound yet — nothing to do until Phase 6 setup.
 
-  const dedupeKey = dedupeKeyFor(type, { paymentId, orderId });
+  const dedupeKey = dedupeKeyFor(type, { paymentId, orderId, eventDateISO, stage });
 
   try {
     await db.prepare(
@@ -55,7 +56,7 @@ async function send({ type, to, name, paymentId, orderId, templateName, bodyPara
     ).bind(dedupeKey, type, to, name || null, paymentId || null, orderId || null, templateName).run();
   } catch {
     // UNIQUE constraint hit (or table missing before migration runs) — already attempted, stop.
-    return;
+    return "duplicate";
   }
 
   const result = await sendTemplate({ to, templateName, bodyParams, env });
@@ -64,10 +65,12 @@ async function send({ type, to, name, paymentId, orderId, templateName, bodyPara
     await db.prepare(
       `UPDATE notifications SET status='sent', provider_message_id=?, attempt_count=attempt_count+1, updated_at=datetime('now') WHERE dedupe_key=?`
     ).bind(result.providerMessageId || null, dedupeKey).run().catch(() => {});
+    return "sent";
   } else {
     await db.prepare(
       `UPDATE notifications SET status='failed', last_error=?, attempt_count=attempt_count+1, updated_at=datetime('now') WHERE dedupe_key=?`
     ).bind(result.error || "unknown error", dedupeKey).run().catch(() => {});
+    return "failed";
   }
 }
 
@@ -144,4 +147,49 @@ export async function notifyPaymentFailed(payment, env) {
     bodyParams: [firstName(payment.notes?.customer_name)],
     env
   });
+}
+
+// Webinar reminders (template 4, "reminder"). Recipients = every consented paid order, read
+// from the payment_successful rows send() already records (one per Razorpay payment).
+// Each order gets each stage at most once per event date, so pressing the button twice or
+// a retry never double-sends.
+export const REMINDER_STAGES = {
+  day_before: "tomorrow",
+  same_day: "today, starting soon"
+};
+
+export async function listReminderRecipients(env) {
+  const db = env.NOTIFICATIONS_DB;
+  if (!db) return [];
+  const { results } = await db.prepare(
+    `SELECT order_id, recipient_whatsapp, recipient_name FROM notifications
+     WHERE notification_type = 'payment_successful' AND order_id IS NOT NULL
+     GROUP BY order_id ORDER BY MIN(created_at)`
+  ).all();
+  return results || [];
+}
+
+export async function sendWebinarReminders(env, stage) {
+  const stageLabel = REMINDER_STAGES[stage];
+  if (!stageLabel) throw new Error("Unknown reminder stage: " + stage);
+  const event = await getEventConfig(env);
+  if (!event.zoomJoinLink) throw new Error("Set the Zoom join link in /admin before sending reminders.");
+
+  const summary = { total: 0, sent: 0, duplicate: 0, failed: 0, skipped: 0 };
+  for (const row of await listReminderRecipients(env)) {
+    summary.total += 1;
+    const outcome = await send({
+      type: "reminder",
+      to: row.recipient_whatsapp,
+      name: row.recipient_name,
+      orderId: row.order_id,
+      templateName: env.MSG91_TEMPLATE_REMINDER || "reminder",
+      bodyParams: [firstName(row.recipient_name), event.dateLabel, event.timeLabel, stageLabel, event.zoomJoinLink],
+      env,
+      eventDateISO: event.dateISO,
+      stage
+    });
+    summary[outcome] = (summary[outcome] || 0) + 1;
+  }
+  return summary;
 }
