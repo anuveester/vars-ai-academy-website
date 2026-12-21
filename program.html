@@ -43,7 +43,7 @@
 
     <h2 id="enrol">Enrol</h2>
     <p class="price-line" id="price-line">₹2,999</p>
-    <p style="font-size:13px">Attended the 27 December webinar? Enter the code shared in the session to pay ₹2,500 (your ₹499 is adjusted). Valid till 29 December 2026.</p>
+    <p style="font-size:13px">Attended the 27 December webinar? Enter the code shared in the session to pay ₹2,500 (webinar attendee price). Valid till 29 December 2026.</p>
 
     <form id="program-form" class="payment-form" style="display:flex;flex-direction:column;gap:12px;max-width:520px">
       <label>Full name<br><input name="name" type="text" autocomplete="name" required></label>
@@ -93,7 +93,7 @@
     const { data } = await post('/api/program-order', { quoteOnly: true, code });
     showPrice(data.amount || 299900, data.creditApplied);
     codeStatus.style.color = data.creditApplied ? '#65e6d1' : '#e58bff';
-    codeStatus.textContent = data.creditApplied ? 'Code applied: your ₹499 is adjusted.' : (data.codeError || 'Could not check the code.');
+    codeStatus.textContent = data.creditApplied ? 'Code applied: webinar attendee price.' : (data.codeError || 'Could not check the code.');
   });
 
   form.addEventListener('submit', async event => {

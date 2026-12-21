@@ -17,7 +17,7 @@ export async function onRequestGet({ env }) {
     paymentReady: Boolean(keyId && env.RAZORPAY_KEY_SECRET && validFormUrl && syncReady),
     registrationSyncReady: syncReady,
     keyId,
-    amount: 49900,
+    amount: 9900,
     currency: "INR",
     productName: "VARS AI – First App Building Live Practical Webinar",
     registrationFormUrl: validFormUrl ? formUrl : "",

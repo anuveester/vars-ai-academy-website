@@ -5,7 +5,7 @@
 export const PROGRAM = {
   product: "VARS AI Builder Program",
   fullAmount: 299900,          // paise, ₹2,999
-  creditAmount: 250000,        // paise, ₹2,500 with the webinar code (₹499 adjusted)
+  creditAmount: 250000,        // paise, ₹2,500 with the webinar code (webinar attendee price)
   creditCode: "WEBINAR499",    // announced live in the 27 Dec webinar only
   creditDeadlineISO: "2026-12-29T23:59:59+05:30", // webinar + 48h, rounded to end of day
   startLabel: "Week of Monday, 4 January 2027",

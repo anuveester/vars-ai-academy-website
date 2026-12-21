@@ -62,7 +62,7 @@ test("processes a valid payment.captured event: looks up the order and syncs to 
     REGISTRATION_SYNC_SECRET: "sheet-secret"
   };
   const payment = {
-    id: "pay_live1", order_id: "order_live1", amount: 49900, currency: "INR",
+    id: "pay_live1", order_id: "order_live1", amount: 9900, currency: "INR",
     notes: { product: "VARS AI Webinar", customer_name: "Test User", customer_whatsapp: "919999999999", customer_whatsapp_consent: "false" }
   };
   const body = JSON.stringify({ event: "payment.captured", payload: { payment: { entity: payment } } });

@@ -77,7 +77,7 @@ export async function onRequestPost({ request, env }) {
     return json({ ok: true, handled: "program payment.captured" }, 200);
   }
 
-  if (payment.amount !== 49900 || payment.currency !== "INR" || payment.notes?.product !== "VARS AI Webinar") {
+  if (payment.amount !== 9900 || payment.currency !== "INR" || payment.notes?.product !== "VARS AI Webinar") {
     return json({ ok: true, ignored: "not a VARS AI webinar payment" }, 200);
   }
 

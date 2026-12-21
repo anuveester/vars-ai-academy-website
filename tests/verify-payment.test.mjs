@@ -29,7 +29,7 @@ test("rejects an invalid signature exactly as before (unchanged core verificatio
   const originalFetch = globalThis.fetch;
   globalThis.fetch = async (url) => {
     if (String(url).includes("/orders/")) {
-      return new Response(JSON.stringify({ id: "order_abc1", amount: 49900, currency: "INR", notes: { product: "VARS AI Webinar" } }), { status: 200 });
+      return new Response(JSON.stringify({ id: "order_abc1", amount: 9900, currency: "INR", notes: { product: "VARS AI Webinar" } }), { status: 200 });
     }
     throw new Error("Should not reach payment lookup with a bad signature");
   };
@@ -52,8 +52,8 @@ test("rejects an invalid signature exactly as before (unchanged core verificatio
 
 test("verifies a correctly signed captured payment and returns the same response shape as before", async () => {
   const env = baseEnv();
-  const order = { id: "order_abc1", amount: 49900, currency: "INR", notes: { product: "VARS AI Webinar", customer_name: "Test User", customer_email: "t@example.com", customer_whatsapp: "919999999999" } };
-  const payment = { id: "pay_abc1234567890", order_id: "order_abc1", amount: 49900, currency: "INR", status: "captured" };
+  const order = { id: "order_abc1", amount: 9900, currency: "INR", notes: { product: "VARS AI Webinar", customer_name: "Test User", customer_email: "t@example.com", customer_whatsapp: "919999999999" } };
+  const payment = { id: "pay_abc1234567890", order_id: "order_abc1", amount: 9900, currency: "INR", status: "captured" };
   const signature = await hmacHex(env.RAZORPAY_KEY_SECRET, order.id + "|" + payment.id);
 
   const originalFetch = globalThis.fetch;

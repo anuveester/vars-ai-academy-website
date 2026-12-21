@@ -47,12 +47,12 @@ test("notifyPaymentCaptured fills all 6 payment_successful variables when WHATSA
   const originalFetch = globalThis.fetch;
   globalThis.fetch = async (url, init) => { body = JSON.parse(init.body); return new Response(JSON.stringify({ messages: [{ id: "wamid.2" }] })); };
   try {
-    const order = { id: "order_1", amount: 49900, notes: { customer_name: "Rahul Kumar", customer_whatsapp: "9876543210", customer_whatsapp_consent: "true" } };
-    await notifyPaymentCaptured({ id: "pay_1", amount: 49900 }, order, { ...env, NOTIFICATIONS_DB: db });
+    const order = { id: "order_1", amount: 9900, notes: { customer_name: "Rahul Kumar", customer_whatsapp: "9876543210", customer_whatsapp_consent: "true" } };
+    await notifyPaymentCaptured({ id: "pay_1", amount: 9900 }, order, { ...env, NOTIFICATIONS_DB: db });
     const values = body.template.components[0].parameters.map((p) => p.text);
     assert.equal(body.template.name, "payment_successful");
     assert.equal(values.length, 6);
-    assert.deepEqual(values.slice(0, 3), ["Rahul", "499", "pay_1"]);
+    assert.deepEqual(values.slice(0, 3), ["Rahul", "99", "pay_1"]);
     assert.match(values[5], /^https:\/\/docs\.google\.com\/forms\//);
     assert.equal(db._rows.get("pay:pay_1:success").status, "sent");
   } finally {
