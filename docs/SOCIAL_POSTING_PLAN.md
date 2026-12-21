@@ -60,7 +60,7 @@ The old images in `marketing-assets/` show **₹399 and 20 Dec**, so they **must
 |---|---|---|
 | Proof / story | 30% | Founder story, POS app, expense app, "automated 95% of my job" (no company data on screen) |
 | Teach (value) | 30% | Small tips, "build X in 10 minutes", myth vs fact, free tools |
-| Webinar promo | 25% | Date, what you'll build, why ₹499, live idea-build tease, countdown |
+| Webinar promo | 25% | Date, what you'll build, why ₹99, live idea-build tease, countdown |
 | Community / social proof | 15% | Questions to audience, polls; later: student apps from Demo Day (real only) |
 
 Two slots a day: **09:30 = value/proof**, **19:30 = promo/engagement** (evening gets more reach in India).
@@ -71,8 +71,8 @@ Two slots a day: **09:30 = value/proof**, **19:30 = promo/engagement** (evening 
 |---|---|---|
 | Sun 20 | Brand intro: "VARS AI Academy — learn to build real apps with AI, no coding background needed" | Myth vs fact: "You need to know coding to build an app" |
 | Mon 21 | Founder story: mechanical engineer (NIT Warangal) → builds apps with AI | Before/after: a work task that took hours, now minutes (described, no company data) |
-| Tue 22 | Founder intro video (reel) — if shot; else story part 2 | Announce: live webinar Sun 27 Dec, 11 AM, ₹499 — what you'll build (Smart Daily Planner) |
-| Wed 23 | Proof: showroom POS app (demo data screenshot) | Why ₹499 and not free (serious learners, live build, small group) |
+| Tue 22 | Founder intro video (reel) — if shot; else story part 2 | Announce: live webinar Sun 27 Dec, 11 AM, ₹99 — what you'll build (Smart Daily Planner) |
+| Wed 23 | Proof: showroom POS app (demo data screenshot) | Why ₹99 and not free (serious learners, live build, small group) |
 | Thu 24 | Proof: home-expense app | Purple Cow tease: "Bring your app idea — I'll build one live in the webinar" |
 | Fri 25 | Value: 3 free tools you need to start | FAQ: "No laptop experience / no coding — can I join?" |
 | Sat 26 | "Tomorrow 11 AM" reminder | Last call — registration link |

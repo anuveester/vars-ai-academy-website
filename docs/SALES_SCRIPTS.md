@@ -6,14 +6,14 @@ Source of truth for the webinar pitch, the WhatsApp follow-ups and the 1:1 offer
 
 | Step | When it's offered | Price | What they get |
 |---|---|---|---|
-| 1. Webinar | Ads / organic posts | ₹499 | One live practical session (27 Dec 2026, 11:00 AM IST) |
+| 1. Webinar | Ads / organic posts | ₹99 (was ₹499 until 21 Dec) | One live practical session (27 Dec 2026, 11:00 AM IST) |
 | 2. VARS AI Builder Program | Last ~10 min of the webinar | ₹2,999 | 1 month, 8 live group sessions (2/week), each student builds one realistic, sizeable app. Max 20 seats |
 | 3. 1:1 Program | End of the 1-month program | ₹9,999 (₹7,000 for program students who join within 48h) | 1 month, 2 one-to-one sessions per week (8 sessions), on the student's own app idea. Limited slots per month |
 
 Rules that apply everywhere:
-- **₹499 credit:** webinar attendees who join the Builder Program within **48 hours** of the webinar pay only **₹2,500** (their ₹499 is adjusted).
+- **Attendee price:** webinar attendees who join the Builder Program within **48 hours** of the webinar pay only **₹2,500** (₹499 off). Since 21 Dec the webinar is ₹99, so don't call this "your fee adjusted" — it's a ₹499 attendee discount.
 - **₹2,999 credit:** Builder Program students who join the 1:1 Program within **48 hours** of the final session get their ₹2,999 adjusted — they pay **₹7,000**. Anyone else pays ₹9,999.
-- **"Your money always carries forward":** full path = ₹499 + ₹2,500 + ₹7,000 = **₹9,999 total** for webinar + 1-month group program + 1-month 1:1.
+- **"Your money always carries forward":** full path = ₹99 + ₹2,500 + ₹7,000 = **₹9,599 total** for webinar + 1-month group program + 1-month 1:1.
 - **Refund:** Builder Program — if, after the **first session**, the student isn't happy, they get a **full refund**. (Must be added to `refund.html` when the program checkout is built.)
 - **One-time payment**, no installments.
 - **Honesty:** never claim a "real value" or "next batch price" that isn't true. If you say the price goes up next batch, actually raise it.
@@ -52,7 +52,7 @@ It's one month, two live sessions every week — eight sessions in total. And by
 
 **8:00 — Price, credit and refund**
 "The program is **₹2,999** — one-time.
-And because you're here today: you've already paid ₹499 for this webinar. If you join in the next **48 hours**, that ₹499 gets adjusted — so you pay just **₹2,500**.
+And because you showed up today: if you join in the next **48 hours**, you get **₹499 off** — so you pay just **₹2,500**.
 And so there's zero risk: come to the first session. If you feel it's not for you, tell me and you get a **full refund**. No questions."
 
 **9:00 — Call to action**
@@ -62,7 +62,7 @@ And so there's zero risk: come to the first session. If you feel it's not for yo
 - *"I have zero coding background, will I keep up?"* → "That's exactly who it's built for — today was the proof. The program just goes deeper, with me there at every step."
 - *"Can I pay in installments?"* → "It's a single ₹2,999 payment — ₹2,500 for you if you join in the next 48 hours. I kept it low so nobody needs installments."
 - *"What if I join and it's not for me?"* → "Come to the first session. If it's not for you, you get a full refund."
-- *"What if I don't have time this month?"* → "Fair. The ₹499 adjustment is only for the next 48 hours, and this batch is capped at 20 — but no pressure if now isn't right."
+- *"What if I don't have time this month?"* → "Fair. The ₹499-off attendee price is only for the next 48 hours, and this batch is capped at 20 — but no pressure if now isn't right."
 - *"Can you build my app with me personally?"* → "Yes — after the program, I take a few people for a 1:1 month on their own idea. We'll talk about that once you've built your first app in the program."
 
 ---
@@ -75,11 +75,11 @@ Send from the number they registered with. Keep the gaps natural; never send the
 > Hi [Name]! 👋 Thanks for joining today's live session at VARS AI Academy.
 > Quick recap: [1-line summary of what we built].
 > If you want to go from "I understood it" to "I built a real app myself", here's the VARS AI Builder Program — 1 month, 8 live sessions, max 20 people: academy.urbanlootventures.com/program
-> Since you attended today, your ₹499 is adjusted if you join by 29 December, 11:59 PM — so it's just ₹2,500.
+> Since you attended today, you get ₹499 off if you join by 29 December, 11:59 PM — so it's just ₹2,500.
 > Any questions, just reply here.
 
 **2. Day 2 — credit reminder (send before the deadline)**
-> [Name], quick reminder — your ₹499 adjustment for the Builder Program is valid only till 29 December, 11:59 PM. After that it's the full ₹2,999.
+> [Name], quick reminder — your ₹499-off attendee price for the Builder Program is valid only till 29 December, 11:59 PM. After that it's the full ₹2,999.
 > Link: academy.urbanlootventures.com/program
 > And if after the first session you feel it's not for you, you get a full refund. 🙏
 
