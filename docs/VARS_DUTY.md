@@ -68,6 +68,8 @@ phone numbers in URLs.
   > Poori details: academy.urbanlootventures.com
   > Seat pakki karni ho toh seedha yahan pay kar sakte hain (Razorpay, UPI) 👉 [link]
   > Koi sawaal ho toh yahin pooch lijiye 🙂
+- **Mobile-only leads** (form answer "nahi, sirf mobile hai"): send L1 with this extra line before "Poori details" (Founder approved, option B, 22 Dec): "Note: app banane ke liye laptop/desktop chahiye. Mobile se sirf dekh paoge, phir bhi aana ho toh swagat hai 🙂"
+- Say "Instagram" or "Facebook" in L1, whichever the lead's `platform` column shows (ig / fb).
 - **L2** goes the next day, **only once the Founder's screen recording exists**:
   > [Naam] ji, yeh dekho, yeh billing app maine AI se banaya hai, bina coding background ke 👇 *(video)*
   > Sunday ko webinar mein step by step dikhaunga ki aap bhi aisa kaise bana sakte ho. Sirf 50 seats hain 👉 academy.urbanlootventures.com
