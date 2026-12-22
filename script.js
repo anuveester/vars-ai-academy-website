@@ -261,8 +261,8 @@ async function loadPaymentConfig() {
       payButton.disabled = false;
       payButton.hidden = false;
       payButton.removeAttribute('aria-hidden');
-      payButton.textContent = 'Pay ₹99 Securely with Razorpay';
-      paymentStatus.textContent = 'Details bharo aur ₹99 pay karo (UPI/card). Payment hote hi seat confirm, aur confirmation email aa jayega.';
+      payButton.textContent = 'Pay ₹9 Securely with Razorpay';
+      paymentStatus.textContent = 'Details bharo aur ₹9 pay karo (UPI/card). Payment hote hi seat confirm, aur confirmation email aa jayega.';
     } else {
       payButton.disabled = true;
       payButton.textContent = 'Payment setup in progress';
@@ -436,7 +436,7 @@ if (paymentForm) {
       payButton.hidden = false;
       payButton.removeAttribute('aria-hidden');
       payButton.disabled = false;
-      payButton.textContent = 'Pay ₹99 Securely with Razorpay';
+      payButton.textContent = 'Pay ₹9 Securely with Razorpay';
       paymentStatus.textContent = error.message || 'Could not start checkout. Please try again.';
     }
   });

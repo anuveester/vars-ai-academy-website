@@ -1,4 +1,5 @@
 import { getEventConfig } from "../lib/event-config.js";
+import { WEBINAR_FEE_PAISE } from "../lib/fee.js";
 
 const json = (data, status = 200) => new Response(JSON.stringify(data), {
   status,
@@ -17,7 +18,7 @@ export async function onRequestGet({ env }) {
     paymentReady: Boolean(keyId && env.RAZORPAY_KEY_SECRET && validFormUrl && syncReady),
     registrationSyncReady: syncReady,
     keyId,
-    amount: 9900,
+    amount: WEBINAR_FEE_PAISE,
     currency: "INR",
     productName: "VARS AI – First App Building Live Practical Webinar",
     registrationFormUrl: validFormUrl ? formUrl : "",

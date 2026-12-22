@@ -5,6 +5,7 @@
 import { syncPaymentToRegistrationSheet } from "../lib/payment-sync.js";
 import { notifyPaymentCaptured, notifyPaymentFailed, notifyRegistrationReceived } from "../lib/notifications.js";
 import { isProgramOrder, recordEnrollment } from "../lib/program.js";
+import { isWebinarAmount } from "../lib/fee.js";
 
 const json = (data, status = 200) => new Response(JSON.stringify(data), {
   status,
@@ -77,7 +78,7 @@ export async function onRequestPost({ request, env }) {
     return json({ ok: true, handled: "program payment.captured" }, 200);
   }
 
-  if (payment.amount !== 9900 || payment.currency !== "INR" || payment.notes?.product !== "VARS AI Webinar") {
+  if (!isWebinarAmount(payment.amount) || payment.currency !== "INR" || payment.notes?.product !== "VARS AI Webinar") {
     return json({ ok: true, ignored: "not a VARS AI webinar payment" }, 200);
   }
 

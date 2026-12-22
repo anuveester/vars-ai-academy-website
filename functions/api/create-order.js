@@ -1,4 +1,5 @@
 import { getEventConfig } from "../lib/event-config.js";
+import { WEBINAR_FEE_PAISE } from "../lib/fee.js";
 
 const json = (data, status = 200) => new Response(JSON.stringify(data), {
   status,
@@ -38,7 +39,7 @@ export async function onRequestPost({ request, env }) {
 
   const receipt = "varsai_" + crypto.randomUUID().replace(/-/g, "").slice(0, 24);
   const payload = {
-    amount: 9900,
+    amount: WEBINAR_FEE_PAISE,
     currency: "INR",
     receipt,
     notes: {
