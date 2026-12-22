@@ -96,7 +96,7 @@ ideas for the live build.
 **Zoom meeting is scheduled** (Founder's Zoom account, 27 Dec 11:00 AM IST). The link and passcode are only in `../private/webinar-zoom.txt` and in the Apps Script constant VARS_ZOOM. Never put them in the repo. Founder still needs Pro before 11:00 on 27 Dec.
 
 **Zoom-link delivery plan (Founder OK 22 Dec):**
-- **WhatsApp Community** "VARS AI Webinar 27 Dec" (announcement group: members can't see each other's numbers). The Founder creates it on the phone (WhatsApp Web can't create communities) and gives Claude the invite link. Every payer gets the join link: in P1 for new payers, and with a one-time catch-up message (needs approval) for earlier payers.
+- **WhatsApp Community** "VARS AI Webinar 27 Dec" (announcement group: members can't see each other's numbers). The Founder creates it on the phone (WhatsApp Web can't create communities) and gives Claude the invite link. Every payer gets the join link: in P1 for new payers, and with a one-time catch-up message for earlier payers (**APPROVED 22 Dec**: "Ek update 🙌 Webinar ke saare updates aur Zoom link is announcement group mein aayenge. Isme sirf main message karunga, aapka number kisi ko nahi dikhega: [link]"). Send it at 09:00 once the Founder has shared the invite link.
 - **26 Dec 19:00:** run Apps Script `sendVARSZoomLinkToAllPaid()` (emails every real PAID row once; test rows skipped; safe to re-run). Also post the Zoom link in the Community, and send it personally on WhatsApp to payers not in the Community, plus FREE seats.
 - **27 Dec 09:00 and 10:50:** one Community announcement each (P6/P7).
 - `sendVARSZoomLinkTest()` emails only anuj.mech08 (tested OK 22 Dec ~22:13). In the Apps Script editor, never run `setupVARSRegistrationSystem`.

@@ -636,3 +636,5 @@ function toWhatsAppInternationalNumber_(value) {
   return digits;
 }
 ```
+
+**Changelog 2026-12-21 — Version 9:** `normalizePhone_` now returns the last 10 digits when a number has more than 10 digits (`const digits = String(value || "").replace(/\D/g, ""); return digits.length > 10 ? digits.slice(-10) : digits;`), so 91/+91/0-prefixed numbers from the site match 10-digit Google Form numbers. Earlier in the day (Version 8): amount check 9900, fee ₹99, tracker 99.
