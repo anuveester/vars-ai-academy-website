@@ -38,7 +38,7 @@ phone numbers in URLs.
 ## 2. Every 5-minute check
 
 1. Read Sheet1, Sheet2 and the Tracker.
-2. **New lead, not yet paid:** create a personal ₹9 Razorpay Payment Link, then send **L1**. Link settings:
+2. **New lead, not yet paid** (re-read the Tracker right before sending, because people often pay on the website within minutes): create a personal ₹9 Razorpay Payment Link, then send **L1**. Link settings:
    - ₹9, description "VARS AI Webinar seat - Sun 27 Dec, 11 AM (Live on Zoom)".
    - Lead email and phone filled in.
    - Notify Email/SMS **OFF**; expiry 27/12/2026 23:59.
