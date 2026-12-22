@@ -95,7 +95,9 @@ ideas for the live build.
 
 **Zoom meeting is scheduled** (Founder's Zoom account, 27 Dec 11:00 AM IST). The link and passcode are only in `../private/webinar-zoom.txt` and in the Apps Script constant VARS_ZOOM. Never put them in the repo. Founder still needs Pro before 11:00 on 27 Dec.
 
-**Zoom-link delivery plan (final, 22 Dec): NO Community.** "Create community" isn't available on this WhatsApp Business number, on phone or web. Don't use a normal group either, because members would see each other's numbers.
+**Community update (22 Dec ~23:00):** WhatsApp FAQ says Business accounts can't *create* communities. The Founder decided to create one on his **personal WhatsApp**, add 9560141243 as community admin, and share the invite link. Once the link exists: send the approved catch-up message to earlier payers and FREE seats (09:00 or later), add the join link to P1 for new payers, and post P5–P7 in the announcements group **in addition to** the email + personal-WA plan below.
+
+**Zoom-link delivery plan (baseline, works without a Community):** "Create community" isn't available on this WhatsApp Business number, on phone or web. Don't use a normal group either, because members would see each other's numbers.
 - **26 Dec 19:00 (P5):** run Apps Script `sendVARSZoomLinkToAllPaid()`, which emails every real PAID row once (test rows skipped; safe to re-run). Also send P5 personally on WhatsApp to every payer and FREE seat (Zoom link + ID + passcode from `../private/webinar-zoom.txt`).
 - **27 Dec 09:00 (P6):** personal WhatsApp reminder to every payer and FREE seat. Start at 09:00 sharp; about 1 min each.
 - **27 Dec 10:45 (P7):** run `sendVARSStartingSoonEmailToAllPaid()` (one email each, REMIND_SENT_<id>). Send a personal WhatsApp too only if there are fewer than ~15 people.
