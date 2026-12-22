@@ -70,6 +70,35 @@ if (slides.length) {
 const year = document.querySelector('#year');
 if (year) year.textContent = new Date().getFullYear();
 
+// Countdown to the real webinar start (data-event-iso; /api/config's eventDateISO overrides it,
+// so a date changed in /admin moves the timer too).
+const offerBanner = document.querySelector('#offer-banner');
+let offerTarget = offerBanner ? Date.parse(offerBanner.dataset.eventIso || '') : NaN;
+
+function tickCountdown() {
+  if (!offerBanner || Number.isNaN(offerTarget)) return;
+  const left = Math.max(0, offerTarget - Date.now());
+  const parts = {
+    d: Math.floor(left / 86400000),
+    h: Math.floor(left / 3600000) % 24,
+    m: Math.floor(left / 60000) % 60,
+    s: Math.floor(left / 1000) % 60
+  };
+  Object.entries(parts).forEach(([unit, value]) => {
+    const el = offerBanner.querySelector(`[data-unit="${unit}"]`);
+    if (el) el.textContent = String(value).padStart(2, '0');
+  });
+  if (left === 0) {
+    const label = document.querySelector('#offer-timer-label');
+    if (label) label.textContent = 'WEBINAR SHURU HO CHUKA HAI';
+  }
+}
+
+if (offerBanner) {
+  tickCountdown();
+  setInterval(tickCountdown, 1000);
+}
+
 // The registration CTA currently scrolls to the registration area. The official Google
 // Form URL will be connected once the verified public form link is supplied.
 
@@ -153,6 +182,11 @@ function showPendingPaymentLock(state) {
 }
 
 function applyEventConfigToPage(config) {
+  const configTarget = Date.parse(config.eventDateISO || '');
+  if (!Number.isNaN(configTarget)) {
+    offerTarget = configTarget;
+    tickCountdown();
+  }
   const dateSpans = ['#event-date-ribbon', '#event-date-faq', '#event-date-registration', '#event-date-legal'];
   const timeSpans = ['#event-time-ribbon', '#event-time-faq', '#event-time-registration', '#event-time-legal'];
   if (config.eventDateLabel) {

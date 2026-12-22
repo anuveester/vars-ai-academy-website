@@ -34,3 +34,17 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid #67
 [hidden]{display:none!important}
 @media(max-width:680px){.brand-logo{width:164px;max-height:49px}.payment-card{width:100%}}
 .build-card p a{color:#6fe7ec;font-weight:600;text-decoration:none}
+
+/* Seat offer banner with live countdown to the webinar start */
+.offer-banner{display:grid;grid-template-columns:1.2fr .8fr;gap:28px;align-items:center;margin-top:22px;padding:26px 30px;border:1px solid #9775ff66;border-radius:18px;background:radial-gradient(ellipse at 0 0,#8a5cff2e,transparent 60%),linear-gradient(120deg,#191d3b,#11182d)}
+.offer-tag{display:inline-block;font-size:11px;font-weight:700;color:#ffd47f;background:#ffcb6b1b;border:1px solid #ffcb6b44;border-radius:30px;padding:6px 12px}
+.offer-copy h2{font:700 clamp(22px,2.6vw,30px)/1.2 var(--display);letter-spacing:-.8px;margin:12px 0 8px}
+.offer-copy p{font-size:13px;color:#b7c2da;margin:0}.offer-copy p b{color:#fff}
+.offer-timer{display:flex;flex-direction:column;align-items:stretch;gap:10px}
+.offer-timer small{font-size:9px;letter-spacing:1.8px;color:#9caaca;text-align:center}
+.countdown{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.countdown div{display:flex;flex-direction:column;align-items:center;padding:10px 4px;border:1px solid #a9b8e12c;border-radius:11px;background:#090f1e9c}
+.countdown b{font:700 26px/1.1 var(--display);font-variant-numeric:tabular-nums}
+.countdown span{font-size:9px;color:#8f9cb9;letter-spacing:1px;text-transform:uppercase}
+.offer-cta{width:100%}
+@media(max-width:680px){.offer-banner{grid-template-columns:1fr;gap:18px;padding:22px 18px;margin-top:14px}.countdown b{font-size:22px}}

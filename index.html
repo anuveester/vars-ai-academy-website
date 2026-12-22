@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=20261222">
 </head>
 <body>
   <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
@@ -71,6 +71,24 @@
         <button class="carousel-dot is-active" type="button" aria-label="Show slide 1" aria-current="true"></button>
         <button class="carousel-dot" type="button" aria-label="Show slide 2"></button>
         <button class="carousel-dot" type="button" aria-label="Show slide 3"></button>
+      </div>
+    </section>
+
+    <section class="offer-banner section-shell" id="offer-banner" data-event-iso="2026-12-27T11:00:00+05:30" aria-label="Seat booking offer">
+      <div class="offer-copy">
+        <span class="offer-tag">☕ Sirf ek coffee ki keemat</span>
+        <h2>₹99 mein apna khud ka app banao, <span class="gradient-text">live instructor ke saath.</span></h2>
+        <p>Sirf <b>50 seats</b>, taaki har kisi ke sawaal ka jawab mil sake. Full hone pe registration band ho jayega.</p>
+      </div>
+      <div class="offer-timer">
+        <small id="offer-timer-label">WEBINAR SHURU HONE MEIN</small>
+        <div class="countdown" id="offer-countdown" role="timer" aria-live="off">
+          <div><b data-unit="d">--</b><span>Din</span></div>
+          <div><b data-unit="h">--</b><span>Ghante</span></div>
+          <div><b data-unit="m">--</b><span>Min</span></div>
+          <div><b data-unit="s">--</b><span>Sec</span></div>
+        </div>
+        <a class="button button-primary offer-cta" href="#registration">Apni seat book karo <span>↗</span></a>
       </div>
     </section>
 
@@ -211,6 +229,6 @@
     <div class="footer-bottom section-shell"><span>© <span id="year"></span> VARS AI Academy. All rights reserved.</span><span>Learn AI. Build Anything.</span></div>
   </footer>
   <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
-  <script src="script.js"></script>
+  <script src="script.js?v=20261222"></script>
 </body>
 </html>

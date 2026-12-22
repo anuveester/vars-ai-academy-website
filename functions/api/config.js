@@ -21,6 +21,7 @@ export async function onRequestGet({ env }) {
     currency: "INR",
     productName: "VARS AI – First App Building Live Practical Webinar",
     registrationFormUrl: validFormUrl ? formUrl : "",
+    eventDateISO: eventConfig.dateISO,
     eventDateLabel: eventConfig.dateLabel,
     eventTimeLabel: eventConfig.timeLabel,
     eventMode: eventConfig.mode
