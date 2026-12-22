@@ -95,11 +95,12 @@ ideas for the live build.
 
 **Zoom meeting is scheduled** (Founder's Zoom account, 27 Dec 11:00 AM IST). The link and passcode are only in `../private/webinar-zoom.txt` and in the Apps Script constant VARS_ZOOM. Never put them in the repo. Founder still needs Pro before 11:00 on 27 Dec.
 
-**Zoom-link delivery plan (Founder OK 22 Dec):**
-- **WhatsApp Community** "VARS AI Webinar 27 Dec" (announcement group: members can't see each other's numbers). The Founder creates it on the phone (WhatsApp Web can't create communities) and gives Claude the invite link. Every payer gets the join link: in P1 for new payers, and with a one-time catch-up message for earlier payers (**APPROVED 22 Dec**: "Ek update 🙌 Webinar ke saare updates aur Zoom link is announcement group mein aayenge. Isme sirf main message karunga, aapka number kisi ko nahi dikhega: [link]"). Send it at 09:00 once the Founder has shared the invite link.
-- **26 Dec 19:00:** run Apps Script `sendVARSZoomLinkToAllPaid()` (emails every real PAID row once; test rows skipped; safe to re-run). Also post the Zoom link in the Community, and send it personally on WhatsApp to payers not in the Community, plus FREE seats.
-- **27 Dec 09:00 and 10:50:** one Community announcement each (P6/P7).
-- `sendVARSZoomLinkTest()` emails only anuj.mech08 (tested OK 22 Dec ~22:13). In the Apps Script editor, never run `setupVARSRegistrationSystem`.
+**Zoom-link delivery plan (final, 22 Dec): NO Community.** "Create community" isn't available on this WhatsApp Business number, on phone or web. Don't use a normal group either, because members would see each other's numbers.
+- **26 Dec 19:00 (P5):** run Apps Script `sendVARSZoomLinkToAllPaid()`, which emails every real PAID row once (test rows skipped; safe to re-run). Also send P5 personally on WhatsApp to every payer and FREE seat (Zoom link + ID + passcode from `../private/webinar-zoom.txt`).
+- **27 Dec 09:00 (P6):** personal WhatsApp reminder to every payer and FREE seat. Start at 09:00 sharp; about 1 min each.
+- **27 Dec 10:45 (P7):** run `sendVARSStartingSoonEmailToAllPaid()` (one email each, REMIND_SENT_<id>). Send a personal WhatsApp too only if there are fewer than ~15 people.
+- `sendVARSZoomLinkTest()` emails only anuj.mech08 (tested OK 22 Dec). In the Apps Script editor, **never run `setupVARSRegistrationSystem`**. Always check the function dropdown before pressing Run.
+- The approved Community catch-up message is no longer needed.
 
 P5–P7 need the Zoom meeting link. Founder will buy Zoom Pro on the night of Sat 26 Dec; Claude asked them to SCHEDULE the meeting earlier on the same Zoom account (the link stays the same after the upgrade) so P5 can go at 19:00 on 26 Dec. Pro must be active before 11:00 on 27 Dec.
 P8 and the Builder Program pitch are approved separately after the webinar.
