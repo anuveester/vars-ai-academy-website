@@ -75,7 +75,7 @@ phone numbers in URLs.
   > Hi [Naam] ji, kal 11 baje webinar hai 🚀 Agar aana hai toh aaj raat tak sirf ₹9 mein seat book kar lo 👉 [their link]
   > Nahi aa paoge toh koi baat nahi, bas reply kar dena 🙏
 
-## 4. Paid-student sequence ("curiosity funnel"): **DRAFT, needs the Founder's OK**
+## 4. Paid-student sequence ("curiosity funnel"): **APPROVED by the Founder (22 Dec "ok")**
 
 Goal: keep the excitement up until Sunday, get every payer to show up live, and collect app
 ideas for the live build.
@@ -84,14 +84,14 @@ ideas for the live build.
 |---|---|---|
 | P1 Welcome | Right after payment | Hi [Naam] ji 🎉 Aapki seat pakki ho gayi! Main Anuj, VARS AI Academy se. / 🗓 Sun 27 Dec, 11 AM · Zoom pe live / 📩 Confirmation email aa gaya hoga (spam folder bhi dekh lena) / 🔗 Zoom link 26 Dec shaam ko yahin bhejunga, isliye yeh number save kar lo 🙂 / Ek sawaal 👉 AI se aap kaunsa app banana chahoge? Ek line mein reply karo, sabse achha idea Sunday ko LIVE banega! 🚀 |
 | P2 Teaser | 23 Dec 19:00 | [Naam] ji, Sunday ki ek jhalak 👀 *(Founder's screen recording; text-only version if there's no video: "Sunday ko 2 ghante mein ek poora chalta hua app banayenge, billing/expense jaisa, aapke laptop pe, bina ek line code likhe.")* / Aapka app idea abhi tak nahi aaya, reply karo, shayad wahi live bane 😉 |
-| P3 Prep | 24 Dec 19:00 | Sunday se pehle 2 minute ki taiyari ✅ / 1) Laptop/desktop + charger / 2) Chrome browser / 3) [tool/account the Founder decides] / Bas itna, baaki sab live saath karenge 🙌 |
+| P3 Prep | 24 Dec 19:00 | Sunday se pehle 2 minute ki taiyari ✅ / 1) Laptop/desktop + charger / 2) Chrome browser / 3) claude.ai pe free account bana ke login rakho (Google se sign up, 1 minute) [proposed — confirm with Founder] / Bas itna, baaki sab live saath karenge 🙌 |
 | P4 Social proof | 25 Dec 19:00 (only if ≥3 payers) | [Naam] ji, Sunday ke liye [N] log aa rahe hain 🔥 Ideas bhi aa rahe hain, jaise "[an idea from another payer, no name]". Inme se ek live banega, aapka bhi ho sakta hai! |
 | P5 Zoom link | 26 Dec 19:00 | Kal 11 baje milte hain! 🚀 / Zoom: [link] / ID: [id] · Passcode: [code] / 10:50 tak join kar lena, laptop charge rakhna 🔋 |
 | P6 Morning | 27 Dec 09:00 | Aaj 11 baje! ☕ Link: [link] |
 | P7 Starting | 27 Dec 10:50 | 10 minute mein shuru 🔴 Abhi join karo 👉 [link] |
 | P8 Thanks | 27 Dec, after the webinar | Aane ke liye shukriya 🙏 Aaj ke app ka code + certificate: [link] (live attendees ke liye). Ek line mein batao, kaisa laga? |
 
-P5–P7 need the Zoom meeting link from the Founder (Zoom Pro, because the free plan ends meetings at 40 minutes).
+P5–P7 need the Zoom meeting link. Founder will buy Zoom Pro on the night of Sat 26 Dec; Claude asked them to SCHEDULE the meeting earlier on the same Zoom account (the link stays the same after the upgrade) so P5 can go at 19:00 on 26 Dec. Pro must be active before 11:00 on 27 Dec.
 P8 and the Builder Program pitch are approved separately after the webinar.
 
 ## 5. Payments housekeeping
