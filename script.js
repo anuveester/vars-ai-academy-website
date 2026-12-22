@@ -205,7 +205,7 @@ async function loadPaymentConfig() {
       payButton.hidden = false;
       payButton.removeAttribute('aria-hidden');
       payButton.textContent = 'Pay ₹99 Securely with Razorpay';
-      paymentStatus.textContent = 'Complete your details, pay securely, then submit the official Google Form to finish enrolment.';
+      paymentStatus.textContent = 'Details bharo aur ₹99 pay karo (UPI/card). Payment ke baad ek chhota Google Form bharna hai, phir confirmation email aa jayega.';
     } else {
       payButton.disabled = true;
       payButton.textContent = 'Payment setup in progress';
