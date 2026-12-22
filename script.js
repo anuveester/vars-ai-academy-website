@@ -99,6 +99,33 @@ if (offerBanner) {
   setInterval(tickCountdown, 1000);
 }
 
+// Anonymous funnel counts (shown in /admin): each step is sent once per tab session, no personal data.
+function trackStep(step) {
+  const key = 'varsai.funnel.' + step;
+  try {
+    if (sessionStorage.getItem(key)) return;
+    sessionStorage.setItem(key, '1');
+  } catch {
+    // storage blocked: still count, may repeat
+  }
+  const body = JSON.stringify({ step });
+  try {
+    if (navigator.sendBeacon && navigator.sendBeacon('/api/track', new Blob([body], { type: 'application/json' }))) return;
+  } catch {
+    // fall through to fetch
+  }
+  fetch('/api/track', { method: 'POST', headers: { 'content-type': 'application/json' }, body, keepalive: true }).catch(() => {});
+}
+
+const funnelForm = document.querySelector('#razorpay-registration-form');
+if (funnelForm) {
+  trackStep('page_view');
+  document.querySelectorAll('a[href="#registration"]').forEach(link =>
+    link.addEventListener('click', () => trackStep('book_click')));
+  funnelForm.addEventListener('focusin', () => trackStep('form_start'));
+  funnelForm.addEventListener('submit', () => trackStep('pay_click'));
+}
+
 // The registration CTA currently scrolls to the registration area. The official Google
 // Form URL will be connected once the verified public form link is supplied.
 

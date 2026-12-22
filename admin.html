@@ -27,6 +27,18 @@
     <p id="save-status" style="font-size:12px"></p>
   </form>
 
+  <div id="funnel-panel" hidden style="margin-top:28px">
+    <h2 style="font-size:18px">Visitors → registration (last 7 days, IST)</h2>
+    <p style="font-size:12px">Anonymous counts: each visitor counts once per step. "Pay clicked" = filled the form and pressed Pay.</p>
+    <div style="overflow-x:auto">
+      <table id="funnel-table" style="width:100%;border-collapse:collapse;font-size:13px;text-align:right">
+        <thead><tr style="color:#9caaca"><th style="text-align:left;padding:6px">Day</th><th style="padding:6px">Page opened</th><th style="padding:6px">Book seat clicked</th><th style="padding:6px">Form started</th><th style="padding:6px">Pay clicked</th></tr></thead>
+        <tbody><tr><td colspan="5" style="text-align:left;padding:6px">Loading…</td></tr></tbody>
+      </table>
+    </div>
+    <button class="button button-small button-primary" id="funnel-refresh" type="button" style="margin-top:10px">Refresh</button>
+  </div>
+
   <div id="reminder-panel" hidden style="margin-top:28px">
     <h2 style="font-size:18px">Webinar reminders (WhatsApp)</h2>
     <p style="font-size:12px">Goes to every paid registrant who ticked the WhatsApp consent box. Each reminder reaches a person only once, even if you press the button again.</p>
@@ -86,13 +98,19 @@
     emailStatus.style.color = '#b2bdd1';
     emailStatus.textContent = 'Sending…';
     try {
-      await fetch('/api/admin/request-otp', {
+      const res = await fetch('/api/admin/request-otp', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ email: pendingEmail })
       });
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        emailStatus.style.color = '#e58bff';
+        emailStatus.textContent = body.error || 'Could not send the code. Try again.';
+        return;
+      }
       emailStatus.style.color = '#65e6d1';
-      emailStatus.textContent = 'If that email is authorised, a 6-digit code has been sent. Check your inbox.';
+      emailStatus.textContent = 'A 6-digit code has been sent to your email. Check your inbox.';
       emailPanel.hidden = true;
       codePanel.hidden = false;
       codeInput.focus();
@@ -132,7 +150,9 @@
       eventForm.hidden = false;
       document.querySelector('#whatsapp-test-panel').hidden = false;
       document.querySelector('#reminder-panel').hidden = false;
+      document.querySelector('#funnel-panel').hidden = false;
       loadReminderRecipients();
+      loadFunnel();
     } catch {
       codeStatus.style.color = '#e58bff';
       codeStatus.textContent = 'Could not reach the server. Try again.';
@@ -177,6 +197,22 @@
       saveStatus.textContent = 'Could not reach the server. Try again.';
     }
   });
+
+  async function loadFunnel() {
+    const tbody = document.querySelector('#funnel-table tbody');
+    const cell = (text, left) => `<td style="padding:6px;border-top:1px solid #ffffff14;${left ? 'text-align:left' : ''}">${text}</td>`;
+    try {
+      const res = await fetch('/api/admin/funnel', { headers: { Authorization: 'Bearer ' + sessionToken } });
+      const data = await res.json();
+      if (!data.ok) { tbody.innerHTML = `<tr>${cell(data.error || 'Could not load.', true)}</tr>`; return; }
+      if (!data.days.length) { tbody.innerHTML = `<tr>${cell('No visits recorded yet.', true)}</tr>`; return; }
+      tbody.innerHTML = data.days.map(d =>
+        `<tr>${cell(d.day, true)}${cell(d.page_view)}${cell(d.book_click)}${cell(d.form_start)}${cell(d.pay_click)}</tr>`).join('');
+    } catch {
+      tbody.innerHTML = `<tr>${cell('Could not reach the server.', true)}</tr>`;
+    }
+  }
+  document.querySelector('#funnel-refresh').addEventListener('click', loadFunnel);
 
   async function loadReminderRecipients() {
     const count = document.querySelector('#reminder-count');

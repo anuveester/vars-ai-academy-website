@@ -37,11 +37,11 @@ export async function onRequestPost({ request, env }) {
   const email = String(data.email || "").trim().toLowerCase();
   const isAdmin = email && email === env.ADMIN_EMAIL.toLowerCase();
 
-  // Always respond the same way whether or not the email is the recognised admin
-  // address, so this endpoint can't be used to find out what that address is.
+  // The Founder chose (2026-12-22) to tell a wrong email plainly, accepting that this reveals
+  // whether an address is the admin one; the OTP, cooldown and attempt limit still guard login.
   const genericResponse = { sent: true };
 
-  if (!isAdmin) return json(genericResponse);
+  if (!isAdmin) return json({ error: "You are not authorized to access this page." }, 403);
 
   const db = env.NOTIFICATIONS_DB;
   const existing = await db.prepare(`SELECT last_sent_at FROM admin_otp WHERE email = ?`).bind(email).first();
