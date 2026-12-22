@@ -14,7 +14,9 @@ export function isPrivatePath(pathname) {
 
 export async function onRequest(context) {
   const url = new URL(context.request.url);
-  if (url.hostname === OLD_HOST) {
+  // Razorpay's webhook is registered on the old host and does not follow redirects, so a
+  // redirect here silently dropped every webhook since the 18 Dec domain move. Serve it in place.
+  if (url.hostname === OLD_HOST && url.pathname !== '/api/webhook-razorpay') {
     return Response.redirect(NEW_ORIGIN + url.pathname + url.search, 301);
   }
   if (isPrivatePath(url.pathname)) {

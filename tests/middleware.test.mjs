@@ -22,3 +22,11 @@ test("onRequest returns 404 for a private path and passes public paths through",
   const passed = await onRequest({ request: new Request("https://academy.urbanlootventures.com/social/20dec-am.jpg"), next: () => new Response("asset") });
   assert.equal(await passed.text(), "asset");
 });
+
+test("old pages.dev host redirects, except the Razorpay webhook which is served in place", async () => {
+  const next = () => new Response("handled");
+  const page = await onRequest({ request: new Request("https://vars-ai-academy.pages.dev/program"), next });
+  assert.equal(page.status, 301);
+  const hook = await onRequest({ request: new Request("https://vars-ai-academy.pages.dev/api/webhook-razorpay", { method: "POST", body: "{}" }), next });
+  assert.equal(await hook.text(), "handled");
+});
