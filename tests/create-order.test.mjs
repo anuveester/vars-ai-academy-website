@@ -19,14 +19,18 @@ function makeRequest(body) {
   });
 }
 
-test("rejects an order request without WhatsApp consent (P2-6)", async () => {
+test("accepts an order without WhatsApp consent and records consent as false", async () => {
+  let sentPayload;
+  globalThis.fetch = async (url, init) => {
+    sentPayload = JSON.parse(init.body);
+    return new Response(JSON.stringify({ id: "order_noconsent", amount: 9900, currency: "INR" }), { status: 200 });
+  };
   const response = await onRequestPost({
     request: makeRequest({ name: "Test User", email: "test@example.com", whatsapp: "9999999999" }),
     env: baseEnv()
   });
-  assert.equal(response.status, 400);
-  const data = await response.json();
-  assert.match(data.error, /WhatsApp/);
+  assert.equal(response.status, 200);
+  assert.equal(sentPayload.notes.customer_whatsapp_consent, "false");
 });
 
 test("accepts a valid order request with consent and sends the centralized event date/time to Razorpay", async () => {

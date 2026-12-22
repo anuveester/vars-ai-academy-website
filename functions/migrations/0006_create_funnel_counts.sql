@@ -5,7 +5,7 @@
 
 CREATE TABLE IF NOT EXISTS funnel_counts (
   day   TEXT    NOT NULL,              -- IST date, 'YYYY-MM-DD'
-  step  TEXT    NOT NULL,              -- page_view | book_click | form_start | pay_click
+  step  TEXT    NOT NULL,              -- page_view | book_click | form_start | pay_tap | pay_click
   count INTEGER NOT NULL DEFAULT 0,
   PRIMARY KEY (day, step)
 );

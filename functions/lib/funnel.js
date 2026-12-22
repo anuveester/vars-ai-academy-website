@@ -1,8 +1,9 @@
-// Anonymous funnel counters: page_view -> book_click -> form_start -> pay_click.
+// Anonymous funnel counters: page_view -> book_click -> form_start -> pay_tap -> pay_click.
+// pay_tap = Pay pressed (even if the browser then stops an incomplete form); pay_click = form submitted.
 // Each browser tab session counts once per step (script.js keeps that in sessionStorage),
 // so the numbers read as "how many visitors reached this step".
 
-export const FUNNEL_STEPS = ["page_view", "book_click", "form_start", "pay_click"];
+export const FUNNEL_STEPS = ["page_view", "book_click", "form_start", "pay_tap", "pay_click"];
 
 export function istDay(now = Date.now()) {
   return new Date(now + 330 * 60 * 1000).toISOString().slice(0, 10);

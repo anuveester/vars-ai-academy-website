@@ -197,15 +197,15 @@
             <label for="payer-whatsapp">WhatsApp number</label>
             <input id="payer-whatsapp" name="whatsapp" type="tel" autocomplete="tel" inputmode="tel" maxlength="16" required placeholder="10-digit mobile number">
             <label class="consent-checkbox" for="payer-whatsapp-consent">
-              <input id="payer-whatsapp-consent" name="whatsappConsent" type="checkbox" required>
-              I agree to receive webinar updates (registration confirmation, payment receipt, reminders) on this WhatsApp number from VARS AI.
+              <input id="payer-whatsapp-consent" name="whatsappConsent" type="checkbox">
+              WhatsApp pe webinar updates aur reminders bhejo (optional)
             </label>
             <button class="button button-primary register-cta" id="razorpay-pay-button" type="submit" disabled>Payment setup in progress</button>
-            <p class="payment-status" id="payment-status" role="status" aria-live="polite">Secure online checkout will open here once the Razorpay keys and registration form are connected.</p>
+            <p class="payment-status" id="payment-status" role="status" aria-live="polite">Secure checkout load ho raha hai…</p>
           </form>
           <div class="payment-success" id="payment-success" hidden>
             <b>Payment verified successfully.</b>
-            <p id="payment-success-message">Your ₹99 payment has been verified. Continue to the registration form to complete your enrolment.</p>
+            <p id="payment-success-message">✅ Aapki seat confirm ho gayi! Confirmation email aapke inbox mein aa raha hai.</p>
             <p>Payment reference: <span id="verified-payment-id"></span></p>
             <p id="payment-success-zoom" hidden>Zoom link for the live session: <a id="payment-success-zoom-link" href="#" target="_blank" rel="noopener">Join on Zoom ↗</a></p>
             <a class="button button-primary" id="post-payment-registration-link" href="#" rel="noopener" hidden>Complete Webinar Registration <span>↗</span></a>
@@ -213,7 +213,7 @@
         </div>
       </div>
       <div class="registration-help" id="registration-help">
-        <div><b>Secure payment & enrolment</b><p>Pay ₹99 through Razorpay Checkout — the same gateway used by thousands of Indian businesses. After payment is verified, use the official Google Form to complete your learner details. Your seat is confirmed only after both steps are complete.</p></div>
+        <div><b>Secure payment & enrolment</b><p>₹99 Razorpay Checkout se pay karo (UPI, card, netbanking), wahi gateway jo hazaron Indian businesses use karte hain. Payment hote hi aapki seat confirm ho jaati hai aur confirmation email aa jaata hai. Koi doosra form nahi bharna.</p></div>
         <span class="status-pill"><i></i> Razorpay secure checkout</span>
       </div>
     </section>
@@ -229,6 +229,6 @@
     <div class="footer-bottom section-shell"><span>© <span id="year"></span> VARS AI Academy. All rights reserved.</span><span>Learn AI. Build Anything.</span></div>
   </footer>
   <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
-  <script src="script.js?v=20261222b"></script>
+  <script src="script.js?v=20261222c"></script>
 </body>
 </html>

@@ -56,8 +56,8 @@ test("funnelByDay fills missing steps with 0, newest day first", async () => {
   await countStep(db, "pay_click", day2);
   const days = await funnelByDay(db, 7, day2);
   assert.deepEqual(days, [
-    { day: "2026-12-22", page_view: 1, book_click: 0, form_start: 0, pay_click: 1 },
-    { day: "2026-12-21", page_view: 1, book_click: 0, form_start: 0, pay_click: 0 }
+    { day: "2026-12-22", page_view: 1, book_click: 0, form_start: 0, pay_tap: 0, pay_click: 1 },
+    { day: "2026-12-21", page_view: 1, book_click: 0, form_start: 0, pay_tap: 0, pay_click: 0 }
   ]);
 });
 

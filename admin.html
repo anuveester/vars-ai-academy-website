@@ -29,11 +29,11 @@
 
   <div id="funnel-panel" hidden style="margin-top:28px">
     <h2 style="font-size:18px">Visitors → registration (last 7 days, IST)</h2>
-    <p style="font-size:12px">Anonymous counts: each visitor counts once per step. "Pay clicked" = filled the form and pressed Pay.</p>
+    <p style="font-size:12px">Anonymous counts: each visitor counts once per step. "Pay tapped" = pressed Pay (even with the form incomplete); "Form submitted" = form complete, Razorpay opening.</p>
     <div style="overflow-x:auto">
       <table id="funnel-table" style="width:100%;border-collapse:collapse;font-size:13px;text-align:right">
-        <thead><tr style="color:#9caaca"><th style="text-align:left;padding:6px">Day</th><th style="padding:6px">Page opened</th><th style="padding:6px">Book seat clicked</th><th style="padding:6px">Form started</th><th style="padding:6px">Pay clicked</th></tr></thead>
-        <tbody><tr><td colspan="5" style="text-align:left;padding:6px">Loading…</td></tr></tbody>
+        <thead><tr style="color:#9caaca"><th style="text-align:left;padding:6px">Day</th><th style="padding:6px">Page opened</th><th style="padding:6px">Book seat clicked</th><th style="padding:6px">Form started</th><th style="padding:6px">Pay tapped</th><th style="padding:6px">Form submitted</th></tr></thead>
+        <tbody><tr><td colspan="6" style="text-align:left;padding:6px">Loading…</td></tr></tbody>
       </table>
     </div>
     <button class="button button-small button-primary" id="funnel-refresh" type="button" style="margin-top:10px">Refresh</button>
@@ -207,7 +207,7 @@
       if (!data.ok) { tbody.innerHTML = `<tr>${cell(data.error || 'Could not load.', true)}</tr>`; return; }
       if (!data.days.length) { tbody.innerHTML = `<tr>${cell('No visits recorded yet.', true)}</tr>`; return; }
       tbody.innerHTML = data.days.map(d =>
-        `<tr>${cell(d.day, true)}${cell(d.page_view)}${cell(d.book_click)}${cell(d.form_start)}${cell(d.pay_click)}</tr>`).join('');
+        `<tr>${cell(d.day, true)}${cell(d.page_view)}${cell(d.book_click)}${cell(d.form_start)}${cell(d.pay_tap)}${cell(d.pay_click)}</tr>`).join('');
     } catch {
       tbody.innerHTML = `<tr>${cell('Could not reach the server.', true)}</tr>`;
     }

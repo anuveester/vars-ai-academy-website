@@ -123,6 +123,7 @@ if (funnelForm) {
   document.querySelectorAll('a[href="#registration"]').forEach(link =>
     link.addEventListener('click', () => trackStep('book_click')));
   funnelForm.addEventListener('focusin', () => trackStep('form_start'));
+  funnelForm.querySelector('button[type="submit"]')?.addEventListener('click', () => trackStep('pay_tap'));
   funnelForm.addEventListener('submit', () => trackStep('pay_click'));
 }
 
@@ -142,7 +143,9 @@ const zoomLinkRow = document.querySelector('#payment-success-zoom');
 const zoomLinkAnchor = document.querySelector('#payment-success-zoom-link');
 
 const PAYMENT_SESSION_KEY = 'varsai.webinar.payment.session.v1';
-const OFFICIAL_REGISTRATION_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSffOTwbBHT5GzhiTG3Vd6bjRVmynpf0ixiIn-aLzAclNq31xw/viewform';
+const SEAT_CONFIRMED_MESSAGE =
+  '✅ Aapki seat confirm ho gayi! Confirmation email aapke inbox mein aa raha hai (spam folder bhi dekh lena). ' +
+  'Zoom link 26 Dec ko WhatsApp aur email pe milega.';
 let paymentConfig = null;
 
 function readPaymentSession() {
@@ -178,16 +181,11 @@ function showVerifiedRegistration(state) {
 
   if (verifiedPaymentId) verifiedPaymentId.textContent = state.paymentId || 'Verified';
   if (paymentSuccessMessage) {
-    paymentSuccessMessage.textContent = state.message ||
-      'Your ₹99 payment has been verified. Continue to the registration form to complete your enrolment.';
+    paymentSuccessMessage.textContent = state.message || SEAT_CONFIRMED_MESSAGE;
   }
 
-  const registrationUrl = state.registrationFormUrl || OFFICIAL_REGISTRATION_URL;
-  if (postPaymentLink) {
-    postPaymentLink.href = registrationUrl;
-    postPaymentLink.hidden = !registrationUrl;
-    postPaymentLink.target = '_self';
-  }
+  // No second form any more (Founder, 2026-12-22): payment alone confirms the seat.
+  if (postPaymentLink) postPaymentLink.hidden = true;
 
   if (zoomLinkRow && zoomLinkAnchor) {
     if (state.zoomJoinLink) {
@@ -259,14 +257,12 @@ async function loadPaymentConfig() {
     const response = await fetch('/api/config', { headers: { Accept: 'application/json' } });
     paymentConfig = await response.json();
     applyEventConfigToPage(paymentConfig);
-    const formUrl = paymentConfig.registrationFormUrl || '';
-    const validFormUrl = formUrl.startsWith('https://docs.google.com/forms/') || formUrl.startsWith('https://forms.gle/');
-    if (paymentConfig.paymentReady && paymentConfig.keyId && validFormUrl) {
+    if (paymentConfig.paymentReady && paymentConfig.keyId) {
       payButton.disabled = false;
       payButton.hidden = false;
       payButton.removeAttribute('aria-hidden');
       payButton.textContent = 'Pay ₹99 Securely with Razorpay';
-      paymentStatus.textContent = 'Details bharo aur ₹99 pay karo (UPI/card). Payment ke baad ek chhota Google Form bharna hai, phir confirmation email aa jayega.';
+      paymentStatus.textContent = 'Details bharo aur ₹99 pay karo (UPI/card). Payment hote hi seat confirm, aur confirmation email aa jayega.';
     } else {
       payButton.disabled = true;
       payButton.textContent = 'Payment setup in progress';
@@ -299,20 +295,14 @@ async function verifyAndCompletePayment(razorpayResponse, customer, orderId) {
       throw new Error(verified.error || 'Payment verification is pending. Do not pay again; contact VARS AI.');
     }
 
-    let message;
-    if (verified.registrationSync?.synced && verified.registrationSync?.matched) {
-      message = 'Your payment is verified and your Registration Tracker has been updated to PAID.';
-    } else if (verified.registrationSync?.synced) {
-      message = 'Your payment is verified. Now complete the Google Form using the same email and WhatsApp number so your Registration Tracker can match it.';
-    } else {
-      message = 'Your Razorpay payment is verified. Google Sheet sync is still pending; complete the form using the same details and do not make another payment.';
-    }
+    const message = verified.registrationSync?.synced
+      ? SEAT_CONFIRMED_MESSAGE
+      : '✅ Payment verify ho gaya, aapki seat pakki hai. Confirmation email thodi der mein aayega; dobara pay mat karna.';
 
     const state = {
       status: 'verified',
       paymentId: verified.paymentId,
       orderId: verified.orderId || orderId || '',
-      registrationFormUrl: verified.registrationFormUrl || OFFICIAL_REGISTRATION_URL,
       message,
       registrationSync: verified.registrationSync || {},
       zoomJoinLink: verified.zoomJoinLink || '',
@@ -352,7 +342,7 @@ if (paymentForm) {
       return;
     }
 
-    if (!paymentConfig || !paymentConfig.paymentReady || !paymentConfig.registrationFormUrl) {
+    if (!paymentConfig || !paymentConfig.paymentReady) {
       paymentStatus.textContent = 'Payment is not configured yet. Please do not send money to any unofficial account.';
       return;
     }
@@ -368,11 +358,6 @@ if (paymentForm) {
       whatsapp: String(formData.get('whatsapp') || '').trim(),
       whatsappConsent: formData.get('whatsappConsent') === 'on'
     };
-
-    if (!customer.whatsappConsent) {
-      paymentStatus.textContent = 'Please agree to receive webinar updates on WhatsApp to continue.';
-      return;
-    }
 
     payButton.disabled = true;
     payButton.textContent = 'Creating secure order…';

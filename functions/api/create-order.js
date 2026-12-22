@@ -33,9 +33,8 @@ export async function onRequestPost({ request, env }) {
   if (name.length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !/^\+?[0-9]{10,15}$/.test(whatsapp)) {
     return json({ error: "Please enter a valid name, email and WhatsApp number." }, 400);
   }
-  if (!whatsappConsent) {
-    return json({ error: "Please agree to receive webinar updates on WhatsApp to continue." }, 400);
-  }
+  // WhatsApp consent is optional (Founder, 2026-12-22): it was blocking checkout. It is still
+  // recorded on the order, and automatic WhatsApp sends still go only to consented payers.
 
   const receipt = "varsai_" + crypto.randomUUID().replace(/-/g, "").slice(0, 24);
   const payload = {
