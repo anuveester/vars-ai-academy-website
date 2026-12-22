@@ -24,10 +24,12 @@ export async function syncPaymentToRegistrationSheet(payment, order, env) {
           amount: payment.amount,
           currency: payment.currency,
           status: payment.status,
-          name: order.notes?.customer_name || "",
-          email: order.notes?.customer_email || "",
-          whatsapp: order.notes?.customer_whatsapp || "",
-          whatsappConsent: order.notes?.customer_whatsapp_consent === "true"
+          // Razorpay Payment Links (sent to Meta leads) carry the customer details on the
+          // payment's own notes/contact, not on an order we created — fall back to those.
+          name: order.notes?.customer_name || payment.notes?.customer_name || "",
+          email: order.notes?.customer_email || payment.notes?.customer_email || payment.email || "",
+          whatsapp: order.notes?.customer_whatsapp || payment.notes?.customer_whatsapp || payment.contact || "",
+          whatsappConsent: (order.notes?.customer_whatsapp_consent || payment.notes?.customer_whatsapp_consent) === "true"
         }
       })
     });
