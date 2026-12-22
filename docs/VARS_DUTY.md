@@ -96,6 +96,8 @@ ideas for the live build.
 P5–P7 need the Zoom meeting link. Founder will buy Zoom Pro on the night of Sat 26 Dec; Claude asked them to SCHEDULE the meeting earlier on the same Zoom account (the link stays the same after the upgrade) so P5 can go at 19:00 on 26 Dec. Pro must be active before 11:00 on 27 Dec.
 P8 and the Builder Program pitch are approved separately after the webinar.
 
+**Free seats** (Founder decides case by case; never offer them publicly): they are listed in the payer log with id FREE-n. Send them only P5–P7 (Zoom link + reminders). They don't count toward the 50 paid seats.
+
 ## 5. Payments housekeeping
 
 - Refunded so far: pay_UEmUegZvoHOa6k and pay_UF1pCUNJcmyw0V.
