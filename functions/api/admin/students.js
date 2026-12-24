@@ -1,4 +1,4 @@
-import { verifySession } from "../../lib/admin-auth.js";
+import { adminFromRequest } from "../../lib/admins.js";
 import { buildStudentsReport } from "../../lib/students.js";
 import { recentLeads } from "../../lib/leads.js";
 
@@ -8,10 +8,7 @@ const json = (data, status = 200) => new Response(JSON.stringify(data), {
 });
 
 async function checkAuth(request, env) {
-  if (!env.ADMIN_SESSION_SECRET || !env.ADMIN_EMAIL) return false;
-  const header = request.headers.get("Authorization") || "";
-  const token = header.startsWith("Bearer ") ? header.slice(7) : "";
-  return verifySession(token, env.ADMIN_SESSION_SECRET, env.ADMIN_EMAIL);
+  return Boolean(await adminFromRequest(request, env));
 }
 
 export async function onRequestGet({ request, env }) {

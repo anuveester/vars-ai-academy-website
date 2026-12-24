@@ -1,4 +1,5 @@
 import { sha256Hex, generateOtpCode } from "../../lib/admin-auth.js";
+import { isAdminEmail } from "../../lib/admins.js";
 
 const json = (data, status = 200) => new Response(JSON.stringify(data), {
   status,
@@ -35,7 +36,7 @@ export async function onRequestPost({ request, env }) {
   try { data = await request.json(); } catch { return json({ error: "Invalid request." }, 400); }
 
   const email = String(data.email || "").trim().toLowerCase();
-  const isAdmin = email && email === env.ADMIN_EMAIL.toLowerCase();
+  const isAdmin = await isAdminEmail(env, email);
 
   // The Founder chose (2026-12-22) to tell a wrong email plainly, accepting that this reveals
   // whether an address is the admin one; the OTP, cooldown and attempt limit still guard login.

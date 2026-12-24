@@ -1,4 +1,5 @@
 import { sha256Hex, safeEqual, signSession } from "../../lib/admin-auth.js";
+import { isAdminEmail } from "../../lib/admins.js";
 
 const json = (data, status = 200) => new Response(JSON.stringify(data), {
   status,
@@ -18,7 +19,7 @@ export async function onRequestPost({ request, env }) {
   const email = String(data.email || "").trim().toLowerCase();
   const code = String(data.code || "").trim();
 
-  if (email !== env.ADMIN_EMAIL.toLowerCase() || !/^[0-9]{6}$/.test(code)) {
+  if (!(await isAdminEmail(env, email)) || !/^[0-9]{6}$/.test(code)) {
     return json({ error: "Incorrect code." }, 400);
   }
 

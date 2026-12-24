@@ -27,6 +27,14 @@
     <p id="save-status" style="font-size:12px"></p>
   </form>
 
+  <div id="admins-panel" hidden style="margin-top:28px">
+    <h2 style="font-size:18px">Admins (kaun login kar sakta hai)</h2>
+    <p style="font-size:12px">Yahan jo email add karoge, woh bhi isi page pe OTP se login kar payega. Owner email hamesha admin rahega.</p>
+    <div style="overflow-x:auto"><table id="admins-table" style="width:100%;border-collapse:collapse;font-size:13px;text-align:left"><tbody><tr><td style="padding:6px">Loading…</td></tr></tbody></table></div>
+    <div class="payment-form" style="display:flex;gap:8px;margin-top:10px"><input id="admin-new-email" type="email" placeholder="naya.admin@gmail.com" autocomplete="off"><button class="button button-small button-primary" id="admin-add-button" type="button">Add admin</button></div>
+    <p id="admins-status" style="font-size:12px"></p>
+  </div>
+
   <div id="students-panel" hidden style="margin-top:28px">
     <h2 style="font-size:18px">Students report (live from Razorpay)</h2>
     <p style="font-size:12px">Every webinar payment attempt in the last 21 days, straight from Razorpay. Your own test number is excluded. Times in IST.</p>
@@ -208,6 +216,8 @@
       document.querySelector('#students-panel').hidden = false;
       loadStudents();
       window.varsCrm?.init(configData.config);
+      document.querySelector('#admins-panel').hidden = false;
+      loadAdmins();
       loadReminderRecipients();
       loadFunnel();
       loadLeads();
@@ -317,6 +327,37 @@
     }
   }
   document.querySelector('#students-refresh').addEventListener('click', loadStudents);
+
+  async function loadAdmins() {
+    const tbody = document.querySelector('#admins-table tbody');
+    const td = v => `<td style="padding:6px;border-top:1px solid #ffffff14">${v}</td>`;
+    try {
+      const res = await fetch('/api/admin/admins', { headers: { Authorization: 'Bearer ' + sessionToken } });
+      const data = await res.json();
+      if (!data.ok) { tbody.innerHTML = `<tr>${td(escapeHtml(data.error || 'Could not load.'))}</tr>`; return; }
+      const rows = [`<tr>${td(escapeHtml(data.owner))}${td('Owner')}${td('')}</tr>`].concat(data.admins.map(a =>
+        `<tr>${td(escapeHtml(a.email))}${td('Added by ' + escapeHtml(a.added_by || '-'))}${td(a.email === data.me ? '(you)' : `<button class="button button-small" data-remove-admin="${escapeHtml(a.email)}" type="button">Remove</button>`)}</tr>`));
+      tbody.innerHTML = rows.join('');
+    } catch {
+      tbody.innerHTML = `<tr>${td('Could not reach the server.')}</tr>`;
+    }
+  }
+  async function changeAdmin(body) {
+    const status = document.querySelector('#admins-status');
+    try {
+      const res = await fetch('/api/admin/admins', { method: 'POST', headers: { Authorization: 'Bearer ' + sessionToken, 'content-type': 'application/json' }, body: JSON.stringify(body) });
+      const data = await res.json();
+      status.textContent = data.ok ? (body.remove ? 'Removed.' : 'Added. Ab yeh email bhi login kar sakta hai.') : (data.error || 'Could not save.');
+      if (data.ok) { document.querySelector('#admin-new-email').value = ''; loadAdmins(); }
+    } catch {
+      status.textContent = 'Could not reach the server.';
+    }
+  }
+  document.querySelector('#admin-add-button').addEventListener('click', () => changeAdmin({ email: document.querySelector('#admin-new-email').value }));
+  document.querySelector('#admins-table').addEventListener('click', e => {
+    const b = e.target.closest('[data-remove-admin]');
+    if (b && confirm('Remove ' + b.dataset.removeAdmin + ' as admin?')) changeAdmin({ email: b.dataset.removeAdmin, remove: true });
+  });
 
   async function loadReminderRecipients() {
     const count = document.querySelector('#reminder-count');
