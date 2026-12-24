@@ -9,22 +9,30 @@ const json = (data, status = 200) => new Response(JSON.stringify(data), {
 const COOLDOWN_MS = 60 * 1000; // one request per minute per email
 const OTP_TTL_MS = 10 * 60 * 1000; // code valid for 10 minutes
 
+// Sender on our own verified Resend domain (24 Dec 2026), so every admin email gets the code.
+// Falls back to Resend's test sender (which only reaches the Resend account owner) if the
+// domain is not verified yet.
+const SENDERS = ["VARS AI Academy <login@varsaiacademy.com>", "VARS AI Academy <onboarding@resend.dev>"];
+
 async function sendOtpEmail(email, code, env) {
-  const response = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: {
-      authorization: "Bearer " + env.RESEND_API_KEY,
-      "content-type": "application/json"
-    },
-    body: JSON.stringify({
-      from: "VARS AI Academy <onboarding@resend.dev>",
-      to: [email],
-      subject: "Your VARS AI Academy admin login code",
-      html: "<p>Your admin login code is:</p><p style=\"font-size:28px;font-weight:700;letter-spacing:4px\">" +
-        code + "</p><p>It expires in 10 minutes. If you did not request this, ignore this email.</p>"
-    })
-  });
-  return response.ok;
+  for (const from of SENDERS) {
+    const response = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        authorization: "Bearer " + env.RESEND_API_KEY,
+        "content-type": "application/json"
+      },
+      body: JSON.stringify({
+        from,
+        to: [email],
+        subject: "Your VARS AI Academy admin login code",
+        html: "<p>Your admin login code is:</p><p style=\"font-size:28px;font-weight:700;letter-spacing:4px\">" +
+          code + "</p><p>It expires in 10 minutes. If you did not request this, ignore this email.</p>"
+      })
+    }).catch(() => null);
+    if (response && response.ok) return true;
+  }
+  return false;
 }
 
 export async function onRequestPost({ request, env }) {
