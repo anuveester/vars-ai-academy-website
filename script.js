@@ -399,7 +399,6 @@ if (leadPopup) {
   const POPUP_KEY = 'varsai.popup.seen';
   const leadForm = leadPopup.querySelector('#lead-popup-form');
   const leadStatus = leadPopup.querySelector('#lead-popup-status');
-  const leadDone = leadPopup.querySelector('#lead-popup-done');
   const skipButton = leadPopup.querySelector('.lead-popup-skip');
   let lastFocus = null;
   let popupTimer;
@@ -444,11 +443,6 @@ if (leadPopup) {
   leadPopup.addEventListener('click', event => { if (event.target === leadPopup) closePopup(); });
   document.addEventListener('keydown', event => { if (event.key === 'Escape' && !leadPopup.hidden) closePopup(); });
 
-  leadPopup.querySelector('#lead-popup-book').addEventListener('click', () => {
-    trackStep('book_click');
-    closePopup();
-  });
-
   leadForm.addEventListener('submit', async event => {
     event.preventDefault();
     const data = new FormData(leadForm);
@@ -467,7 +461,7 @@ if (leadPopup) {
 
     const submit = leadForm.querySelector('button[type="submit"]');
     submit.disabled = true;
-    leadStatus.textContent = 'Bhej rahe hain…';
+    leadStatus.textContent = 'Ek second…';
     try {
       const response = await fetch('/api/lead', {
         method: 'POST',
@@ -477,14 +471,16 @@ if (leadPopup) {
       const result = await response.json().catch(() => ({}));
       if (!response.ok || !result.ok) throw new Error(result.error || 'Abhi save nahi ho paya, neeche se seedha seat book kar lijiye.');
       trackStep('popup_submit');
-      leadForm.hidden = true;
-      skipButton.hidden = true;
-      leadDone.hidden = false;
-      // Carry the details into the payment form so booking is one step.
+      trackStep('book_click');
+      // Straight to payment: name + number carried over, only email is left to type.
       const payName = document.querySelector('#payer-name');
       const payWhatsapp = document.querySelector('#payer-whatsapp');
+      const payEmail = document.querySelector('#payer-email');
       if (payName && !payName.value) payName.value = lead.name;
       if (payWhatsapp && !payWhatsapp.value) payWhatsapp.value = digits;
+      closePopup();
+      document.querySelector('#registration')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      setTimeout(() => payEmail?.focus({ preventScroll: true }), 600);
     } catch (error) {
       submit.disabled = false;
       leadStatus.textContent = error.message;
