@@ -35,9 +35,11 @@
     "Missed call": () => [
       `Abhi aapko call kiya tha, baat nahi ho payi. Sunday 27 Dec, 11 AM wale live webinar mein saath mein apna pehla app banayenge, seat abhi bhi sirf ₹9 mein available hai 👉 ${SITE}. Koi sawaal ho toh yahin reply kar dijiye 🙂`
     ],
+    // 26 Dec 19:00, free entry for every registered lead (Founder, 24 Dec).
     L3: (r) => [
-      `${hi(r)}, kal 11 baje webinar hai 🚀 Agar aana hai toh aaj raat tak sirf ₹9 mein seat book kar lo 👉 ${SITE}`,
-      "Nahi aa paoge toh koi baat nahi, bas reply kar dena 🙏"
+      `${hi(r)} 🙏 Kal (Sun 27 Dec) 11 baje hamara LIVE webinar hai: AI se apna pehla app banao, bina coding ke 🚀`,
+      `Aapke liye entry khuli hai, yeh raha Zoom link 👉 ${zoomLink || "[Zoom link]"}`,
+      "10:50 tak join kar lena. Laptop ho toh saath mein bana bhi paoge 💻 Zaroor aana!"
     ],
     P1: (r) => [
       `${hi(r)} 🎉 Aapki seat pakki ho gayi! Main Anuj, VARS AI Academy se.`,
