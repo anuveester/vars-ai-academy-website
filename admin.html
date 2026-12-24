@@ -1,6 +1,25 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#080b16"><meta name="robots" content="noindex,nofollow"><title>Webinar Admin | VARS AI Academy</title><link rel="stylesheet" href="styles.css"><style>.button:disabled{opacity:.45;cursor:not-allowed;transform:none!important;box-shadow:none!important}</style></head><body><header class="site-header"><a class="brand" href="index.html"><img class="brand-logo" src="assets/vars-ai-logo.svg" alt="VARS AI Academy — Learn AI. Build Anything."></a><a class="button button-small button-primary" href="index.html">Back to site</a></header><main class="section-shell legal-main"><span class="section-kicker">ADMIN ONLY</span><h1>Webinar Details</h1><p class="updated">Set the date, time and Zoom link here once — the website, legal pages and the post-payment confirmation all read from this automatically.</p>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#080b16"><meta name="robots" content="noindex,nofollow"><title>Webinar Admin | VARS AI Academy</title><link rel="stylesheet" href="styles.css"><style>.button:disabled{opacity:.45;cursor:not-allowed;transform:none!important;box-shadow:none!important}
+.admin-wide{max-width:none!important}
+#email-panel,#code-panel,#event-form,#whatsapp-test-panel,#reminder-panel{max-width:560px}
+.admin-wide table{min-width:100%}
+.admin-wide th,.admin-wide td{white-space:nowrap;vertical-align:top}
+.admin-wide td small{white-space:normal}
+#crm-panel{width:auto!important;margin:28px 0 0!important}
+@media(max-width:760px){
+  .legal-main{padding-top:36px}
+  .legal-main h1{font-size:30px}
+  .rtable thead{display:none}
+  .rtable,.rtable tbody,.rtable tr,.rtable td{display:block;width:100%}
+  .rtable tr{margin:0 0 12px;padding:10px 12px;border:1px solid #ffffff1f;border-radius:12px;background:#0b1224}
+  .rtable td{display:flex;justify-content:space-between;gap:12px;padding:5px 0!important;border:0!important;white-space:normal;text-align:right;word-break:break-word}
+  .rtable td::before{content:attr(data-label);color:#9caaca;font-size:11px;text-align:left;flex:0 0 38%}
+  .rtable td:empty{display:none}
+  .rtable td[colspan]::before,.rtable td.nolabel::before{content:none}
+  #crm-community{width:100%!important}
+}
+</style></head><body><header class="site-header"><a class="brand" href="index.html"><img class="brand-logo" src="assets/vars-ai-logo.svg" alt="VARS AI Academy — Learn AI. Build Anything."></a><a class="button button-small button-primary" href="index.html">Back to site</a></header><main class="section-shell legal-main"><span class="section-kicker">ADMIN ONLY</span><h1>Webinar Details</h1><p class="updated">Set the date, time and Zoom link here once — the website, legal pages and the post-payment confirmation all read from this automatically.</p>
 
-<div class="legal-content" style="max-width:520px">
+<div class="legal-content admin-wide">
   <div id="email-panel">
     <label for="admin-email"><b>Admin email</b></label><br>
     <div class="payment-form" style="margin:10px 0"><input id="admin-email" type="email" placeholder="you@example.com" autocomplete="off"></div>
@@ -30,7 +49,7 @@
   <div id="admins-panel" hidden style="margin-top:28px">
     <h2 style="font-size:18px">Admins (kaun login kar sakta hai)</h2>
     <p style="font-size:12px">Yahan jo email add karoge, woh bhi isi page pe OTP se login kar payega. Owner email hamesha admin rahega.</p>
-    <div style="overflow-x:auto"><table id="admins-table" style="width:100%;border-collapse:collapse;font-size:13px;text-align:left"><tbody><tr><td style="padding:6px">Loading…</td></tr></tbody></table></div>
+    <div style="overflow-x:auto"><table class="rtable" id="admins-table" style="width:100%;border-collapse:collapse;font-size:13px;text-align:left"><tbody><tr><td style="padding:6px">Loading…</td></tr></tbody></table></div>
     <div class="payment-form" style="display:flex;gap:8px;margin-top:10px"><input id="admin-new-email" type="email" placeholder="naya.admin@gmail.com" autocomplete="off"><button class="button button-small button-primary" id="admin-add-button" type="button">Add admin</button></div>
     <p id="admins-status" style="font-size:12px"></p>
   </div>
@@ -40,11 +59,11 @@
     <p style="font-size:12px">Every webinar payment attempt in the last 21 days, straight from Razorpay. Your own test number is excluded. Times in IST.</p>
     <div id="students-kpis" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:12px 0"></div>
     <h3 style="font-size:15px;margin:18px 0 6px">Paid students</h3>
-    <div style="overflow-x:auto"><table id="students-paid" style="width:100%;border-collapse:collapse;font-size:13px;text-align:left"><tbody><tr><td style="padding:6px">Loading…</td></tr></tbody></table></div>
+    <div style="overflow-x:auto"><table class="rtable" id="students-paid" style="width:100%;border-collapse:collapse;font-size:13px;text-align:left"><tbody><tr><td style="padding:6px">Loading…</td></tr></tbody></table></div>
     <h3 style="font-size:15px;margin:18px 0 6px">Tried to pay but did not complete</h3>
-    <div style="overflow-x:auto"><table id="students-tried" style="width:100%;border-collapse:collapse;font-size:13px;text-align:left"><tbody><tr><td style="padding:6px">Loading…</td></tr></tbody></table></div>
+    <div style="overflow-x:auto"><table class="rtable" id="students-tried" style="width:100%;border-collapse:collapse;font-size:13px;text-align:left"><tbody><tr><td style="padding:6px">Loading…</td></tr></tbody></table></div>
     <h3 style="font-size:15px;margin:18px 0 6px">Refunded</h3>
-    <div style="overflow-x:auto"><table id="students-refunded" style="width:100%;border-collapse:collapse;font-size:13px;text-align:left"><tbody><tr><td style="padding:6px">Loading…</td></tr></tbody></table></div>
+    <div style="overflow-x:auto"><table class="rtable" id="students-refunded" style="width:100%;border-collapse:collapse;font-size:13px;text-align:left"><tbody><tr><td style="padding:6px">Loading…</td></tr></tbody></table></div>
     <p style="font-size:12px;margin-top:10px">Facebook/Instagram lead-form leads live in the leads Google Sheet (not readable from here). Website popup leads are in the table further down.</p>
     <button class="button button-small button-primary" id="students-refresh" type="button" style="margin-top:10px">Refresh</button>
   </div>
@@ -53,7 +72,7 @@
     <h2 style="font-size:18px">Visitors → registration (last 7 days, IST)</h2>
     <p style="font-size:12px">Anonymous counts: each visitor counts once per step. "Pay tapped" = pressed Pay (even with the form incomplete); "Form submitted" = form complete, Razorpay opening.</p>
     <div style="overflow-x:auto">
-      <table id="funnel-table" style="width:100%;border-collapse:collapse;font-size:13px;text-align:right">
+      <table class="rtable" id="funnel-table" style="width:100%;border-collapse:collapse;font-size:13px;text-align:right">
         <thead><tr style="color:#9caaca"><th style="text-align:left;padding:6px">Day</th><th style="padding:6px">Page opened</th><th style="padding:6px">Popup shown</th><th style="padding:6px">Popup filled</th><th style="padding:6px">Book seat clicked</th><th style="padding:6px">Form started</th><th style="padding:6px">Pay tapped</th><th style="padding:6px">Form submitted</th></tr></thead>
         <tbody><tr><td colspan="8" style="text-align:left;padding:6px">Loading…</td></tr></tbody>
       </table>
@@ -65,7 +84,7 @@
     <h2 style="font-size:18px">Website popup leads (latest 100)</h2>
     <p style="font-size:12px">People who left their name + WhatsApp in the popup. Times in IST. Check the Registration Tracker before messaging: many pay right after.</p>
     <div style="overflow-x:auto">
-      <table id="leads-table" style="width:100%;border-collapse:collapse;font-size:13px;text-align:left">
+      <table class="rtable" id="leads-table" style="width:100%;border-collapse:collapse;font-size:13px;text-align:left">
         <thead><tr style="color:#9caaca"><th style="padding:6px">When</th><th style="padding:6px">Name</th><th style="padding:6px">WhatsApp</th><th style="padding:6px">Laptop</th><th style="padding:6px">Source</th></tr></thead>
         <tbody><tr><td colspan="5" style="padding:6px">Loading…</td></tr></tbody>
       </table>
@@ -112,7 +131,7 @@
     <span id="crm-status" style="font-size:12px;color:#9caaca"></span>
   </div>
   <div style="overflow-x:auto">
-    <table id="crm-table" style="width:100%;border-collapse:collapse;font-size:12px;text-align:left">
+    <table class="rtable" id="crm-table" style="width:100%;border-collapse:collapse;font-size:12px;text-align:left">
       <thead><tr style="color:#9caaca"><th style="padding:6px">Came at</th><th style="padding:6px">Name</th><th style="padding:6px">WhatsApp</th><th style="padding:6px">Source</th><th style="padding:6px">Device</th><th style="padding:6px">Payment</th><th style="padding:6px">Status</th><th style="padding:6px">Last action</th><th style="padding:6px">Note</th><th style="padding:6px">Do</th></tr></thead>
       <tbody><tr><td style="padding:6px">Loading…</td></tr></tbody>
     </table>
@@ -419,5 +438,20 @@
     }
   });
 </script>
-<script src="assets/admin-crm.js?v=20261224b"></script>
+<script>
+  // Mobile cards: each cell gets its column name (from thead) as data-label.
+  (function () {
+    const label = (table) => {
+      const heads = [...table.querySelectorAll('thead th')].map(th => th.textContent.trim());
+      table.querySelectorAll('tbody tr').forEach(tr => [...tr.children].forEach((td, i) => {
+        if (heads[i] && !td.hasAttribute('colspan')) td.setAttribute('data-label', heads[i]);
+      }));
+    };
+    document.querySelectorAll('table.rtable').forEach(t => {
+      label(t);
+      new MutationObserver(() => label(t)).observe(t, { childList: true, subtree: true });
+    });
+  })();
+</script>
+<script src="assets/admin-crm.js?v=20261224c"></script>
 </body></html>
