@@ -327,7 +327,7 @@ if (paymentForm) {
         description: 'First App Building Live Practical Webinar – ' + (paymentConfig?.eventDateLabel || '27 Dec 2026'),
         order_id: order.orderId,
         prefill: { name: customer.name, email: customer.email, contact: customer.whatsapp },
-        notes: { webinar: 'VARS AI Webinar' },
+        notes: { webinar: 'VARS AI Webinar', product: 'VARS AI Webinar' },
         theme: { color: '#8b63f6' },
         handler: response => verifyAndCompletePayment(response, customer, order.orderId),
         modal: {

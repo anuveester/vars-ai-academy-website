@@ -2,7 +2,7 @@
 // Additive only — functions/api/verify-payment.js (the client callback) keeps working
 // exactly as before. This only covers the case where that call never happens (tab closed,
 // network drop, crash) between a successful capture and the browser reporting it.
-import { syncPaymentToRegistrationSheet } from "../lib/payment-sync.js";
+import { syncPaymentToRegistrationSheet, isWebinarProduct } from "../lib/payment-sync.js";
 import { notifyPaymentCaptured, notifyPaymentFailed, notifyRegistrationReceived } from "../lib/notifications.js";
 import { isProgramOrder, recordEnrollment } from "../lib/program.js";
 import { isWebinarAmount } from "../lib/fee.js";
@@ -78,11 +78,12 @@ export async function onRequestPost({ request, env }) {
     return json({ ok: true, handled: "program payment.captured" }, 200);
   }
 
-  if (!isWebinarAmount(payment.amount) || payment.currency !== "INR" || payment.notes?.product !== "VARS AI Webinar") {
+  if (!isWebinarAmount(payment.amount) || payment.currency !== "INR") {
     return json({ ok: true, ignored: "not a VARS AI webinar payment" }, 200);
   }
 
   if (eventType === "payment.failed") {
+    if (!isWebinarProduct(payment.notes)) return json({ ok: true, ignored: "not a VARS AI webinar payment" }, 200);
     try { await notifyPaymentFailed(payment, env); } catch { /* logged inside, never fatal */ }
     return json({ ok: true, handled: "payment.failed" }, 200);
   }
@@ -101,6 +102,12 @@ export async function onRequestPost({ request, env }) {
   const order = await orderResponse.json().catch(() => ({}));
   if (!orderResponse.ok || order.id !== payment.order_id) {
     return json({ ok: true, ignored: "order lookup failed" }, 200);
+  }
+  // 24 Dec fix: website checkout payments have product only on the order notes, so the old
+  // payment-notes-only check ignored every one of them (a payer whose browser callback never
+  // came back was never recorded).
+  if (!isWebinarProduct(payment.notes, order.notes)) {
+    return json({ ok: true, ignored: "not a VARS AI webinar payment" }, 200);
   }
 
   // Idempotent against verify-payment.js: the Apps Script sync matches by Razorpay

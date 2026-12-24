@@ -3,6 +3,14 @@
 // captured payment to the Google Apps Script registration system identically.
 // A failure here must never change the caller's "payment verified" response —
 // the gateway capture is authoritative regardless of Sheet sync success.
+export const WEBINAR_PRODUCT = "VARS AI Webinar";
+
+// Website checkout payments carry product only on the ORDER notes (the payment's own notes are
+// the checkout's { webinar: ... }); payment links carry it on the payment notes. Accept either.
+export function isWebinarProduct(...notesList) {
+  return notesList.some((notes) => notes && (notes.product === WEBINAR_PRODUCT || notes.webinar === WEBINAR_PRODUCT));
+}
+
 export async function syncPaymentToRegistrationSheet(payment, order, env) {
   const syncUrl = env.REGISTRATION_SYNC_URL || "";
   const syncSecret = env.REGISTRATION_SYNC_SECRET || "";
