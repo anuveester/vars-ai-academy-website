@@ -27,6 +27,18 @@ test("old pages.dev host redirects, except the Razorpay webhook which is served 
   const next = () => new Response("handled");
   const page = await onRequest({ request: new Request("https://vars-ai-academy.pages.dev/program"), next });
   assert.equal(page.status, 301);
+  assert.equal(page.headers.get("location"), "https://varsaiacademy.com/program");
   const hook = await onRequest({ request: new Request("https://vars-ai-academy.pages.dev/api/webhook-razorpay", { method: "POST", body: "{}" }), next });
   assert.equal(await hook.text(), "handled");
+});
+
+test("www redirects to the bare varsaiacademy.com; the urbanloot domain keeps serving in place", async () => {
+  const next = () => new Response("handled");
+  const www = await onRequest({ request: new Request("https://www.varsaiacademy.com/?utm_source=ig"), next });
+  assert.equal(www.status, 301);
+  assert.equal(www.headers.get("location"), "https://varsaiacademy.com/?utm_source=ig");
+  const main = await onRequest({ request: new Request("https://varsaiacademy.com/"), next });
+  assert.equal(await main.text(), "handled");
+  const legacy = await onRequest({ request: new Request("https://academy.urbanlootventures.com/"), next });
+  assert.equal(await legacy.text(), "handled");
 });
