@@ -1,21 +1,37 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#080b16"><meta name="robots" content="noindex,nofollow"><title>Webinar Admin | VARS AI Academy</title><link rel="stylesheet" href="styles.css"><style>.button:disabled{opacity:.45;cursor:not-allowed;transform:none!important;box-shadow:none!important}
-.admin-wide{max-width:none!important}
-#email-panel,#code-panel,#event-form,#whatsapp-test-panel,#reminder-panel{max-width:560px}
-.admin-wide table{min-width:100%}
-.admin-wide th,.admin-wide td{white-space:nowrap;vertical-align:top}
-.admin-wide td small{white-space:normal}
-#crm-panel{width:auto!important;margin:28px 0 0!important}
+.admin-wide{max-width:none!important;display:grid;grid-template-columns:minmax(0,1fr);gap:20px;margin-top:24px}
+.admin-wide>*{grid-column:1/-1;margin-top:0!important;min-width:0}
+@media(min-width:1100px){.admin-wide{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#event-form,#admins-panel{grid-column:auto}}
+#email-panel,#code-panel{max-width:560px}
+#event-form,#admins-panel,#crm-panel,#students-panel,#funnel-panel,#leads-panel,#reminder-panel,#whatsapp-test-panel{background:#0d1428;border:1px solid #ffffff14;border-radius:16px;padding:20px 22px;box-shadow:0 10px 30px #0004}
+#crm-panel{width:auto!important}
+.admin-wide h2{font:700 18px var(--display);margin:0 0 6px}
+.admin-wide h3{font-size:14px;margin:18px 0 8px;color:#dbe2f5}
+.admin-wide p{margin:4px 0 10px}
+.admin-wide div[style*="overflow-x:auto"]{border:1px solid #ffffff14;border-radius:12px;overflow:auto!important;max-height:560px;background:#0a1022}
+.rtable{width:100%;border-collapse:separate!important;border-spacing:0;font-size:13px!important}
+.rtable th{position:sticky;top:0;z-index:1;background:#111a33;color:#9caaca;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;text-align:left!important;padding:11px 12px!important;white-space:nowrap;border-bottom:1px solid #ffffff1a}
+.rtable td{padding:10px 12px!important;border-top:1px solid #ffffff0d!important;white-space:nowrap;vertical-align:top;text-align:left!important}
+.rtable td small{white-space:normal;color:#9caaca}
+.rtable tbody tr:nth-child(even){background:#ffffff05}
+.rtable tbody tr:hover{background:#7c5cff14}
+#crm-kpis,#students-kpis{margin:14px 0!important}
+#crm-kpis>div,#students-kpis>div{background:linear-gradient(145deg,#141f3d,#0c1430)!important;border-color:#8a6cff33!important}
 @media(max-width:760px){
   .legal-main{padding-top:36px}
   .legal-main h1{font-size:30px}
+  #event-form,#admins-panel,#crm-panel,#students-panel,#funnel-panel,#leads-panel,#reminder-panel,#whatsapp-test-panel{padding:16px 14px}
+  .admin-wide div[style*="overflow-x:auto"]{border:0;background:none;max-height:none}
   .rtable thead{display:none}
   .rtable,.rtable tbody,.rtable tr,.rtable td{display:block;width:100%}
+  .rtable tbody tr:nth-child(even){background:#0b1224}
   .rtable tr{margin:0 0 12px;padding:10px 12px;border:1px solid #ffffff1f;border-radius:12px;background:#0b1224}
-  .rtable td{display:flex;justify-content:space-between;gap:12px;padding:5px 0!important;border:0!important;white-space:normal;text-align:right;word-break:break-word}
+  .rtable td{display:flex;justify-content:space-between;gap:12px;padding:6px 0!important;border:0!important;white-space:normal;text-align:right!important;word-break:break-word}
   .rtable td::before{content:attr(data-label);color:#9caaca;font-size:11px;text-align:left;flex:0 0 38%}
   .rtable td:empty{display:none}
-  .rtable td[colspan]::before,.rtable td.nolabel::before{content:none}
+  .rtable td[colspan]::before{content:none}
   #crm-community{width:100%!important}
+  #crm-kpis,#students-kpis{grid-template-columns:1fr 1fr!important}
 }
 </style></head><body><header class="site-header"><a class="brand" href="index.html"><img class="brand-logo" src="assets/vars-ai-logo.svg" alt="VARS AI Academy — Learn AI. Build Anything."></a><a class="button button-small button-primary" href="index.html">Back to site</a></header><main class="section-shell legal-main"><span class="section-kicker">ADMIN ONLY</span><h1>Webinar Details</h1><p class="updated">Set the date, time and Zoom link here once — the website, legal pages and the post-payment confirmation all read from this automatically.</p>
 
@@ -53,6 +69,33 @@
     <div class="payment-form" style="display:flex;gap:8px;margin-top:10px"><input id="admin-new-email" type="email" placeholder="naya.admin@gmail.com" autocomplete="off"><button class="button button-small button-primary" id="admin-add-button" type="button">Add admin</button></div>
     <p id="admins-status" style="font-size:12px"></p>
   </div>
+
+<div id="crm-panel" hidden>
+  <h2 style="font-size:20px">Leads CRM: saare leads, ek jagah</h2>
+  <p style="font-size:12px;color:#b2bdd1">Form (Facebook/Instagram) + website popup leads, with live payment status from Razorpay. <b>WA</b> buttons open WhatsApp with the approved message already typed: just press Send. Clicking a button also records it here.</p>
+  <div id="crm-kpis" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:12px 0"></div>
+  <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0">
+    <label style="font-size:12px">Show
+      <select id="crm-filter" style="background:#080f20;color:#fff;border:1px solid #8192b733;border-radius:6px;padding:5px">
+        <option value="todo">To follow up (not paid)</option>
+        <option value="fresh">Not messaged yet</option>
+        <option value="tried">Tried to pay</option>
+        <option value="paid">Paid + free seats</option>
+        <option value="all">Everyone</option>
+      </select></label>
+    <label style="font-size:12px">Community link (paste once)
+      <input id="crm-community" type="url" placeholder="https://chat.whatsapp.com/..." style="width:260px;background:#080f20;color:#fff;border:1px solid #8192b733;border-radius:6px;padding:5px"></label>
+    <button class="button button-small button-primary" id="crm-refresh" type="button">Refresh</button>
+    <span id="crm-count" style="font-size:12px;color:#9caaca"></span>
+    <span id="crm-status" style="font-size:12px;color:#9caaca"></span>
+  </div>
+  <div style="overflow-x:auto">
+    <table class="rtable" id="crm-table" style="width:100%;border-collapse:collapse;font-size:12px;text-align:left">
+      <thead><tr style="color:#9caaca"><th style="padding:6px">Came at</th><th style="padding:6px">Name</th><th style="padding:6px">WhatsApp</th><th style="padding:6px">Source</th><th style="padding:6px">Device</th><th style="padding:6px">Payment</th><th style="padding:6px">Status</th><th style="padding:6px">Last action</th><th style="padding:6px">Note</th><th style="padding:6px">Do</th></tr></thead>
+      <tbody><tr><td style="padding:6px">Loading…</td></tr></tbody>
+    </table>
+  </div>
+</div>
 
   <div id="students-panel" hidden style="margin-top:28px">
     <h2 style="font-size:18px">Students report (live from Razorpay)</h2>
@@ -109,32 +152,6 @@
     <div class="payment-form" style="margin:10px 0"><input id="whatsapp-test-number" type="tel" placeholder="98765 43210" autocomplete="off"></div>
     <button class="button button-primary" id="whatsapp-test-button" type="button">Send test message</button>
     <p id="whatsapp-test-status" style="font-size:12px"></p>
-  </div>
-</div>
-<div id="crm-panel" hidden style="margin:28px auto 0;width:min(1400px,calc(100% - 32px))">
-  <h2 style="font-size:20px">Leads CRM: saare leads, ek jagah</h2>
-  <p style="font-size:12px;color:#b2bdd1">Form (Facebook/Instagram) + website popup leads, with live payment status from Razorpay. <b>WA</b> buttons open WhatsApp with the approved message already typed: just press Send. Clicking a button also records it here.</p>
-  <div id="crm-kpis" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:12px 0"></div>
-  <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0">
-    <label style="font-size:12px">Show
-      <select id="crm-filter" style="background:#080f20;color:#fff;border:1px solid #8192b733;border-radius:6px;padding:5px">
-        <option value="todo">To follow up (not paid)</option>
-        <option value="fresh">Not messaged yet</option>
-        <option value="tried">Tried to pay</option>
-        <option value="paid">Paid + free seats</option>
-        <option value="all">Everyone</option>
-      </select></label>
-    <label style="font-size:12px">Community link (paste once)
-      <input id="crm-community" type="url" placeholder="https://chat.whatsapp.com/..." style="width:260px;background:#080f20;color:#fff;border:1px solid #8192b733;border-radius:6px;padding:5px"></label>
-    <button class="button button-small button-primary" id="crm-refresh" type="button">Refresh</button>
-    <span id="crm-count" style="font-size:12px;color:#9caaca"></span>
-    <span id="crm-status" style="font-size:12px;color:#9caaca"></span>
-  </div>
-  <div style="overflow-x:auto">
-    <table class="rtable" id="crm-table" style="width:100%;border-collapse:collapse;font-size:12px;text-align:left">
-      <thead><tr style="color:#9caaca"><th style="padding:6px">Came at</th><th style="padding:6px">Name</th><th style="padding:6px">WhatsApp</th><th style="padding:6px">Source</th><th style="padding:6px">Device</th><th style="padding:6px">Payment</th><th style="padding:6px">Status</th><th style="padding:6px">Last action</th><th style="padding:6px">Note</th><th style="padding:6px">Do</th></tr></thead>
-      <tbody><tr><td style="padding:6px">Loading…</td></tr></tbody>
-    </table>
   </div>
 </div>
 </main>
