@@ -59,7 +59,7 @@
   };
   const LEAD_ACTIONS = ["L1", "Missed call", "L3"];
   const PAYER_ACTIONS = ["P1", "P3 Prep", "P5 Zoom", "P6 Morning", "P7 Starting"];
-  const STATUS_LABELS = { new: "New", messaged: "Messaged", called: "Called", interested: "Interested", not_interested: "Not interested" };
+  const STATUS_LABELS = { new: "New", messaged: "Messaged", called: "Called", interested: "Interested", not_interested: "Not interested", free_seat: "Free seat" };
 
   const waLink = (phone, action, r) => "https://wa.me/91" + phone + "?text=" + encodeURIComponent(TEMPLATES[action](r).filter(Boolean).join("\n"));
   const ist = (iso) => (iso ? new Date(iso).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }) : "");
@@ -74,10 +74,11 @@
   }
 
   function visible() {
-    if (filter === "todo") return rows.filter((r) => r.payment !== "paid" && r.status !== "not_interested");
-    if (filter === "fresh") return rows.filter((r) => r.payment !== "paid" && !r.last_action && r.status !== "not_interested");
+    const done = (r) => r.payment === "paid" || r.status === "not_interested" || r.status === "free_seat";
+    if (filter === "todo") return rows.filter((r) => !done(r));
+    if (filter === "fresh") return rows.filter((r) => !done(r) && !r.last_action);
     if (filter === "tried") return rows.filter((r) => r.payment === "tried");
-    if (filter === "paid") return rows.filter((r) => r.payment === "paid");
+    if (filter === "paid") return rows.filter((r) => r.payment === "paid" || r.status === "free_seat");
     return rows;
   }
 
@@ -85,14 +86,14 @@
     if (totals) {
       const box = (label, value) => `<div style="padding:12px;border:1px solid #ffffff1f;border-radius:10px;background:#0b1224"><div style="font-size:11px;color:#9caaca">${label}</div><div style="font-size:22px;font-weight:700">${esc(value)}</div></div>`;
       $("#crm-kpis").innerHTML = box("Total leads", totals.leads) + box("Paid", totals.paid + " / 50") + box("Not paid", totals.notPaid) +
-        box("Not messaged yet", totals.notMessaged) + box("Tried to pay", totals.tried) + box("Not interested", totals.notInterested) + box("Revenue", "₹" + totals.revenue);
+        box("Not messaged yet", totals.notMessaged) + box("Tried to pay", totals.tried) + box("Free seats", totals.freeSeats || 0) + box("Not interested", totals.notInterested) + box("Revenue", "₹" + totals.revenue);
     }
     const list = visible();
     const td = (html) => `<td style="padding:6px;border-top:1px solid #ffffff14;vertical-align:top">${html}</td>`;
     const badge = (r) => r.payment === "paid" ? '<b style="color:#65e6d1">PAID</b>' : r.payment === "tried" ? '<b style="color:#ffd47f">TRIED</b>' : '<span style="color:#9caaca">—</span>';
     const actions = (r) => {
       if (!r.phone) return "";
-      const set = r.payment === "paid" ? PAYER_ACTIONS : LEAD_ACTIONS;
+      const set = r.payment === "paid" ? PAYER_ACTIONS : r.status === "free_seat" ? PAYER_ACTIONS.filter((a) => a.startsWith("P5") || a.startsWith("P6") || a.startsWith("P7")) : LEAD_ACTIONS;
       return set.map((a) => `<a href="${esc(waLink(r.phone, a, r))}" target="_blank" rel="noopener" data-act="${esc(a)}" data-key="${esc(r.lead_key)}" style="display:inline-block;margin:2px;padding:4px 7px;border-radius:7px;background:#1f8f5a;color:#fff;font-size:11px;text-decoration:none">WA ${esc(a)}</a>`).join("") +
         `<a href="tel:+91${esc(r.phone)}" data-act="call" data-key="${esc(r.lead_key)}" style="display:inline-block;margin:2px;padding:4px 7px;border-radius:7px;background:#3a4a7a;color:#fff;font-size:11px;text-decoration:none">Call</a>`;
     };
@@ -143,7 +144,9 @@
         const a = e.target.closest("a[data-act]");
         if (!a || a.dataset.key.startsWith("pay:")) return;
         const act = a.dataset.act;
-        save(a.dataset.key, act === "call" ? { action: "call", status: "called" } : { action: act, status: act.startsWith("P") ? undefined : "messaged" });
+        const row = rows.find((x) => x.lead_key === a.dataset.key);
+        const keep = row && (row.payment === "paid" || row.status === "free_seat");
+        save(a.dataset.key, act === "call" ? { action: "call", status: keep ? undefined : "called" } : { action: act, status: act.startsWith("P") || keep ? undefined : "messaged" });
         setTimeout(render, 300);
       });
       $("#crm-table").addEventListener("change", (e) => {

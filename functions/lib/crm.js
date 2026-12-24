@@ -1,7 +1,7 @@
 // Leads CRM for /admin (24 Dec 2026): one row per lead in D1 crm_leads.
 import { normalizeWhatsapp } from "./leads.js";
 
-export const CRM_STATUSES = ["new", "messaged", "called", "interested", "not_interested"];
+export const CRM_STATUSES = ["new", "messaged", "called", "interested", "not_interested", "free_seat"];
 const clip = (v, n) => String(v ?? "").replace(/\s+/g, " ").trim().slice(0, n);
 
 // Normalises one row from the leads Google Sheet (Meta lead form columns) or the popup.

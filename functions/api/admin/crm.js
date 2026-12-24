@@ -73,8 +73,9 @@ export async function onRequestGet({ request, env }) {
       leads: rows.length,
       paid: count((r) => r.payment === "paid"),
       tried: count((r) => r.payment === "tried"),
-      notPaid: count((r) => r.payment !== "paid"),
-      notMessaged: count((r) => r.payment !== "paid" && !r.last_action && r.status !== "not_interested"),
+      notPaid: count((r) => r.payment !== "paid" && r.status !== "free_seat"),
+      notMessaged: count((r) => r.payment !== "paid" && !r.last_action && r.status !== "not_interested" && r.status !== "free_seat"),
+      freeSeats: count((r) => r.status === "free_seat"),
       notInterested: count((r) => r.status === "not_interested"),
       seatsLeft: Math.max(0, 50 - count((r) => r.payment === "paid")),
       revenue: report.totals.revenue || 0
