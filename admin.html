@@ -84,9 +84,36 @@
     <p id="whatsapp-test-status" style="font-size:12px"></p>
   </div>
 </div>
+<div id="crm-panel" hidden style="margin:28px auto 0;width:min(1400px,calc(100% - 32px))">
+  <h2 style="font-size:20px">Leads CRM: saare leads, ek jagah</h2>
+  <p style="font-size:12px;color:#b2bdd1">Form (Facebook/Instagram) + website popup leads, with live payment status from Razorpay. <b>WA</b> buttons open WhatsApp with the approved message already typed: just press Send. Clicking a button also records it here.</p>
+  <div id="crm-kpis" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:12px 0"></div>
+  <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0">
+    <label style="font-size:12px">Show
+      <select id="crm-filter" style="background:#080f20;color:#fff;border:1px solid #8192b733;border-radius:6px;padding:5px">
+        <option value="todo">To follow up (not paid)</option>
+        <option value="fresh">Not messaged yet</option>
+        <option value="tried">Tried to pay</option>
+        <option value="paid">Paid students</option>
+        <option value="all">Everyone</option>
+      </select></label>
+    <label style="font-size:12px">Community link (paste once)
+      <input id="crm-community" type="url" placeholder="https://chat.whatsapp.com/..." style="width:260px;background:#080f20;color:#fff;border:1px solid #8192b733;border-radius:6px;padding:5px"></label>
+    <button class="button button-small button-primary" id="crm-refresh" type="button">Refresh</button>
+    <span id="crm-count" style="font-size:12px;color:#9caaca"></span>
+    <span id="crm-status" style="font-size:12px;color:#9caaca"></span>
+  </div>
+  <div style="overflow-x:auto">
+    <table id="crm-table" style="width:100%;border-collapse:collapse;font-size:12px;text-align:left">
+      <thead><tr style="color:#9caaca"><th style="padding:6px">Came at</th><th style="padding:6px">Name</th><th style="padding:6px">WhatsApp</th><th style="padding:6px">Source</th><th style="padding:6px">Device</th><th style="padding:6px">Payment</th><th style="padding:6px">Status</th><th style="padding:6px">Last action</th><th style="padding:6px">Note</th><th style="padding:6px">Do</th></tr></thead>
+      <tbody><tr><td style="padding:6px">Loading…</td></tr></tbody>
+    </table>
+  </div>
+</div>
 </main>
 <footer class="site-footer"><div class="footer-bottom section-shell"><span>© <span id="year"></span> VARS AI Academy</span></div></footer>
 <script>
+  window.varsAdmin = { token: () => sessionToken };
   document.querySelector('#year').textContent = new Date().getFullYear();
 
   const emailPanel = document.querySelector('#email-panel');
@@ -180,6 +207,7 @@
       document.querySelector('#leads-panel').hidden = false;
       document.querySelector('#students-panel').hidden = false;
       loadStudents();
+      window.varsCrm?.init(configData.config);
       loadReminderRecipients();
       loadFunnel();
       loadLeads();
@@ -350,4 +378,5 @@
     }
   });
 </script>
+<script src="assets/admin-crm.js?v=20261224a"></script>
 </body></html>
