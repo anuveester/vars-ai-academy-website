@@ -7,7 +7,7 @@ const MAIN_HOST = 'varsaiacademy.com';
 // TEMPORARY (24 Dec): Razorpay is still verifying varsaiacademy.com, and checkout can be refused on a
 // website it has not approved. Until then the new domain forwards (302, not cached) to the approved one.
 // Set to false once Razorpay shows varsaiacademy.com as Approved.
-const FORWARD_MAIN_TO_APPROVED = true;
+const FORWARD_MAIN_TO_APPROVED = false; // Razorpay approved varsaiacademy.com on 24 Dec ~09:52
 const APPROVED_ORIGIN = 'https://academy.urbanlootventures.com';
 
 // The repo root is the Pages build output, so internal files (handover notes, tests, Worker
