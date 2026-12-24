@@ -37,8 +37,10 @@ test("www redirects to the bare varsaiacademy.com; the urbanloot domain keeps se
   const www = await onRequest({ request: new Request("https://www.varsaiacademy.com/?utm_source=ig"), next });
   assert.equal(www.status, 301);
   assert.equal(www.headers.get("location"), "https://varsaiacademy.com/?utm_source=ig");
-  const main = await onRequest({ request: new Request("https://varsaiacademy.com/"), next });
-  assert.equal(await main.text(), "handled");
+  const main = await onRequest({ request: new Request("https://varsaiacademy.com/?a=1"), next });
+  // temporary forward to the Razorpay-approved domain (FORWARD_MAIN_TO_APPROVED)
+  assert.equal(main.status, 302);
+  assert.equal(main.headers.get("location"), "https://academy.urbanlootventures.com/?a=1");
   const legacy = await onRequest({ request: new Request("https://academy.urbanlootventures.com/"), next });
   assert.equal(await legacy.text(), "handled");
 });

@@ -3,6 +3,12 @@ const OLD_HOST = 'vars-ai-academy.pages.dev';
 // (no redirect) because Razorpay's website approval is on that domain until the new one is approved.
 const NEW_ORIGIN = 'https://varsaiacademy.com';
 const WWW_HOST = 'www.varsaiacademy.com';
+const MAIN_HOST = 'varsaiacademy.com';
+// TEMPORARY (24 Dec): Razorpay is still verifying varsaiacademy.com, and checkout can be refused on a
+// website it has not approved. Until then the new domain forwards (302, not cached) to the approved one.
+// Set to false once Razorpay shows varsaiacademy.com as Approved.
+const FORWARD_MAIN_TO_APPROVED = true;
+const APPROVED_ORIGIN = 'https://academy.urbanlootventures.com';
 
 // The repo root is the Pages build output, so internal files (handover notes, tests, Worker
 // source) would otherwise be publicly downloadable. Anything under these paths gets a 404.
@@ -24,6 +30,9 @@ export async function onRequest(context) {
   }
   if (url.hostname === WWW_HOST) {
     return Response.redirect(NEW_ORIGIN + url.pathname + url.search, 301);
+  }
+  if (FORWARD_MAIN_TO_APPROVED && url.hostname === MAIN_HOST) {
+    return Response.redirect(APPROVED_ORIGIN + url.pathname + url.search, 302);
   }
   if (isPrivatePath(url.pathname)) {
     return new Response('Not found', { status: 404, headers: { 'cache-control': 'no-store' } });
