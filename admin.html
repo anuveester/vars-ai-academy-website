@@ -27,6 +27,20 @@
     <p id="save-status" style="font-size:12px"></p>
   </form>
 
+  <div id="students-panel" hidden style="margin-top:28px">
+    <h2 style="font-size:18px">Students report (live from Razorpay)</h2>
+    <p style="font-size:12px">Every webinar payment attempt in the last 21 days, straight from Razorpay. Your own test number is excluded. Times in IST.</p>
+    <div id="students-kpis" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:12px 0"></div>
+    <h3 style="font-size:15px;margin:18px 0 6px">Paid students</h3>
+    <div style="overflow-x:auto"><table id="students-paid" style="width:100%;border-collapse:collapse;font-size:13px;text-align:left"><tbody><tr><td style="padding:6px">Loading…</td></tr></tbody></table></div>
+    <h3 style="font-size:15px;margin:18px 0 6px">Tried to pay but did not complete</h3>
+    <div style="overflow-x:auto"><table id="students-tried" style="width:100%;border-collapse:collapse;font-size:13px;text-align:left"><tbody><tr><td style="padding:6px">Loading…</td></tr></tbody></table></div>
+    <h3 style="font-size:15px;margin:18px 0 6px">Refunded</h3>
+    <div style="overflow-x:auto"><table id="students-refunded" style="width:100%;border-collapse:collapse;font-size:13px;text-align:left"><tbody><tr><td style="padding:6px">Loading…</td></tr></tbody></table></div>
+    <p style="font-size:12px;margin-top:10px">Facebook/Instagram lead-form leads live in the leads Google Sheet (not readable from here). Website popup leads are in the table further down.</p>
+    <button class="button button-small button-primary" id="students-refresh" type="button" style="margin-top:10px">Refresh</button>
+  </div>
+
   <div id="funnel-panel" hidden style="margin-top:28px">
     <h2 style="font-size:18px">Visitors → registration (last 7 days, IST)</h2>
     <p style="font-size:12px">Anonymous counts: each visitor counts once per step. "Pay tapped" = pressed Pay (even with the form incomplete); "Form submitted" = form complete, Razorpay opening.</p>
@@ -164,6 +178,8 @@
       document.querySelector('#reminder-panel').hidden = false;
       document.querySelector('#funnel-panel').hidden = false;
       document.querySelector('#leads-panel').hidden = false;
+      document.querySelector('#students-panel').hidden = false;
+      loadStudents();
       loadReminderRecipients();
       loadFunnel();
       loadLeads();
@@ -245,6 +261,34 @@
     }
   }
   document.querySelector('#leads-refresh').addEventListener('click', loadLeads);
+
+  async function loadStudents() {
+    const istTime = iso => new Date(iso).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+    const th = cols => `<thead><tr style="color:#9caaca">${cols.map(c => `<th style="padding:6px">${c}</th>`).join('')}</tr></thead>`;
+    const td = v => `<td style="padding:6px;border-top:1px solid #ffffff14">${escapeHtml(v)}</td>`;
+    const table = (id, cols, rows, empty) => {
+      document.querySelector(id).innerHTML = th(cols) + '<tbody>' + (rows.length ? rows.join('') : `<tr>${td(empty)}</tr>`) + '</tbody>';
+    };
+    const kpis = document.querySelector('#students-kpis');
+    try {
+      const res = await fetch('/api/admin/students', { headers: { Authorization: 'Bearer ' + sessionToken } });
+      const data = await res.json();
+      if (!data.ok) { kpis.textContent = data.error || 'Could not load.'; return; }
+      const t = data.totals;
+      const box = (label, value) => `<div style="padding:12px;border:1px solid #ffffff1f;border-radius:10px;background:#0b1224"><div style="font-size:11px;color:#9caaca">${label}</div><div style="font-size:22px;font-weight:700">${escapeHtml(value)}</div></div>`;
+      kpis.innerHTML = box('Paid seats', t.paid + ' / 50') + box('Revenue', '₹' + t.revenue) + box('Seats left', t.seatsLeft) +
+        box('Tried, not paid', t.triedNotPaid) + box('Website popup leads', t.popupLeads) + box('Popup leads not paid', t.popupNotPaid) + box('Refunded', t.refunded);
+      table('#students-paid', ['#', 'Paid at', 'Name', 'WhatsApp', 'Email', '₹', 'Payment ID'],
+        data.paid.map((r, i) => `<tr>${td(i + 1)}${td(istTime(r.at))}${td(r.name)}${td('+91 ' + r.phone)}${td(r.email)}${td(r.amount)}${td(r.paymentId)}</tr>`), 'No paid students yet.');
+      table('#students-tried', ['Tried at', 'Name', 'WhatsApp', 'Email', 'Status', 'Reason'],
+        data.tried.map(r => `<tr>${td(istTime(r.at))}${td(r.name)}${td('+91 ' + r.phone)}${td(r.email)}${td(r.status)}${td(r.reason)}</tr>`), 'Nobody stuck at payment.');
+      table('#students-refunded', ['Paid at', 'Name', 'WhatsApp', '₹', 'Payment ID'],
+        data.refunded.map(r => `<tr>${td(istTime(r.at))}${td(r.name)}${td('+91 ' + r.phone)}${td(r.amount)}${td(r.paymentId)}</tr>`), 'No refunds.');
+    } catch {
+      kpis.textContent = 'Could not reach the server.';
+    }
+  }
+  document.querySelector('#students-refresh').addEventListener('click', loadStudents);
 
   async function loadReminderRecipients() {
     const count = document.querySelector('#reminder-count');
