@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#080b16">
+<title>Connect WhatsApp | VARS AI Academy</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+  .wa-main{min-height:70vh;padding-top:64px;padding-bottom:80px;max-width:640px}
+  .wa-main h1{font:700 clamp(30px,5vw,42px) var(--display);margin:0 0 10px}
+  .wa-main p{color:#b2bdd1;font-size:14px;line-height:1.8}
+  .wa-steps{margin:22px 0;padding-left:20px;color:#b2bdd1;font-size:14px;line-height:1.9}
+  .wa-btn{display:inline-flex;align-items:center;gap:10px;padding:14px 22px;border:0;border-radius:10px;background:#1877f2;color:#fff;font:700 15px var(--font);cursor:pointer}
+  .wa-btn[disabled]{opacity:.5;cursor:wait}
+  .wa-status{margin-top:22px;padding:14px 16px;border:1px solid #a17cff33;border-radius:12px;background:#8b5cff10;color:#c5b5ef;font-size:13px;white-space:pre-wrap;word-break:break-word}
+  .wa-status b{color:#fff}
+</style>
+</head>
+<body>
+<main class="wa-main section-shell">
+  <h1>Connect VARS AI Academy WhatsApp</h1>
+  <p>Internal page for the VARS AI Academy team. It connects the existing WhatsApp Business app number to the WhatsApp Business Platform (coexistence), so the app keeps working on the phone.</p>
+  <ol class="wa-steps">
+    <li>Keep the phone with the WhatsApp Business app (9560141243) unlocked and next to you.</li>
+    <li>Press the button below and log in to Facebook.</li>
+    <li>Choose the business portfolio <b>VARS AI Academy</b>.</li>
+    <li>Choose "Connect your existing WhatsApp Business app" and scan the QR code with the phone (WhatsApp Business → the prompt Meta shows).</li>
+    <li>Keep chat history sharing on, then finish. Leave this page open until it says "Connected".</li>
+  </ol>
+  <button class="wa-btn" id="wa-connect" disabled>Loading…</button>
+  <div class="wa-status" id="wa-status" hidden></div>
+</main>
+<script>
+  // Meta Embedded Signup, WhatsApp Business app onboarding (coexistence), 24 Dec 2026.
+  // App "UrbanLoot POS Messaging" + Facebook Login for Business configuration below.
+  var APP_ID = "1184680537543155";
+  var CONFIG_ID = "1176190728659121";
+  var GRAPH_VERSION = "v22.0";
+  var btn = document.getElementById("wa-connect");
+  var statusBox = document.getElementById("wa-status");
+
+  function show(text) {
+    statusBox.hidden = false;
+    statusBox.textContent = text;
+  }
+
+  // Meta posts the result (WABA id, phone number id, or where the user stopped) to this window.
+  window.addEventListener("message", function (event) {
+    if (!/(^|\.)facebook\.com$/.test(new URL(event.origin).hostname)) return;
+    var data;
+    try { data = JSON.parse(event.data); } catch (e) { return; }
+    if (!data || data.type !== "WA_EMBEDDED_SIGNUP") return;
+    if (/^FINISH/.test(data.event)) {
+      show("Connected ✅\nWABA ID: " + (data.data && data.data.waba_id || "?") +
+        "\nPhone number ID: " + (data.data && data.data.phone_number_id || "?") +
+        "\nEvent: " + data.event + "\n\nYou can close this page now.");
+    } else if (data.event === "CANCEL") {
+      show("Stopped at step: " + (data.data && (data.data.current_step || data.data.error_message) || "unknown") +
+        "\nYou can press the button again.");
+    } else {
+      show("Meta event: " + data.event + "\n" + JSON.stringify(data.data || {}));
+    }
+  });
+
+  window.fbAsyncInit = function () {
+    FB.init({ appId: APP_ID, autoLogAppEvents: true, xfbml: false, version: GRAPH_VERSION });
+    btn.disabled = false;
+    btn.textContent = "Connect WhatsApp Business app";
+  };
+
+  btn.addEventListener("click", function () {
+    btn.disabled = true;
+    FB.login(function (response) {
+      btn.disabled = false;
+      if (response.authResponse && response.authResponse.code) {
+        if (statusBox.hidden) show("Facebook login done. Waiting for Meta to confirm the connection…");
+      } else if (statusBox.hidden) {
+        show("The Meta window was closed before finishing. You can press the button again.");
+      }
+    }, {
+      config_id: CONFIG_ID,
+      response_type: "code",
+      override_default_response_type: true,
+      extras: { setup: {}, featureType: "whatsapp_business_app_onboarding", sessionInfoVersion: "3" }
+    });
+  });
+</script>
+<script async defer crossorigin="anonymous" src="https://connect.facebook.net/en_US/sdk.js"></script>
+</body>
+</html>
