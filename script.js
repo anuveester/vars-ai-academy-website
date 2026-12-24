@@ -14,59 +14,6 @@ if (menuButton && nav) {
   }));
 }
 
-// Accessible hero carousel: auto-advance, arrows, dots, keyboard focus and touch support.
-const slides = Array.from(document.querySelectorAll('.hero-slide'));
-const dots = Array.from(document.querySelectorAll('.carousel-dot'));
-const previous = document.querySelector('.carousel-prev');
-const next = document.querySelector('.carousel-next');
-const carousel = document.querySelector('.hero-carousel');
-let activeSlide = 0;
-let carouselTimer;
-let touchStartX = 0;
-
-function showSlide(index) {
-  if (!slides.length) return;
-  activeSlide = (index + slides.length) % slides.length;
-  slides.forEach((slide, i) => {
-    const active = i === activeSlide;
-    slide.classList.toggle('is-active', active);
-    slide.setAttribute('aria-hidden', String(!active));
-  });
-  dots.forEach((dot, i) => {
-    const active = i === activeSlide;
-    dot.classList.toggle('is-active', active);
-    if (active) dot.setAttribute('aria-current', 'true');
-    else dot.removeAttribute('aria-current');
-  });
-}
-function startCarousel() {
-  clearInterval(carouselTimer);
-  if (slides.length > 1 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    carouselTimer = setInterval(() => showSlide(activeSlide + 1), 6500);
-  }
-}
-if (slides.length) {
-  showSlide(0);
-  previous?.addEventListener('click', () => { showSlide(activeSlide - 1); startCarousel(); });
-  next?.addEventListener('click', () => { showSlide(activeSlide + 1); startCarousel(); });
-  dots.forEach((dot, i) => dot.addEventListener('click', () => { showSlide(i); startCarousel(); }));
-  carousel?.addEventListener('mouseenter', () => clearInterval(carouselTimer));
-  carousel?.addEventListener('mouseleave', startCarousel);
-  carousel?.addEventListener('focusin', () => clearInterval(carouselTimer));
-  carousel?.addEventListener('focusout', startCarousel);
-  carousel?.addEventListener('touchstart', event => { touchStartX = event.changedTouches[0].screenX; }, {passive:true});
-  carousel?.addEventListener('touchend', event => {
-    const delta = event.changedTouches[0].screenX - touchStartX;
-    if (Math.abs(delta) > 45) showSlide(activeSlide + (delta < 0 ? 1 : -1));
-    startCarousel();
-  }, {passive:true});
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) clearInterval(carouselTimer);
-    else startCarousel();
-  });
-  startCarousel();
-}
-
 const year = document.querySelector('#year');
 if (year) year.textContent = new Date().getFullYear();
 
@@ -126,10 +73,6 @@ if (funnelForm) {
   funnelForm.querySelector('button[type="submit"]')?.addEventListener('click', () => trackStep('pay_tap'));
   funnelForm.addEventListener('submit', () => trackStep('pay_click'));
 }
-
-// The registration CTA currently scrolls to the registration area. The official Google
-// Form URL will be connected once the verified public form link is supplied.
-
 
 // Razorpay Standard Checkout with a one-payment-per-tab-session guard.
 const paymentForm = document.querySelector('#razorpay-registration-form');
@@ -448,3 +391,103 @@ window.addEventListener('pageshow', () => {
   if (state?.status === 'verified') showVerifiedRegistration(state);
   else if (state?.status === 'pending') showPendingPaymentLock(state);
 });
+
+// Lead popup (Founder, 2026-12-24): opens once per tab session after a few seconds or some
+// scrolling; always closable. Leads go to /api/lead (D1), never anywhere public.
+const leadPopup = document.querySelector('#lead-popup');
+if (leadPopup) {
+  const POPUP_KEY = 'varsai.popup.seen';
+  const leadForm = leadPopup.querySelector('#lead-popup-form');
+  const leadStatus = leadPopup.querySelector('#lead-popup-status');
+  const leadDone = leadPopup.querySelector('#lead-popup-done');
+  const skipButton = leadPopup.querySelector('.lead-popup-skip');
+  let lastFocus = null;
+  let popupTimer;
+
+  const popupSeen = () => { try { return sessionStorage.getItem(POPUP_KEY) === '1'; } catch { return false; } };
+  const markPopupSeen = () => { try { sessionStorage.setItem(POPUP_KEY, '1'); } catch {} };
+  const paymentStarted = () => {
+    const state = readPaymentSession();
+    return Boolean(state) || Boolean(paymentForm && paymentForm.contains(document.activeElement));
+  };
+
+  function openPopup() {
+    window.removeEventListener('scroll', onScroll);
+    clearTimeout(popupTimer);
+    if (popupSeen() || paymentStarted()) return;
+    markPopupSeen();
+    lastFocus = document.activeElement;
+    leadPopup.hidden = false;
+    document.body.style.overflow = 'hidden';
+    trackStep('popup_view');
+    setTimeout(() => leadPopup.querySelector('#lead-name')?.focus(), 50);
+  }
+
+  function closePopup() {
+    leadPopup.hidden = true;
+    document.body.style.overflow = '';
+    lastFocus?.focus?.();
+  }
+
+  function onScroll() {
+    const depth = window.scrollY / Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    if (depth > 0.3) openPopup();
+  }
+
+  if (!popupSeen()) {
+    popupTimer = setTimeout(openPopup, 7000);
+    window.addEventListener('scroll', onScroll, { passive: true });
+  }
+
+  leadPopup.querySelector('.lead-popup-close').addEventListener('click', closePopup);
+  skipButton.addEventListener('click', closePopup);
+  leadPopup.addEventListener('click', event => { if (event.target === leadPopup) closePopup(); });
+  document.addEventListener('keydown', event => { if (event.key === 'Escape' && !leadPopup.hidden) closePopup(); });
+
+  leadPopup.querySelector('#lead-popup-book').addEventListener('click', () => {
+    trackStep('book_click');
+    closePopup();
+  });
+
+  leadForm.addEventListener('submit', async event => {
+    event.preventDefault();
+    const data = new FormData(leadForm);
+    const params = new URLSearchParams(location.search);
+    const lead = {
+      name: String(data.get('name') || '').trim(),
+      whatsapp: String(data.get('whatsapp') || '').trim(),
+      laptop: String(data.get('laptop') || ''),
+      website: String(data.get('website') || ''),
+      source: params.get('utm_source') || (params.get('fbclid') ? 'fb' : 'direct')
+    };
+    const digits = lead.whatsapp.replace(/\D/g, '').replace(/^(91|0)(?=\d{10}$)/, '');
+    if (lead.name.length < 2) { leadStatus.textContent = 'Apna naam likhiye.'; return; }
+    if (!/^[6-9]\d{9}$/.test(digits)) { leadStatus.textContent = 'Sahi 10-digit WhatsApp number likhiye.'; return; }
+    if (!lead.laptop) { leadStatus.textContent = 'Laptop wala option chuniye.'; return; }
+
+    const submit = leadForm.querySelector('button[type="submit"]');
+    submit.disabled = true;
+    leadStatus.textContent = 'Bhej rahe hain…';
+    try {
+      const response = await fetch('/api/lead', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify(lead)
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || !result.ok) throw new Error(result.error || 'Abhi save nahi ho paya, neeche se seedha seat book kar lijiye.');
+      trackStep('popup_submit');
+      leadForm.hidden = true;
+      skipButton.hidden = true;
+      leadDone.hidden = false;
+      // Carry the details into the payment form so booking is one step.
+      const payName = document.querySelector('#payer-name');
+      const payWhatsapp = document.querySelector('#payer-whatsapp');
+      if (payName && !payName.value) payName.value = lead.name;
+      if (payWhatsapp && !payWhatsapp.value) payWhatsapp.value = digits;
+    } catch (error) {
+      submit.disabled = false;
+      leadStatus.textContent = error.message;
+    }
+  });
+}

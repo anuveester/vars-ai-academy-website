@@ -32,11 +32,23 @@
     <p style="font-size:12px">Anonymous counts: each visitor counts once per step. "Pay tapped" = pressed Pay (even with the form incomplete); "Form submitted" = form complete, Razorpay opening.</p>
     <div style="overflow-x:auto">
       <table id="funnel-table" style="width:100%;border-collapse:collapse;font-size:13px;text-align:right">
-        <thead><tr style="color:#9caaca"><th style="text-align:left;padding:6px">Day</th><th style="padding:6px">Page opened</th><th style="padding:6px">Book seat clicked</th><th style="padding:6px">Form started</th><th style="padding:6px">Pay tapped</th><th style="padding:6px">Form submitted</th></tr></thead>
-        <tbody><tr><td colspan="6" style="text-align:left;padding:6px">Loading…</td></tr></tbody>
+        <thead><tr style="color:#9caaca"><th style="text-align:left;padding:6px">Day</th><th style="padding:6px">Page opened</th><th style="padding:6px">Popup shown</th><th style="padding:6px">Popup filled</th><th style="padding:6px">Book seat clicked</th><th style="padding:6px">Form started</th><th style="padding:6px">Pay tapped</th><th style="padding:6px">Form submitted</th></tr></thead>
+        <tbody><tr><td colspan="8" style="text-align:left;padding:6px">Loading…</td></tr></tbody>
       </table>
     </div>
     <button class="button button-small button-primary" id="funnel-refresh" type="button" style="margin-top:10px">Refresh</button>
+  </div>
+
+  <div id="leads-panel" hidden style="margin-top:28px">
+    <h2 style="font-size:18px">Website popup leads (latest 100)</h2>
+    <p style="font-size:12px">People who left their name + WhatsApp in the popup. Times in IST. Check the Registration Tracker before messaging: many pay right after.</p>
+    <div style="overflow-x:auto">
+      <table id="leads-table" style="width:100%;border-collapse:collapse;font-size:13px;text-align:left">
+        <thead><tr style="color:#9caaca"><th style="padding:6px">When</th><th style="padding:6px">Name</th><th style="padding:6px">WhatsApp</th><th style="padding:6px">Laptop</th><th style="padding:6px">Source</th></tr></thead>
+        <tbody><tr><td colspan="5" style="padding:6px">Loading…</td></tr></tbody>
+      </table>
+    </div>
+    <button class="button button-small button-primary" id="leads-refresh" type="button" style="margin-top:10px">Refresh</button>
   </div>
 
   <div id="reminder-panel" hidden style="margin-top:28px">
@@ -151,8 +163,10 @@
       document.querySelector('#whatsapp-test-panel').hidden = false;
       document.querySelector('#reminder-panel').hidden = false;
       document.querySelector('#funnel-panel').hidden = false;
+      document.querySelector('#leads-panel').hidden = false;
       loadReminderRecipients();
       loadFunnel();
+      loadLeads();
     } catch {
       codeStatus.style.color = '#e58bff';
       codeStatus.textContent = 'Could not reach the server. Try again.';
@@ -207,12 +221,30 @@
       if (!data.ok) { tbody.innerHTML = `<tr>${cell(data.error || 'Could not load.', true)}</tr>`; return; }
       if (!data.days.length) { tbody.innerHTML = `<tr>${cell('No visits recorded yet.', true)}</tr>`; return; }
       tbody.innerHTML = data.days.map(d =>
-        `<tr>${cell(d.day, true)}${cell(d.page_view)}${cell(d.book_click)}${cell(d.form_start)}${cell(d.pay_tap)}${cell(d.pay_click)}</tr>`).join('');
+        `<tr>${cell(d.day, true)}${cell(d.page_view)}${cell(d.popup_view || 0)}${cell(d.popup_submit || 0)}${cell(d.book_click)}${cell(d.form_start)}${cell(d.pay_tap)}${cell(d.pay_click)}</tr>`).join('');
     } catch {
       tbody.innerHTML = `<tr>${cell('Could not reach the server.', true)}</tr>`;
     }
   }
   document.querySelector('#funnel-refresh').addEventListener('click', loadFunnel);
+
+  const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+  async function loadLeads() {
+    const tbody = document.querySelector('#leads-table tbody');
+    const cell = text => `<td style="padding:6px;border-top:1px solid #ffffff14">${escapeHtml(text)}</td>`;
+    const ist = iso => new Date(iso).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+    try {
+      const res = await fetch('/api/admin/leads', { headers: { Authorization: 'Bearer ' + sessionToken } });
+      const data = await res.json();
+      if (!data.ok) { tbody.innerHTML = `<tr>${cell(data.error || 'Could not load.')}</tr>`; return; }
+      if (!data.leads.length) { tbody.innerHTML = `<tr>${cell('No popup leads yet.')}</tr>`; return; }
+      tbody.innerHTML = data.leads.map(l =>
+        `<tr>${cell(ist(l.created_at))}${cell(l.name)}${cell('+91 ' + l.whatsapp)}${cell(l.laptop === 'yes' ? 'Laptop' : 'Mobile only')}${cell(l.source || 'direct')}</tr>`).join('');
+    } catch {
+      tbody.innerHTML = `<tr>${cell('Could not reach the server.')}</tr>`;
+    }
+  }
+  document.querySelector('#leads-refresh').addEventListener('click', loadLeads);
 
   async function loadReminderRecipients() {
     const count = document.querySelector('#reminder-count');

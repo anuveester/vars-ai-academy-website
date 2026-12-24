@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261222d">
+  <link rel="stylesheet" href="styles.css?v=20261224a">
 </head>
 <body>
   <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
@@ -20,57 +20,29 @@
     </a>
     <button class="menu-toggle" aria-label="Open navigation" aria-expanded="false">☰</button>
     <nav class="main-nav" aria-label="Main navigation">
-      <a href="#home">Home</a><a href="#webinar">Webinar</a><a href="#trust">Why This Fee</a><a href="#build">What You'll Build</a><a href="#faq">FAQ</a><a href="#registration">Register</a>
+      <a href="#home">Home</a><a href="#webinar">Webinar</a><a href="#trust">Instructor</a><a href="#build">Kya banayenge</a><a href="#faq">FAQ</a><a href="#registration">Seat book karo</a>
     </nav>
     <a class="button button-small button-primary header-cta" href="#registration">Book Seat ₹9 <span>↗</span></a>
   </header>
 
   <main id="home">
-    <section class="hero-carousel" aria-label="VARS AI webinar highlights">
-      <div class="carousel-track">
-        <article class="hero-slide is-active" data-slide="0">
-          <img class="slide-image" src="https://images.unsplash.com/photo-1758270705317-3ef6142d306f?auto=format&fit=crop&fm=jpg&q=82&w=1800" alt="A diverse group of students naturally collaborating around a laptop in a classroom">
-          <div class="slide-shade"></div>
-          <div class="slide-copy">
-            <span class="eyebrow"><span class="pulse"></span> LIVE WEBINAR · SUN 27 DEC · 11 AM</span>
-            <h1>AI se banao<br><span class="gradient-text">apna pehla app.</span></h1>
-            <p>Bina coding background ke. Live session mein ek attendee ke idea pe app banta hua dekho, aur saath-saath khud banao.</p>
-            <div class="slide-pills"><span>Sirf ₹9</span><span>Live on Zoom</span><span>Hindi + English</span></div>
-            <a class="button button-primary" href="#registration">₹9 mein seat book karo <span>↗</span></a>
-          </div>
-          <div class="slide-index">01 <i>/</i> 03</div>
-        </article>
-        <article class="hero-slide" data-slide="1">
-          <img class="slide-image" src="https://images.unsplash.com/photo-1778489769184-45868633c527?auto=format&fit=crop&fm=jpg&q=82&w=1800" alt="A teacher guiding learners during a computer-based practical session" loading="lazy">
-          <div class="slide-shade"></div>
-          <div class="slide-copy">
-            <span class="eyebrow"><span class="pulse"></span> LEARN BY DOING</span>
-            <h2>Don't just watch.<br><span class="gradient-text">Build it yourself.</span></h2>
-            <p>Follow a live build, understand each step, and see the pieces of a real application come together.</p>
-            <div class="slide-pills"><span>Practical Session</span><span>Real App Project</span><span>Guided Learning</span></div>
-            <a class="button button-primary" href="#registration">₹9 mein seat book karo <span>↗</span></a>
-          </div>
-          <div class="slide-index">02 <i>/</i> 03</div>
-        </article>
-        <article class="hero-slide" data-slide="2">
-          <img class="slide-image" src="https://images.unsplash.com/photo-1758611974775-39e307bc3da9?auto=format&fit=crop&fm=jpg&q=82&w=1800" alt="A learner working naturally on a laptop at home in a bright study space" loading="lazy">
-          <div class="slide-shade"></div>
-          <div class="slide-copy">
-            <span class="eyebrow"><span class="pulse"></span> START WITH ONE IDEA</span>
-            <h2>From curious learner<br>to <span class="gradient-text">confident creator.</span></h2>
-            <p>You don't need to know everything before you begin. Start with one useful app and learn through the process.</p>
-            <div class="slide-pills"><span>One Practical Project</span><span>Step by Step</span><span>Build Confidence</span></div>
-            <a class="button button-primary" href="#registration">₹9 mein seat book karo <span>↗</span></a>
-          </div>
-          <div class="slide-index">03 <i>/</i> 03</div>
-        </article>
+    <section class="hero section-shell" aria-label="VARS AI webinar">
+      <div class="hero-copy">
+        <span class="eyebrow"><span class="pulse"></span> LIVE WEBINAR · SUN 27 DEC · 11 AM</span>
+        <h1>AI se banao<br><span class="gradient-text">apna pehla app.</span></h1>
+        <p>Bina coding background ke. Live Zoom session mein ek attendee ke idea pe app banta hua dekho, aur saath-saath khud banao.</p>
+        <div class="slide-pills"><span>Sirf ₹9</span><span>Live on Zoom</span><span>Hindi + English</span><span>Sirf 50 seats</span></div>
+        <a class="button button-primary" href="#registration">₹9 mein seat book karo <span>↗</span></a>
+        <div class="founder-strip">
+          <img src="assets/founder-avatar.jpg" alt="Anuj Pratap" width="52" height="52">
+          <div><b>Anuj Pratap, aapke instructor</b><small>Mechanical Engineer, NIT Warangal · bina coding background ke AI se apne showroom ka poora software banaya</small></div>
+        </div>
       </div>
-      <button class="carousel-arrow carousel-prev" type="button" aria-label="Previous slide">‹</button>
-      <button class="carousel-arrow carousel-next" type="button" aria-label="Next slide">›</button>
-      <div class="carousel-dots" role="group" aria-label="Choose a slide">
-        <button class="carousel-dot is-active" type="button" aria-label="Show slide 1" aria-current="true"></button>
-        <button class="carousel-dot" type="button" aria-label="Show slide 2"></button>
-        <button class="carousel-dot" type="button" aria-label="Show slide 3"></button>
+      <div class="hero-proof">
+        <div class="phone-frame">
+          <video src="assets/pos-demo.mp4" poster="assets/pos-demo.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Demo: AI se bana showroom billing software"></video>
+        </div>
+        <div class="proof-note"><span>✦</span><b>Asli app, demo nahi</b><small>Mere showroom ka billing + stock software, AI se bana</small></div>
       </div>
     </section>
 
@@ -101,8 +73,8 @@
 
     <section class="section section-shell intro-section" id="webinar">
       <div class="intro-copy">
-        <span class="section-kicker">YOUR FIRST BUILD WITH VARS AI</span>
-        <h2>Learn the process.<br><span class="gradient-text">Create something real.</span></h2>
+        <span class="section-kicker">SUNDAY KO KYA HOGA</span>
+        <h2>Sirf dekhna nahi,<br><span class="gradient-text">khud banana hai.</span></h2>
         <p class="section-lede">Yeh sirf AI tools ka introduction nahi hai. 2–2.5 ghante ka live, practical session, jisme app sach mein banta hai.</p>
         <div class="intro-points">
           <div><span class="check">✓</span><span><b>Aapke idea pe live app</b><small>Ek attendee ka idea lekar session mein hi uska working app banayenge.</small></span></div>
@@ -125,54 +97,64 @@
     </section>
 
     <section class="section section-shell" id="trust">
-      <div class="section-heading centered">
-        <span class="section-kicker">WHY THIS SESSION, WHY THIS FEE</span>
-        <h2>A small, paid session<br><span class="gradient-text">on purpose.</span></h2>
-        <p>Sirf ₹9, taaki seat sirf unhe mile jo sach mein aana chahte hain, aur room chhota rahe: asli sawaal, asli build. Koi recording nahi jo hazaaron logon ko chalaayi jaaye.</p>
+      <div class="founder-panel">
+        <div class="founder-photo"><img src="assets/founder.jpg" alt="Anuj Pratap, Mechanical Engineer, NIT Warangal" loading="lazy" width="720" height="900"></div>
+        <div class="founder-copy">
+          <span class="section-kicker">KAUN SIKHAYEGA</span>
+          <h2>Main Anuj Pratap.<br><span class="gradient-text">Coder nahi, engineer hoon.</span></h2>
+          <p class="section-lede">NIT Warangal se Mechanical Engineering, IIT Madras se Data Science ki advanced certification. Coding kabhi meri job nahi rahi. Phir bhi AI ki madad se maine:</p>
+          <div class="intro-points">
+            <div><span class="check">✓</span><span><b>Apne apparel showroom ka poora software</b><small>Billing, GST invoice, stock, udhaar, reports. Roz dukaan mein chalta hai.</small></span></div>
+            <div><span class="check">✓</span><span><b>Apni job ka ~95% kaam automate kiya</b><small>3 saal se remote IB Team Manager. Repeat wala kaam ab apps karte hain.</small></span></div>
+            <div><span class="check">✓</span><span><b>Ghar ke kharche ka app</b><small>Family ka poora hisaab ek jagah.</small></span></div>
+          </div>
+          <p class="founder-line">Sunday ko yahi process step by step dikhaunga, taaki aap bhi apna pehla app bana sako. <a href="https://www.linkedin.com/in/anujpratap" target="_blank" rel="noopener">LinkedIn ↗</a></p>
+        </div>
       </div>
-      <div class="build-grid">
-        <article class="build-card"><span class="build-icon purple-icon">◉</span><h3>Live, not recorded</h3><p>Every session runs live. Your questions get answered in the moment, not through a comments section days later.</p><span class="build-step">WHY IT'S PAID</span></article>
-        <article class="build-card"><span class="build-icon cyan-icon">◫</span><h3>Anuj Pratap — instructor</h3><p>Mechanical engineer from NIT Warangal, with an advanced certification in Data Science from IIT Madras. For 3 years I've worked remotely as an IB Team Manager — and automated about 95% of that job with apps I built using AI. I've also built the POS system for my own apparel showroom and my own home-expense app. <a href="https://www.linkedin.com/in/anujpratap" target="_blank" rel="noopener">LinkedIn ↗</a></p><span class="build-step">WHO'S TEACHING</span></article>
-        <article class="build-card"><span class="build-icon blue-icon">🔒</span><h3>Secure checkout</h3><p>Payments run through Razorpay, the same checkout used by thousands of Indian businesses — your card and UPI details never touch our servers.</p><span class="build-step">YOUR PAYMENT</span></article>
+      <div class="build-grid trust-grid">
+        <article class="build-card"><span class="build-icon purple-icon">◉</span><h3>Live, recording nahi</h3><p>Poora session live hoga. Aapke sawaal ka jawab usi waqt milega. ₹9 wale students ko baad mein recording bhi milegi.</p><span class="build-step">KYUN PAID HAI</span></article>
+        <article class="build-card"><span class="build-icon cyan-icon">◫</span><h3>Chhota room, asli build</h3><p>Sirf 50 seats, taaki har kisi ke sawaal ka jawab mil sake. Free mass webinar nahi, practical class hai.</p><span class="build-step">SIRF 50 SEATS</span></article>
+        <article class="build-card"><span class="build-icon blue-icon">🔒</span><h3>Secure payment</h3><p>Payment Razorpay se hota hai, wahi checkout jo hazaaron Indian businesses use karte hain. Aapki UPI/card details hamare server pe nahi aati.</p><span class="build-step">AAPKA PAYMENT</span></article>
       </div>
     </section>
 
     <section class="section build-section" id="build">
       <div class="section-shell">
         <div class="section-heading centered">
-          <span class="section-kicker">THE PROJECT</span>
-          <h2>What will you <span class="gradient-text">build?</span></h2>
-          <p>We will work on a Smart Daily Planner — a simple app to organise everyday tasks.</p>
+          <span class="section-kicker">PROJECT</span>
+          <h2>Saath mein kya <span class="gradient-text">banayenge?</span></h2>
+          <p>Smart Daily Planner: roz ke kaam manage karne wala ek simple app, jo session ke end tak aapke laptop pe chalega.</p>
         </div>
         <div class="build-grid">
-          <article class="build-card"><span class="build-icon purple-icon">＋</span><h3>Add, Edit & Delete</h3><p>Create tasks, update details and remove tasks you no longer need.</p><span class="build-step">01 / MANAGE TASKS</span></article>
-          <article class="build-card"><span class="build-icon cyan-icon">✓</span><h3>Mark Tasks Complete</h3><p>Track what you have finished and what still needs attention.</p><span class="build-step">02 / TRACK PROGRESS</span></article>
-          <article class="build-card"><span class="build-icon blue-icon">▤</span><h3>Pending & Completed Views</h3><p>See your to-do list clearly with separate task views.</p><span class="build-step">03 / STAY ORGANISED</span></article>
-          <article class="build-card"><span class="build-icon pink-icon">⌁</span><h3>Save Your Tasks</h3><p>Keep tasks saved in the browser using local storage.</p><span class="build-step">04 / KEEP YOUR DATA</span></article>
-          <article class="build-card"><span class="build-icon gold-icon">▣</span><h3>Responsive Interface</h3><p>Build a layout designed to work across desktop and mobile screens.</p><span class="build-step">05 / MAKE IT USABLE</span></article>
-          <article class="build-card optional-card"><span class="build-icon cyan-icon">↗</span><h3>Installable PWA</h3><p>Installability may be explored if time permits and the feature is tested successfully.</p><span class="build-step">OPTIONAL / TIME PERMITTING</span></article>
+          <article class="build-card"><span class="build-icon purple-icon">＋</span><h3>Add, Edit, Delete</h3><p>Task banao, badlo, aur jo kaam ho gaya use hatao.</p><span class="build-step">01 / MANAGE TASKS</span></article>
+          <article class="build-card"><span class="build-icon cyan-icon">✓</span><h3>Task complete karo</h3><p>Kya ho gaya aur kya baaki hai, ek nazar mein.</p><span class="build-step">02 / TRACK PROGRESS</span></article>
+          <article class="build-card"><span class="build-icon blue-icon">▤</span><h3>Pending aur Completed list</h3><p>Dono ki alag view, taaki list saaf dikhe.</p><span class="build-step">03 / STAY ORGANISED</span></article>
+          <article class="build-card"><span class="build-icon pink-icon">⌁</span><h3>Data save rahe</h3><p>Browser band karke kholo, tasks wahin milenge (local storage).</p><span class="build-step">04 / KEEP YOUR DATA</span></article>
+          <article class="build-card"><span class="build-icon gold-icon">▣</span><h3>Mobile + desktop dono pe</h3><p>Aisa layout jo har screen pe theek dikhe.</p><span class="build-step">05 / MAKE IT USABLE</span></article>
+          <article class="build-card optional-card"><span class="build-icon cyan-icon">↗</span><h3>Phone pe install (PWA)</h3><p>Time bacha toh app ko phone pe install karna bhi try karenge.</p><span class="build-step">OPTIONAL / AGAR TIME BACHA</span></article>
         </div>
       </div>
     </section>
 
     <section class="section section-shell pathway-section">
       <div class="pathway-panel">
-        <div><span class="section-kicker">COME READY TO CREATE</span><h2>Bring your laptop.<br><span class="gradient-text">Bring your curiosity.</span></h2><p>This is a hands-on online session. You will need a laptop or desktop and a reliable internet connection to follow the build.</p></div>
-        <div class="ready-list"><div><span>01</span><b>Laptop or desktop</b><small>Required for the practical build</small></div><div><span>02</span><b>Internet connection</b><small>To join the live online session</small></div><div><span>03</span><b>Ready to try</b><small>Follow the steps and build along</small></div></div>
+        <div><span class="section-kicker">KYA CHAHIYE</span><h2>Laptop laao.<br><span class="gradient-text">Baaki hum sikhayenge.</span></h2><p>Ye hands-on online session hai. Saath-saath banane ke liye laptop ya desktop aur theek-thaak internet chahiye. Mobile se sirf dekh paoge.</p></div>
+        <div class="ready-list"><div><span>01</span><b>Laptop ya desktop</b><small>Ghar ya office ka, koi bhi chalega</small></div><div><span>02</span><b>Internet connection</b><small>Zoom pe live judne ke liye</small></div><div><span>03</span><b>Seekhne ka mann</b><small>Coding aana zaroori nahi</small></div></div>
       </div>
     </section>
 
     <section class="section faq-section" id="faq">
       <div class="section-shell faq-layout">
-        <div class="section-heading"><span class="section-kicker">QUICK ANSWERS</span><h2>Before you <span class="gradient-text">join.</span></h2><p>Important details about the first VARS AI app-building webinar.</p></div>
+        <div class="section-heading"><span class="section-kicker">AAPKE SAWAAL</span><h2>Join karne se <span class="gradient-text">pehle.</span></h2><p>Webinar ke baare mein zaroori baatein.</p></div>
         <div class="faq-list">
-          <details><summary>When is the webinar?<span>+</span></summary><p><span id="event-date-faq">Sunday, 27 December 2026</span>, at <span id="event-time-faq">11:00 AM IST</span>. It will be conducted live online.</p></details>
-          <details><summary>How much does it cost?<span>+</span></summary><p>Sirf ₹9. Live aane walon ko webinar mein bane app ka poora code/template aur certificate bhi milega.</p></details>
-          <details><summary>Why is there a fee instead of a free webinar?<span>+</span></summary><p>A small fee keeps this session small and serious — a live room where real questions get answered, instead of a free mass webinar watched by thousands with no interaction.</p></details>
-          <details><summary>Is my payment secure?<span>+</span></summary><p>Yes. Payments are processed through Razorpay, a checkout trusted by thousands of Indian businesses. Your card and UPI details are handled directly by Razorpay and never stored on our servers.</p></details>
-          <details><summary>What will we build?<span>+</span></summary><p>We will work on a Smart Daily Planner with add, edit and delete tasks, completed status, pending/completed views, browser storage and a responsive interface.</p></details>
-          <details><summary>Do I need a laptop?<span>+</span></summary><p>Haan. App saath-saath banane ke liye laptop ya desktop chahiye, ghar ya office ka koi bhi chalega. Setup ki details registration ke baad bhej denge.</p></details>
-          <details><summary>How long is the session?<span>+</span></summary><p>Plan for approximately 2 to 2.5 hours. Optional PWA installability work will only be covered if time permits and it can be tested.</p></details>
+          <details><summary>Webinar kab hai?<span>+</span></summary><p><span id="event-date-faq">Sunday, 27 December 2026</span>, <span id="event-time-faq">11:00 AM IST</span>. Zoom pe live.</p></details>
+          <details><summary>Fees kitni hai?<span>+</span></summary><p>Sirf ₹9. Live aane walon ko webinar mein bane app ka poora code/template aur certificate bhi milega.</p></details>
+          <details><summary>Free kyun nahi hai?<span>+</span></summary><p>Chhoti si fee se room chhota aur serious rehta hai: sirf woh log aate hain jo sach mein seekhna chahte hain, aur har sawaal ka jawab mil pata hai.</p></details>
+          <details><summary>Payment safe hai?<span>+</span></summary><p>Haan. Payment Razorpay se hota hai. Aapki card/UPI details seedha Razorpay ke paas jaati hain, hamare server pe kabhi save nahi hoti.</p></details>
+          <details><summary>Kya banayenge?<span>+</span></summary><p>Smart Daily Planner: tasks add/edit/delete, complete mark karna, pending/completed list, browser mein save, aur mobile-friendly design. Saath mein ek attendee ke idea pe live app bhi.</p></details>
+          <details><summary>Laptop zaroori hai?<span>+</span></summary><p>Haan. App saath-saath banane ke liye laptop ya desktop chahiye, ghar ya office ka koi bhi chalega. Setup ki details registration ke baad bhej denge.</p></details>
+          <details><summary>Sunday nahi aa paaya toh?<span>+</span></summary><p>₹9 wale students ko webinar ki recording milegi, webinar ke 24 ghante baad WhatsApp group mein.</p></details>
+          <details><summary>Session kitna lamba hai?<span>+</span></summary><p>Lagbhag 2 se 2.5 ghante. Time bacha toh phone pe install (PWA) bhi dikhayenge.</p></details>
         </div>
       </div>
     </section>
@@ -180,9 +162,9 @@
     <section class="section section-shell registration-section" id="registration">
       <div class="registration-panel">
         <div class="registration-main">
-          <span class="section-kicker">YOUR FIRST APP STARTS HERE</span>
-          <h2>Ready to turn an idea<br>into <span class="gradient-text">your first app?</span></h2>
-          <p>Join the VARS AI First App Building Live Practical Webinar.</p>
+          <span class="section-kicker">SEAT BOOK KARO</span>
+          <h2>Apna pehla app<br>banane ke liye <span class="gradient-text">ready?</span></h2>
+          <p>₹9 pay karo, seat turant pakki. Confirmation email aur WhatsApp pe updates milenge.</p>
           <div class="registration-details"><span>▦ <span id="event-date-registration">Sunday, 27 December 2026</span></span><span>◷ <span id="event-time-registration">11:00 AM IST</span></span><span>⌁ Live Online</span></div>
         </div>
         <div class="registration-price payment-card">
@@ -190,8 +172,8 @@
           <strong>₹9</strong>
           <p>Approx. 2–2.5 hours · Build ke liye laptop/desktop chahiye (ghar ya office ka, koi bhi chalega)</p>
           <form id="razorpay-registration-form" class="payment-form">
-            <label for="payer-name">Full name</label>
-            <input id="payer-name" name="name" type="text" autocomplete="name" maxlength="80" required placeholder="Your full name">
+            <label for="payer-name">Poora naam</label>
+            <input id="payer-name" name="name" type="text" autocomplete="name" maxlength="80" required placeholder="Aapka naam">
             <label for="payer-email">Email address</label>
             <input id="payer-email" name="email" type="email" autocomplete="email" maxlength="120" required placeholder="you@example.com">
             <label for="payer-whatsapp">WhatsApp number</label>
@@ -225,10 +207,38 @@
       <div class="footer-links"><b>Webinar</b><a href="#webinar">About the session</a><a href="#build">What you'll build</a><a href="#registration">Registration details</a><a href="#faq">FAQ</a></div>
       <div class="footer-links"><b>Information</b><a href="terms.html">Terms & Conditions</a><a href="privacy.html">Privacy Policy</a><a href="refund.html">Cancellation & Refund</a></div>
     </div>
-    <div class="photo-credits section-shell">Photography: <a href="https://unsplash.com/photos/diverse-group-of-students-collaborating-around-a-laptop--X4Qx4_4iMU" target="_blank" rel="noopener">Vitaly Gariev</a> · <a href="https://unsplash.com/photos/teacher-guiding-students-on-computer-in-classroom-ereEoYDIl20" target="_blank" rel="noopener">Poddar Group of Institutions</a> · <a href="https://unsplash.com/photos/young-woman-working-on-a-laptop-at-home-WrevB3gLLBs" target="_blank" rel="noopener">Vitaly Gariev</a> / Unsplash</div>
     <div class="footer-bottom section-shell"><span>© <span id="year"></span> VARS AI Academy. All rights reserved.</span><span>Learn AI. Build Anything.</span></div>
   </footer>
+
+  <div class="lead-popup" id="lead-popup" role="dialog" aria-modal="true" aria-labelledby="lead-popup-title" hidden>
+    <div class="lead-popup-card">
+      <button class="lead-popup-close" type="button" aria-label="Band karo">×</button>
+      <span class="offer-tag">🎁 Sunday, 27 Dec · 11 AM · Live</span>
+      <h2 id="lead-popup-title">AI se apna pehla app banao, <span class="gradient-text">sirf ₹9 mein.</span></h2>
+      <p>Naam aur WhatsApp chhod do, hum webinar ki details bhej denge. Seat abhi book karna zaroori nahi.</p>
+      <form id="lead-popup-form" class="payment-form" novalidate>
+        <label for="lead-name">Naam</label>
+        <input id="lead-name" name="name" type="text" autocomplete="name" maxlength="80" required placeholder="Aapka naam">
+        <label for="lead-whatsapp">WhatsApp number</label>
+        <input id="lead-whatsapp" name="whatsapp" type="tel" autocomplete="tel" inputmode="tel" maxlength="16" required placeholder="10-digit mobile number">
+        <span class="lead-label">Laptop/desktop hai?</span>
+        <div class="lead-choice">
+          <label><input type="radio" name="laptop" value="yes" required> Haan, laptop hai</label>
+          <label><input type="radio" name="laptop" value="mobile"> Sirf mobile</label>
+        </div>
+        <input class="lead-hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <button class="button button-primary register-cta" type="submit">Details bhejo</button>
+        <p class="payment-status" id="lead-popup-status" role="status" aria-live="polite"></p>
+      </form>
+      <div class="lead-popup-done" id="lead-popup-done" hidden>
+        <b>Shukriya! 🙏 Details WhatsApp pe aa jayengi.</b>
+        <p>Seat abhi pakki karni ho toh ₹9 mein yahin book kar lo. Sirf 50 seats hain.</p>
+        <a class="button button-primary register-cta" href="#registration" id="lead-popup-book">₹9 mein seat book karo <span>↗</span></a>
+      </div>
+      <button class="lead-popup-skip" type="button">Nahi, pehle website dekhunga</button>
+    </div>
+  </div>
   <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
-  <script src="script.js?v=20261222d"></script>
+  <script src="script.js?v=20261224a"></script>
 </body>
 </html>
