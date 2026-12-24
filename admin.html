@@ -33,7 +33,7 @@
   #crm-community{width:100%!important}
   #crm-kpis,#students-kpis{grid-template-columns:1fr 1fr!important}
 }
-</style></head><body><header class="site-header"><a class="brand" href="index.html"><img class="brand-logo" src="assets/vars-ai-logo.svg" alt="VARS AI Academy — Learn AI. Build Anything."></a><a class="button button-small button-primary" href="index.html">Back to site</a></header><main class="section-shell legal-main"><span class="section-kicker">ADMIN ONLY</span><h1>Webinar Details</h1><p class="updated">Set the date, time and Zoom link here once — the website, legal pages and the post-payment confirmation all read from this automatically.</p>
+</style></head><body><header class="site-header"><a class="brand" href="index.html"><img class="brand-logo" src="assets/vars-ai-logo.svg" alt="VARS AI Academy — Learn AI. Build Anything."></a><span style="display:flex;gap:8px"><button class="button button-small" id="admin-logout" type="button" hidden>Log out</button><a class="button button-small button-primary" href="index.html">Back to site</a></span></header><main class="section-shell legal-main"><span class="section-kicker">ADMIN ONLY</span><h1>Webinar Details</h1><p class="updated">Set the date, time and Zoom link here once — the website, legal pages and the post-payment confirmation all read from this automatically.</p>
 
 <div class="legal-content admin-wide">
   <div id="email-panel">
@@ -233,7 +233,63 @@
         codeStatus.textContent = data.error || 'Incorrect code.';
         return;
       }
-      sessionToken = data.token;
+      saveSession(data.token);
+      await enterAdmin();
+    } catch {
+      codeStatus.style.color = '#e58bff';
+      codeStatus.textContent = 'Could not reach the server. Try again.';
+    }
+  }
+
+
+  // Sliding session (Founder, 24 Dec 2026): stay logged in across reloads; log out only after
+  // 2 hours with no activity. The token is refreshed every 20 minutes while the admin is active.
+  const TOKEN_KEY = 'varsai.admin.token';
+  const ACTIVE_KEY = 'varsai.admin.lastActive';
+  const IDLE_LIMIT_MS = 2 * 60 * 60 * 1000;
+  const REFRESH_EVERY_MS = 20 * 60 * 1000;
+  let lastRefresh = Date.now();
+  const store = {
+    get: k => { try { return localStorage.getItem(k); } catch { return null; } },
+    set: (k, v) => { try { localStorage.setItem(k, v); } catch {} },
+    del: k => { try { localStorage.removeItem(k); } catch {} }
+  };
+  function saveSession(token) {
+    sessionToken = token;
+    store.set(TOKEN_KEY, token);
+    store.set(ACTIVE_KEY, String(Date.now()));
+    lastRefresh = Date.now();
+  }
+  function logout(message) {
+    store.del(TOKEN_KEY);
+    store.del(ACTIVE_KEY);
+    sessionToken = '';
+    location.replace(location.pathname + (message ? '?loggedout=1' : ''));
+  }
+  async function refreshSession() {
+    try {
+      const res = await fetch('/api/admin/refresh', { method: 'POST', headers: { Authorization: 'Bearer ' + sessionToken } });
+      const data = await res.json();
+      if (res.ok && data.token) { saveSession(data.token); return true; }
+    } catch {}
+    return false;
+  }
+  let activityMark = 0;
+  ['click', 'keydown', 'scroll', 'mousemove', 'touchstart'].forEach(ev => window.addEventListener(ev, () => {
+    if (!sessionToken || Date.now() - activityMark < 30000) return;
+    activityMark = Date.now();
+    store.set(ACTIVE_KEY, String(activityMark));
+  }, { passive: true }));
+  setInterval(async () => {
+    if (!sessionToken) return;
+    const last = Number(store.get(ACTIVE_KEY) || 0);
+    if (Date.now() - last > IDLE_LIMIT_MS) return logout(true);
+    if (Date.now() - lastRefresh > REFRESH_EVERY_MS && Date.now() - last < REFRESH_EVERY_MS) {
+      if (!(await refreshSession())) logout(true);
+    }
+  }, 60000);
+
+  async function enterAdmin() {
       const configRes = await fetch('/api/admin/event-config', { headers: { Authorization: 'Bearer ' + sessionToken } });
       const configData = await configRes.json();
       document.querySelector('#field-datetime').value = toDatetimeLocal(configData.config.dateISO);
@@ -257,12 +313,22 @@
       loadReminderRecipients();
       loadFunnel();
       loadLeads();
-    } catch {
-      codeStatus.style.color = '#e58bff';
-      codeStatus.textContent = 'Could not reach the server. Try again.';
-    }
+    document.querySelector('#email-panel').hidden = true;
+    document.querySelector('#admin-logout').hidden = false;
   }
 
+  (async function restoreSession() {
+    const token = store.get(TOKEN_KEY);
+    const last = Number(store.get(ACTIVE_KEY) || 0);
+    if (new URLSearchParams(location.search).has('loggedout')) {
+      document.querySelector('#email-status').textContent = '2 ghante koi activity nahi thi, isliye logout ho gaya. Dobara login karo.';
+    }
+    if (!token || Date.now() - last > IDLE_LIMIT_MS) { store.del(TOKEN_KEY); return; }
+    sessionToken = token;
+    if (await refreshSession()) { await enterAdmin(); } else { store.del(TOKEN_KEY); sessionToken = ''; }
+  })();
+
+  document.querySelector('#admin-logout').addEventListener('click', () => logout(false));
   document.querySelector('#request-code-button').addEventListener('click', requestCode);
   emailInput.addEventListener('keydown', e => { if (e.key === 'Enter') requestCode(); });
   document.querySelector('#verify-code-button').addEventListener('click', verifyCode);

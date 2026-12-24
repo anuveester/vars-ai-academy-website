@@ -58,3 +58,16 @@ test("admins endpoint: add, refuse owner removal and self removal, remove", asyn
   assert.equal((await postAdmins({ request: req(owner, "POST", { email: "new@x.com", remove: true }), env })).status, 200);
   assert.ok(!db._rows.has("new@x.com"));
 });
+
+import { onRequestPost as refresh } from "../functions/api/admin/refresh.js";
+
+test("refresh issues a new token for a valid admin session only", async () => {
+  const env = baseEnv(fakeAdminDb(["second@x.com"]));
+  const token = await signSession("second@x.com", "sec");
+  const ok = await refresh({ request: req(token, "POST"), env });
+  assert.equal(ok.status, 200);
+  const data = await ok.json();
+  assert.equal(data.email, "second@x.com");
+  assert.ok(await adminFromToken(data.token, env));
+  assert.equal((await refresh({ request: req("nope", "POST"), env })).status, 401);
+});
