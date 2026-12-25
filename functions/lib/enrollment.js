@@ -317,6 +317,14 @@ export async function enrollmentReport(db, nowMs = Date.now(), cohort = COHORT) 
     };
   });
   const paidRows = rows.filter((r) => r.amount_paid > 0);
+  // Money KPIs come from the payment ledger. Refund rows exist only after the Razorpay API showed the
+  // refund as processed (admin "refunded" action), so a refund that is merely requested never lowers Net.
+  const ledger = payments?.results || [];
+  const captured = ledger.filter((p) => p.payment_type !== TYPES.REFUND);
+  const refunds = ledger.filter((p) => p.payment_type === TYPES.REFUND);
+  const sumPaise = (list) => list.reduce((sum, p) => sum + Number(p.amount || 0), 0);
+  const grossPaise = sumPaise(captured), refundPaise = sumPaise(refunds);
+  const studentPaidPaise = paidRows.reduce((sum, r) => sum + r.amount_paid, 0);
   const kpis = {
     seatsReserved: rows.filter((r) => r.seat_state === "RESERVED").length,
     activeHolds: rows.filter((r) => r.activeHold).length,
@@ -325,7 +333,11 @@ export async function enrollmentReport(db, nowMs = Date.now(), cohort = COHORT) 
     pricePending: rows.filter((r) => r.price_lock === "PENDING_CAPTURE_EVENT").length,
     overdue: rows.filter((r) => r.status === "PAYMENT_OVERDUE").length,
     refundPending: rows.filter((r) => r.status === "REFUND_PENDING").length,
-    collected: paidRows.reduce((sum, r) => sum + r.amount_paid, 0) / 100,
+    collected: studentPaidPaise / 100, // unchanged legacy figure (sum of amount_paid); shown as a check, not as Net
+    grossCollected: grossPaise / 100,
+    refundsCompleted: refundPaise / 100,
+    refundsCompletedCount: refunds.length,
+    netCollected: (grossPaise - refundPaise) / 100,
     outstanding: rows.filter((r) => ["SEAT_RESERVED_BALANCE_PENDING", "PAYMENT_OVERDUE"].includes(r.status) && r.balance != null)
       .reduce((sum, r) => sum + r.balance, 0) / 100,
     couponUsed: Number(coupons?.n || 0),
@@ -333,5 +345,14 @@ export async function enrollmentReport(db, nowMs = Date.now(), cohort = COHORT) 
       + (exceptions?.results || []).length
   };
   kpis.seatsLeft = Math.max(0, cohort.seats - kpis.seatsReserved - kpis.activeHolds);
-  return { ...base, tableMissing: false, kpis, rows, backfillExceptions: exceptions?.results || [] };
+  const money = {
+    capturedPayments: captured.length, grossCollected: kpis.grossCollected,
+    verifiedRefunds: refunds.length, refundsCompleted: kpis.refundsCompleted,
+    netCollected: kpis.netCollected, refundPendingEnrolments: kpis.refundPending,
+    studentAmountPaidTotal: kpis.collected,
+    // Every captured payment adds to some student's amount_paid, and refunds never lower it,
+    // so these two must match; a mismatch is shown in the admin panel as a reconciliation problem.
+    grossMatchesStudentTotals: grossPaise === studentPaidPaise
+  };
+  return { ...base, tableMissing: false, kpis, money, rows, backfillExceptions: exceptions?.results || [] };
 }

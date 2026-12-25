@@ -361,8 +361,44 @@ test("24. refund: admin marks requested → REFUND_PENDING; REFUNDED only after 
   assert.equal((await act({ action: "refunded", refundId: "rfnd_ok" })).status, 200);
   assert.equal(row(db, o.data.enrollmentId).status, "REFUNDED");
   assert.ok(count(db, "SELECT COUNT(*) FROM program_audit WHERE action = 'refund_verified'") === 1);
+  const after = (await enrollmentReport(db)).kpis;
+  assert.equal(after.refundsCompleted, 499);
+  assert.equal(after.netCollected, 0);
   const unauth = await adminActionApi({ request: req("/api/admin/program-action", { enrollmentId: o.data.enrollmentId, action: "note", note: "x" }), env });
   assert.equal(unauth.status, 401);
+});
+
+test("money KPIs: Gross = captured payments, only Razorpay-verified refunds lower Net, pending refunds do not", async (t) => {
+  const { db, rz, env } = setup(t);
+  const headers = await adminHeaders(env);
+  const act = async (enrollmentId, body) =>
+    (await adminActionApi({ request: req("/api/admin/program-action", { enrollmentId, ...body }, headers), env })).status;
+  const full = await order(env, { type: "full", ...student(700) });
+  await callback(env, pay(rz, full.data.orderId)); // ₹2,999
+  const booked = await order(env, { type: "booking", ...student(701) });
+  await callback(env, pay(rz, booked.data.orderId)); // ₹499, balance ₹2,500 outstanding
+  const refundA = await order(env, { type: "booking", ...student(702) });
+  const pA = pay(rz, refundA.data.orderId);
+  await callback(env, pA); // ₹499, refund verified below
+  const refundB = await order(env, { type: "booking", ...student(703) });
+  await callback(env, pay(rz, refundB.data.orderId)); // ₹499, refund only requested
+
+  assert.equal(await act(refundA.data.enrollmentId, { action: "refund_requested", reason: "test" }), 200);
+  assert.equal(await act(refundB.data.enrollmentId, { action: "refund_requested", reason: "test" }), 200);
+  rz.refunds.set("rfnd_A", { id: "rfnd_A", payment_id: pA.id, amount: 49900, status: "processed" });
+  assert.equal(await act(refundA.data.enrollmentId, { action: "refunded", refundId: "rfnd_A" }), 200);
+
+  const { kpis, money } = await enrollmentReport(db);
+  assert.equal(kpis.grossCollected, 2999 + 499 * 3);
+  assert.equal(kpis.collected, kpis.grossCollected, "the legacy figure is unchanged and equals Gross");
+  assert.equal(kpis.refundsCompleted, 499, "the requested-only refund is not counted");
+  assert.equal(kpis.refundsCompletedCount, 1);
+  assert.equal(kpis.refundPending, 1);
+  assert.equal(kpis.netCollected, 2999 + 499 * 2);
+  assert.equal(kpis.outstanding, 2500, "refund-pending and refunded enrolments are not outstanding");
+  assert.equal(money.grossMatchesStudentTotals, true);
+  assert.equal(money.capturedPayments, 4);
+  assert.equal(money.verifiedRefunds, 1);
 });
 
 // ---------- 25: webinar regression ----------

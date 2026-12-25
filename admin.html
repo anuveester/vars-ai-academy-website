@@ -579,14 +579,19 @@
       if (!data.ok) { kpis.textContent = data.error || 'Could not load.'; return; }
       programData = data;
       const box = (label, value) => `<div style="padding:12px;border:1px solid #ffffff1f;border-radius:10px;background:#0b1224"><div style="font-size:11px;color:#9caaca">${label}</div><div style="font-size:22px;font-weight:700">${escapeHtml(value)}</div></div>`;
+      const inr = (n) => '₹' + Number(n || 0).toLocaleString('en-IN');
       if (data.tableMissing) {
         kpis.innerHTML = box('Legacy enrolled', data.legacy.enrolled + ' / ' + data.legacy.seats) + box('Legacy revenue', '₹' + Number(data.legacy.revenue).toLocaleString('en-IN'));
       } else {
         const k = data.kpis;
         kpis.innerHTML = box('Seats reserved', k.seatsReserved + ' / ' + data.seats) + box('Seats left', k.seatsLeft) + box('Fully paid', k.fullyPaid) +
           box('Seat reserved (balance due)', k.seatReserved) + box('Price pending', k.pricePending) + box('Overdue', k.overdue) +
-          box('Collected', '₹' + Number(k.collected).toLocaleString('en-IN')) + box('Outstanding', '₹' + Number(k.outstanding).toLocaleString('en-IN')) +
-          box('Coupon used', k.couponUsed) + box('Exceptions', k.exceptions);
+          box('Gross Collected', inr(k.grossCollected)) + box('Refunds Completed', inr(k.refundsCompleted) + ' (' + k.refundsCompletedCount + ')') +
+          box('Net Collected', inr(k.netCollected)) + box('Outstanding', inr(k.outstanding)) +
+          box('Refund pending', k.refundPending) + box('Coupon used', k.couponUsed) + box('Exceptions', k.exceptions);
+        if (data.money && !data.money.grossMatchesStudentTotals) {
+          kpis.innerHTML += box('⚠ Reconciliation', 'Gross ' + inr(data.money.grossCollected) + ' ≠ student totals ' + inr(data.money.studentAmountPaidTotal));
+        }
       }
       renderProgramTable();
       renderProgramDetail();
