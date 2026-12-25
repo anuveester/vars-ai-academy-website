@@ -3,7 +3,7 @@
 .admin-wide>*{grid-column:1/-1;margin-top:0!important;min-width:0}
 @media(min-width:1100px){.admin-wide{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#event-form,#admins-panel{grid-column:auto}}
 #email-panel,#code-panel{max-width:560px}
-#event-form,#admins-panel,#crm-panel,#students-panel,#funnel-panel,#leads-panel,#reminder-panel,#whatsapp-test-panel{background:#0d1428;border:1px solid #ffffff14;border-radius:16px;padding:20px 22px;box-shadow:0 10px 30px #0004}
+#event-form,#admins-panel,#crm-panel,#program-panel,#students-panel,#funnel-panel,#leads-panel,#reminder-panel,#whatsapp-test-panel{background:#0d1428;border:1px solid #ffffff14;border-radius:16px;padding:20px 22px;box-shadow:0 10px 30px #0004}
 #crm-panel{width:auto!important}
 .admin-wide h2{font:700 18px var(--display);margin:0 0 6px}
 .admin-wide h3{font-size:14px;margin:18px 0 8px;color:#dbe2f5}
@@ -20,7 +20,7 @@
 @media(max-width:760px){
   .legal-main{padding-top:36px}
   .legal-main h1{font-size:30px}
-  #event-form,#admins-panel,#crm-panel,#students-panel,#funnel-panel,#leads-panel,#reminder-panel,#whatsapp-test-panel{padding:16px 14px}
+  #event-form,#admins-panel,#crm-panel,#program-panel,#students-panel,#funnel-panel,#leads-panel,#reminder-panel,#whatsapp-test-panel{padding:16px 14px}
   .admin-wide div[style*="overflow-x:auto"]{border:0;background:none;max-height:none}
   .rtable thead{display:none}
   .rtable,.rtable tbody,.rtable tr,.rtable td{display:block;width:100%}
@@ -96,6 +96,21 @@
     </table>
   </div>
 </div>
+
+  <div id="program-panel" hidden>
+    <h2 style="font-size:20px">Builder Program (₹2,999)</h2>
+    <p style="font-size:12px;color:#b2bdd1">Yeh link logon ko bhejo. Koi pay karega toh woh yahan apne aap dikhega (har minute refresh). Webinar code sirf live bolna, kahin likhna nahi.</p>
+    <div class="payment-form" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0">
+      <input id="program-link" type="text" readonly value="https://varsaiacademy.com/program" style="flex:1;min-width:220px">
+      <button class="button button-small button-primary" id="program-copy-link" type="button">Copy link</button>
+      <button class="button button-small" id="program-copy-message" type="button">Copy WhatsApp message</button>
+      <a class="button button-small" href="program.html" target="_blank" rel="noopener">Open page</a>
+    </div>
+    <p id="program-copy-status" style="font-size:12px;margin:0"></p>
+    <div id="program-kpis" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:12px 0"></div>
+    <div style="overflow-x:auto"><table class="rtable" id="program-table" style="width:100%;border-collapse:collapse;font-size:13px;text-align:left"><tbody><tr><td style="padding:6px">Loading…</td></tr></tbody></table></div>
+    <div style="display:flex;gap:10px;align-items:center;margin-top:10px"><button class="button button-small button-primary" id="program-refresh" type="button">Refresh</button><span id="program-updated" style="font-size:12px;color:#9caaca"></span></div>
+  </div>
 
   <div id="students-panel" hidden style="margin-top:28px">
     <h2 style="font-size:18px">Students report (live from Razorpay)</h2>
@@ -307,6 +322,8 @@
       document.querySelector('#leads-panel').hidden = false;
       document.querySelector('#students-panel').hidden = false;
       loadStudents();
+      document.querySelector('#program-panel').hidden = false;
+      loadProgram();
       window.varsCrm?.init(configData.config);
       document.querySelector('#admins-panel').hidden = false;
       loadAdmins();
@@ -429,6 +446,39 @@
     }
   }
   document.querySelector('#students-refresh').addEventListener('click', loadStudents);
+
+  async function loadProgram() {
+    const istTime = iso => new Date(String(iso).replace(' ', 'T') + 'Z').toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+    const td = v => `<td style="padding:6px;border-top:1px solid #ffffff14">${escapeHtml(v)}</td>`;
+    const kpis = document.querySelector('#program-kpis');
+    const tableEl = document.querySelector('#program-table');
+    try {
+      const res = await fetch('/api/admin/program', { headers: { Authorization: 'Bearer ' + sessionToken } });
+      const data = await res.json();
+      if (!data.ok) { kpis.textContent = data.error || 'Could not load.'; return; }
+      const box = (label, value) => `<div style="padding:12px;border:1px solid #ffffff1f;border-radius:10px;background:#0b1224"><div style="font-size:11px;color:#9caaca">${label}</div><div style="font-size:22px;font-weight:700">${escapeHtml(value)}</div></div>`;
+      kpis.innerHTML = box('Enrolled', data.enrolled + ' / ' + data.seats) + box('Seats left', data.seatsLeft) +
+        box('Revenue', '₹' + Number(data.revenue).toLocaleString('en-IN')) + box('Webinar code used', data.withCode);
+      const head = '<thead><tr style="color:#9caaca">' + ['#', 'Paid at', 'Name', 'WhatsApp', 'Email', '₹', 'Code', 'Payment ID'].map(c => `<th style="padding:6px">${c}</th>`).join('') + '</tr></thead>';
+      const rows = data.rows.map((r, i) => `<tr>${td(data.rows.length - i)}${td(istTime(r.created_at))}${td(r.customer_name)}${td(r.customer_whatsapp)}${td(r.customer_email)}${td(Number(r.amount) / 100)}${td(Number(r.credit_applied) === 1 ? 'Yes' : 'No')}${td(r.payment_id)}</tr>`);
+      const empty = data.tableMissing ? 'Enrolment table missing in D1: run functions/migrations/0005_create_program_enrollments.sql once.' : 'No enrolments yet. Share the link above.';
+      tableEl.innerHTML = head + '<tbody>' + (rows.length ? rows.join('') : `<tr>${td(empty)}</tr>`) + '</tbody>';
+      document.querySelector('#program-updated').textContent = 'Updated ' + new Date().toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit' });
+    } catch {
+      kpis.textContent = 'Could not reach the server.';
+    }
+  }
+  document.querySelector('#program-refresh').addEventListener('click', loadProgram);
+  setInterval(() => { if (sessionToken && !document.querySelector('#program-panel').hidden) loadProgram(); }, 60000);
+
+  const programMessage = 'Namaste 🙏 VARS AI Builder Program ki seats khul gayi hain!\n🗓 6–30 Jan · Wed + Sat raat 8 baje · 8 live sessions\n💻 Ek mahine mein AI se apna asli app banao, bina coding ke\n👥 Sirf 20 seats · pehle session ke baad pasand na aaye toh poora refund\n👉 Seat yahan book karo: https://varsaiacademy.com/program';
+  async function copyText(text, label) {
+    const status = document.querySelector('#program-copy-status');
+    try { await navigator.clipboard.writeText(text); status.style.color = '#65e6d1'; status.textContent = label + ' copied.'; }
+    catch { status.style.color = '#e58bff'; status.textContent = 'Copy blocked by the browser: select the text and copy by hand.'; }
+  }
+  document.querySelector('#program-copy-link').addEventListener('click', () => copyText(document.querySelector('#program-link').value, 'Link'));
+  document.querySelector('#program-copy-message').addEventListener('click', () => copyText(programMessage, 'WhatsApp message'));
 
   async function loadAdmins() {
     const tbody = document.querySelector('#admins-table tbody');

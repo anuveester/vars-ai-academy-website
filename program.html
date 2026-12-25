@@ -3,33 +3,59 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#080b16">
+  <meta name="theme-color" content="#1b1240">
   <meta name="description" content="VARS AI Builder Program: one month, 8 live sessions, build one real app with AI. No coding background needed.">
   <title>Builder Program | VARS AI Academy</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
   <style>
-    .program-grid{display:grid;gap:14px;margin:18px 0}
-    .program-card{border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:16px 18px;background:rgba(255,255,255,.03)}
-    .program-card h3{margin:0 0 6px;font-size:16px}
-    .program-card p{margin:0}
-    .price-line{font-size:30px;font-weight:700;margin:6px 0}
-    .price-line s{font-size:18px;opacity:.55;margin-right:8px}
+    /* Light, energetic theme for the Builder Program page only (Founder, 25 Dec). */
+    body.light{--bg:#f7f6ff;--text:#151a33;--muted:#5b6478;color-scheme:light;background:radial-gradient(1200px 500px at 85% -10%,#ffe9d6 0,transparent 60%),radial-gradient(900px 500px at -10% 10%,#e6e0ff 0,transparent 55%),#f7f6ff;color:#151a33}
+    body.light .site-header{width:100%;max-width:none;padding:0 max(20px,calc((100% - 1100px)/2));box-sizing:border-box;background:linear-gradient(105deg,#1b1240,#24306b);border-bottom:0}
+    body.light .legal-main{padding-top:40px}
+    body.light h1{color:#151a33;margin:14px 0 10px}
+    body.light h2{color:#151a33}
+    body.light .updated{color:#3d4560;font-size:17px;max-width:640px}
+    body.light .legal-content{color:#3d4560;max-width:860px}
+    body.light .legal-content a{color:#5b34e0}
+    .badge{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;background:#fff3e6;color:#c2410c;font-size:12px;font-weight:700;letter-spacing:.6px;border:1px solid #fed7aa}
+    .hero-points{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 6px}
+    .hero-points span{background:#fff;border:1px solid #e4e1f5;border-radius:999px;padding:7px 14px;font-size:13px;font-weight:600;color:#2a2f4a;box-shadow:0 2px 8px #4b3bb012}
+    .program-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:22px 0}
+    .program-card{background:#fff;border:1px solid #ebe8f7;border-top:4px solid #7c4dff;border-radius:14px;padding:16px 18px;box-shadow:0 8px 24px #3a2a9914}
+    .program-card:nth-child(2){border-top-color:#2f7bff}.program-card:nth-child(3){border-top-color:#00b894}.program-card:nth-child(4){border-top-color:#ff8a00}.program-card:nth-child(5){border-top-color:#e8457b}.program-card:nth-child(6){border-top-color:#16a34a;background:#f0fdf4}
+    .program-card h3{margin:0 0 6px;font-size:16px;color:#151a33}
+    .program-card p{margin:0;color:#4a5170}
+    .enrol-box{background:#fff;border:1px solid #e4e1f5;border-radius:18px;padding:22px 22px 8px;box-shadow:0 18px 40px #3a2a991f;max-width:560px}
+    body.light .enrol-box h2{margin-top:0}
+    .price-line{font:700 40px var(--display);margin:6px 0;color:#151a33}
+    .price-line s{font-size:20px;color:#8a90a6;margin-right:10px}
+    .seats-note{display:inline-block;background:#fff1f2;color:#be123c;border-radius:8px;padding:4px 10px;font-size:12px;font-weight:700}
     .code-row{display:flex;gap:8px}
     .code-row input{flex:1}
+    body.light .payment-form input{background:#fbfaff;color:#151a33;border:1px solid #d9d5ee;font-size:14px;padding:12px}
+    body.light .payment-form input:focus{border-color:#7c4dff;box-shadow:0 0 0 3px #7c4dff22}
+    body.light .payment-form label{color:#2a2f4a;font-weight:600;font-size:13px}
+    body.light .button{width:auto}
+    body.light #pay-button{font-size:15px;padding:15px 20px;background:linear-gradient(105deg,#ff6a00,#ee0979);box-shadow:0 10px 28px #ee097944}
+    body.light #apply-code{background:#efeaff;color:#4c2fd1;border:1px solid #d6ccff}
     .button:disabled{opacity:.45;cursor:not-allowed;transform:none!important;box-shadow:none!important}
     #program-form input{width:100%;box-sizing:border-box}
+    body.light .site-footer{background:#fff;border-top:1px solid #ebe8f7}
+    body.light .footer-bottom{color:#6b7280;font-size:11px}
+    body.light .footer-bottom a{color:#5b34e0}
   </style>
 </head>
-<body>
+<body class="light">
 <header class="site-header">
   <a class="brand" href="index.html"><img class="brand-logo" src="assets/vars-ai-logo.svg" alt="VARS AI Academy — Learn AI. Build Anything."></a>
   <a class="button button-small button-primary" href="#enrol">Enrol</a>
 </header>
 <main class="section-shell legal-main">
-  <span class="section-kicker">FOUNDING BATCH · MAX 20 PEOPLE</span>
+  <span class="badge">🚀 FOUNDING BATCH · SIRF 20 SEATS</span>
   <h1>VARS AI Builder Program</h1>
   <p class="updated">One month. Eight live sessions. One real app that you build yourself, with AI, and can share with a link.</p>
+  <div class="hero-points"><span>🗓 6 – 30 January 2027</span><span>⏰ Wed &amp; Sat, 8 PM IST</span><span>💻 No coding needed</span><span>✅ Full refund after session 1</span></div>
 
   <div class="legal-content">
     <div class="program-grid">
@@ -41,7 +67,9 @@
       <div class="program-card"><h3>Zero-risk promise</h3><p>Attend the first session. If you feel it's not for you, tell us and you get a full refund.</p></div>
     </div>
 
+    <div class="enrol-box">
     <h2 id="enrol">Enrol</h2>
+    <span class="seats-note">Max 20 seats · taught live and personally</span>
     <p class="price-line" id="price-line">₹2,999</p>
     <p style="font-size:13px">Attended the 27 December webinar? Enter the code shared in the session to pay ₹2,500 (webinar attendee price). Valid till 29 December 2026.</p>
 
@@ -57,6 +85,7 @@
       <p id="pay-status" style="font-size:12px"></p>
       <p style="font-size:12px">One-time payment. Refund terms: <a href="refund.html">Refund Policy</a>.</p>
     </form>
+    </div>
 
     <div id="program-success" hidden>
       <h2>You're in! 🎉</h2>
@@ -92,7 +121,7 @@
     if (!code) { showPrice(299900, false); codeStatus.textContent = ''; return; }
     const { data } = await post('/api/program-order', { quoteOnly: true, code });
     showPrice(data.amount || 299900, data.creditApplied);
-    codeStatus.style.color = data.creditApplied ? '#65e6d1' : '#e58bff';
+    codeStatus.style.color = data.creditApplied ? '#0f8a5f' : '#c0265c';
     codeStatus.textContent = data.creditApplied ? 'Code applied: webinar attendee price.' : (data.codeError || 'Could not check the code.');
   });
 
@@ -100,7 +129,7 @@
     event.preventDefault();
     const customer = { name: form.elements['name'].value.trim(), email: form.elements['email'].value.trim(), whatsapp: form.elements['whatsapp'].value.trim(), code: form.elements['code'].value.trim() };
     payButton.disabled = true;
-    payStatus.style.color = '#b2bdd1';
+    payStatus.style.color = '#5b6478';
     payStatus.textContent = 'Creating a secure order…';
     try {
       const { ok, data: order } = await post('/api/program-order', customer);
@@ -119,7 +148,7 @@
           payStatus.textContent = 'Payment received. Confirming…';
           const { data } = await post('/api/program-verify', response);
           if (!data.verified) {
-            payStatus.style.color = '#e58bff';
+            payStatus.style.color = '#c0265c';
             payStatus.textContent = (data.error || 'We could not confirm the payment yet.') + ' Order reference: ' + order.orderId + '. Please do not pay again; contact us.';
             return;
           }
@@ -136,14 +165,14 @@
       });
       checkout.on('payment.failed', response => {
         payButton.disabled = false;
-        payStatus.style.color = '#e58bff';
+        payStatus.style.color = '#c0265c';
         payStatus.textContent = response?.error?.description || 'Payment failed. You may retry.';
       });
       checkout.open();
       payStatus.textContent = 'Razorpay Checkout opened.';
     } catch (error) {
       payButton.disabled = false;
-      payStatus.style.color = '#e58bff';
+      payStatus.style.color = '#c0265c';
       payStatus.textContent = error.message || 'Could not start checkout. Please try again.';
     }
   });

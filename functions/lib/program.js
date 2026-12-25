@@ -77,3 +77,30 @@ export async function recordEnrollment(payment, order, env, fetchImpl = (...args
   }
   return inserted;
 }
+
+// programReport — what the admin Builder Program panel shows: every enrolment (newest first),
+// seats left and revenue. tableMissing = migration 0005 was never run in this D1 database.
+export async function programReport(db) {
+  const base = { seats: PROGRAM.seats, scheduleLabel: PROGRAM.scheduleLabel, creditDeadlineISO: PROGRAM.creditDeadlineISO };
+  if (!db) return { ...base, tableMissing: true, rows: [], enrolled: 0, seatsLeft: PROGRAM.seats, revenue: 0, withCode: 0 };
+  let rows;
+  try {
+    const result = await db.prepare(
+      `SELECT payment_id, amount, credit_applied, customer_name, customer_email, customer_whatsapp, created_at
+         FROM program_enrollments ORDER BY created_at DESC`
+    ).all();
+    rows = result?.results || [];
+  } catch {
+    return { ...base, tableMissing: true, rows: [], enrolled: 0, seatsLeft: PROGRAM.seats, revenue: 0, withCode: 0 };
+  }
+  const revenue = rows.reduce((sum, r) => sum + Number(r.amount || 0), 0) / 100;
+  return {
+    ...base,
+    tableMissing: false,
+    rows,
+    enrolled: rows.length,
+    seatsLeft: Math.max(0, PROGRAM.seats - rows.length),
+    revenue,
+    withCode: rows.filter((r) => Number(r.credit_applied) === 1).length
+  };
+}

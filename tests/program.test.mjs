@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { PROGRAM, quote, isProgramOrder, recordEnrollment } from "../functions/lib/program.js";
+import { PROGRAM, quote, isProgramOrder, recordEnrollment, programReport } from "../functions/lib/program.js";
 import { onRequestPost as programOrder } from "../functions/api/program-order.js";
 import { onRequestPost as programVerify } from "../functions/api/program-verify.js";
 import { hmacSha256Hex } from "../functions/lib/admin-auth.js";
@@ -126,4 +126,21 @@ test("webhook records a program payment whose product note is only on the order 
   } finally {
     globalThis.fetch = originalFetch;
   }
+});
+
+test("programReport counts seats, revenue and code use, and flags a missing table", async () => {
+  const rows = [
+    { payment_id: "pay_b", amount: 250000, credit_applied: 1, customer_name: "B", created_at: "2026-12-27 06:00:00" },
+    { payment_id: "pay_a", amount: 299900, credit_applied: 0, customer_name: "A", created_at: "2026-12-26 06:00:00" }
+  ];
+  const db = { prepare() { return { async all() { return { results: rows }; } }; } };
+  const report = await programReport(db);
+  assert.equal(report.enrolled, 2);
+  assert.equal(report.seatsLeft, PROGRAM.seats - 2);
+  assert.equal(report.revenue, 5499);
+  assert.equal(report.withCode, 1);
+  assert.equal(report.tableMissing, false);
+  const broken = { prepare() { return { async all() { throw new Error("no such table"); } }; } };
+  assert.equal((await programReport(broken)).tableMissing, true);
+  assert.equal((await programReport(undefined)).seatsLeft, PROGRAM.seats);
 });
