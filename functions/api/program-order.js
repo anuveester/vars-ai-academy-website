@@ -1,44 +1,19 @@
-import { PROGRAM, quote } from "../lib/program.js";
+import { COHORT, PROGRAM, quote } from "../lib/program.js";
+import { TYPES, normalizeStudent, holdSeat, recordOrder, seatsLeft, sweepOverdue, getEnrollment, openBalanceOrder } from "../lib/enrollment.js";
+import { verifyResumeToken, isEnrollmentId } from "../lib/resume-token.js";
 
-// POST { name, email, whatsapp, code?, quoteOnly? } — creates a Razorpay order for the
-// Builder Program. The amount is always decided here from the code, never by the browser.
-// With quoteOnly: true it just returns the price for the code (for the "Apply" button).
+// POST — creates a Razorpay order for the Builder Program (design: docs/PROGRAM_ENROLLMENT_DESIGN.md).
+//   { quoteOnly: true, code? }                          → price preview + seats left (no order)
+//   { type: "booking" | "full", name, email, whatsapp, code? } → 15-min server seat hold, then the order
+//   { type: "balance", enrollmentId, token }            → order for the server-computed outstanding balance
+// Missing type = "full" (the pre-upgrade page). The browser never decides an amount.
 
 const json = (data, status = 200) => new Response(JSON.stringify(data), {
   status,
   headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }
 });
 
-const clean = (value, max) => String(value || "").trim().replace(/[<>]/g, "").slice(0, max);
-
-export async function onRequestPost({ request, env }) {
-  const origin = request.headers.get("Origin");
-  if (origin && origin !== new URL(request.url).origin) {
-    return json({ error: "Request origin not allowed." }, 403);
-  }
-
-  let data;
-  try { data = await request.json(); } catch { return json({ error: "Invalid request." }, 400); }
-
-  const price = quote(data.code);
-  if (data.quoteOnly) {
-    return json({ amount: price.amount, creditApplied: price.creditApplied, codeError: price.codeError || "" });
-  }
-
-  if (!env.RAZORPAY_KEY_ID || !env.RAZORPAY_KEY_SECRET) {
-    return json({ error: "Online payment is not configured yet. Please try again later." }, 503);
-  }
-
-  const name = clean(data.name, 80);
-  const email = clean(data.email, 120).toLowerCase();
-  const whatsapp = clean(data.whatsapp, 16).replace(/[^0-9+]/g, "");
-  if (name.length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !/^\+?[0-9]{10,15}$/.test(whatsapp)) {
-    return json({ error: "Please enter a valid name, email and WhatsApp number." }, 400);
-  }
-  if (data.code && price.codeError) {
-    return json({ error: price.codeError + " Remove the code to pay the full fee." }, 400);
-  }
-
+async function createRazorpayOrder(env, amount, notes) {
   const receipt = "varsprog_" + crypto.randomUUID().replace(/-/g, "").slice(0, 22);
   let response;
   try {
@@ -48,27 +23,107 @@ export async function onRequestPost({ request, env }) {
         authorization: "Basic " + btoa(env.RAZORPAY_KEY_ID + ":" + env.RAZORPAY_KEY_SECRET),
         "content-type": "application/json"
       },
-      body: JSON.stringify({
-        amount: price.amount,
-        currency: "INR",
-        receipt,
-        notes: {
-          product: PROGRAM.product,
-          customer_name: name,
-          customer_email: email,
-          customer_whatsapp: whatsapp,
-          credit_applied: String(price.creditApplied),
-          program_start: PROGRAM.startLabel
-        }
-      })
+      body: JSON.stringify({ amount, currency: "INR", receipt, notes: { product: PROGRAM.product, program_start: PROGRAM.startLabel, ...notes } })
     });
   } catch {
-    return json({ error: "Razorpay could not be reached. Please try again." }, 502);
+    return { error: json({ error: "Razorpay could not be reached. Please try again." }, 502) };
+  }
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok || !result.id) return { error: json({ error: "Unable to create a payment order. Please retry or contact VARS AI." }, 502) };
+  return { order: result };
+}
+
+async function balanceOrder(data, env, db, nowMs) {
+  if (!env.ENROLLMENT_LINK_SECRET) return json({ error: "Balance payment link is not configured yet. Please contact VARS AI." }, 503);
+  const enrollmentId = String(data.enrollmentId || "");
+  if (!isEnrollmentId(enrollmentId)) return json({ error: "This link is not valid. Use \"Lost your link?\" on the program page." }, 404);
+  await sweepOverdue(db, nowMs);
+  const e = await getEnrollment(db, enrollmentId);
+  if (!e || !(await verifyResumeToken(env.ENROLLMENT_LINK_SECRET, enrollmentId, data.token, e.token_version, nowMs))) {
+    return json({ error: "This link is not valid or has expired. Use \"Lost your link?\" on the program page." }, 404);
+  }
+  if (e.status === "PAYMENT_OVERDUE") return json({ error: "The balance deadline has passed. Please contact us for a refund or a next-batch transfer." }, 409);
+  if (e.status === "ENROLLED_PAID") return json({ error: "Your fee is fully paid. Nothing more is due." }, 409);
+  if (e.status !== "SEAT_RESERVED_BALANCE_PENDING") return json({ error: "No balance can be paid for this enrolment right now. Please contact us." }, 409);
+  if (e.price_lock !== "LOCKED" || e.final_amount == null) return json({ error: "Your fee confirmation is still in progress. Please try again in a few minutes." }, 409);
+  if (nowMs > Date.parse(e.balance_due_at)) return json({ error: "The balance deadline has passed. Please contact us." }, 409);
+  const due = e.final_amount - e.amount_paid;
+  if (due <= 0) return json({ error: "Nothing is due." }, 409);
+
+  const open = await openBalanceOrder(db, enrollmentId, due, nowMs);
+  if (open) return json({ orderId: open.order_id, amount: due, currency: "INR", keyId: env.RAZORPAY_KEY_ID, enrollmentId, type: "balance" });
+  const created = await createRazorpayOrder(env, due, {
+    enrollment_id: enrollmentId, payment_type: TYPES.BALANCE, coupon_applied: "0",
+    customer_name: e.student_name, customer_email: e.email, customer_whatsapp: e.whatsapp
+  });
+  if (created.error) return created.error;
+  await recordOrder(db, { orderId: created.order.id, enrollmentId, paymentType: TYPES.BALANCE, amount: due, couponApplied: false }, nowMs).catch(() => {});
+  return json({ orderId: created.order.id, amount: created.order.amount, currency: created.order.currency, keyId: env.RAZORPAY_KEY_ID, enrollmentId, type: "balance" });
+}
+
+export async function onRequestPost({ request, env }) {
+  const origin = request.headers.get("Origin");
+  if (origin && origin !== new URL(request.url).origin) {
+    return json({ error: "Request origin not allowed." }, 403);
   }
 
-  const result = await response.json().catch(() => ({}));
-  if (!response.ok || !result.id) {
-    return json({ error: "Unable to create a payment order. Please retry or contact VARS AI." }, 502);
+  let data;
+  try { data = await request.json(); } catch { return json({ error: "Invalid request." }, 400); }
+  const db = env.NOTIFICATIONS_DB;
+  const nowMs = Date.now();
+
+  const price = quote(data.code);
+  if (data.quoteOnly) {
+    let left = null;
+    try { if (db) left = await seatsLeft(db, nowMs); } catch { left = null; }
+    return json({
+      amount: price.amount, creditApplied: price.creditApplied, codeError: price.codeError || "",
+      bookingEnabled: COHORT.bookingEnabled, bookingAmount: COHORT.bookingAmount,
+      balanceAfterBooking: price.amount - COHORT.bookingAmount, seatsLeft: left
+    });
   }
-  return json({ orderId: result.id, amount: result.amount, currency: result.currency, keyId: env.RAZORPAY_KEY_ID });
+
+  const type = data.type || "full";
+  if (!["booking", "full", "balance"].includes(type)) return json({ error: "Invalid payment option." }, 400);
+  if (!env.RAZORPAY_KEY_ID || !env.RAZORPAY_KEY_SECRET) {
+    return json({ error: "Online payment is not configured yet. Please try again later." }, 503);
+  }
+  if (type === "balance") {
+    if (!db) return json({ error: "Enrolment system is not configured yet." }, 503);
+    try { return await balanceOrder(data, env, db, nowMs); } catch { return json({ error: "Could not prepare the balance payment. Please try again." }, 503); }
+  }
+
+  const student = normalizeStudent(data);
+  if (!student) return json({ error: "Please enter a valid name, email and WhatsApp number." }, 400);
+  if (data.code && price.codeError) {
+    return json({ error: price.codeError + " Remove the code to pay the full fee." }, 400);
+  }
+  if (type === "booking" && !COHORT.bookingEnabled) return json({ error: "Seat booking is not open. Please pay the full fee." }, 400);
+  if (!db) return json({ error: "Enrolment system is not configured yet. Please try again later." }, 503);
+
+  let held;
+  try {
+    held = await holdSeat(db, student, String(data.code || "").trim().toUpperCase().slice(0, 20), nowMs);
+  } catch {
+    return json({ error: "Could not reserve a seat right now. Please try again." }, 503);
+  }
+  if (held.error === "full") return json({ error: `All ${COHORT.seats} seats are taken.`, seatsFull: true }, 409);
+  if (held.error === "exists") {
+    return json({ error: "This email already has an enrolment. Check your email for your private link, or use \"Lost your link?\" below." }, 409);
+  }
+
+  const enrollmentId = held.enrollment.enrollment_id;
+  const amount = type === "booking" ? COHORT.bookingAmount : price.amount;
+  const paymentType = type === "booking" ? TYPES.BOOKING : TYPES.FULL;
+  const created = await createRazorpayOrder(env, amount, {
+    enrollment_id: enrollmentId, payment_type: paymentType, coupon_applied: price.creditApplied ? "1" : "0",
+    customer_name: student.name, customer_email: student.email, customer_whatsapp: student.whatsapp,
+    credit_applied: String(price.creditApplied)
+  });
+  if (created.error) return created.error;
+  await recordOrder(db, { orderId: created.order.id, enrollmentId, paymentType, amount, couponApplied: price.creditApplied }, nowMs).catch(() => {});
+  return json({
+    orderId: created.order.id, amount: created.order.amount, currency: created.order.currency, keyId: env.RAZORPAY_KEY_ID,
+    enrollmentId, type, holdExpiresAt: held.enrollment.hold_expires_at
+  });
 }

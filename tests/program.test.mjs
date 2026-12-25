@@ -4,6 +4,7 @@ import { PROGRAM, quote, isProgramOrder, recordEnrollment, programReport } from 
 import { onRequestPost as programOrder } from "../functions/api/program-order.js";
 import { onRequestPost as programVerify } from "../functions/api/program-verify.js";
 import { hmacSha256Hex } from "../functions/lib/admin-auth.js";
+import { createSqliteD1 } from "./helpers/sqlite-d1.mjs";
 
 const beforeDeadline = new Date("2026-12-28T10:00:00+05:30");
 const afterDeadline = new Date("2026-12-30T00:00:01+05:30");
@@ -34,7 +35,8 @@ test("program-order never lets the browser choose the amount and keeps the code 
       method: "POST",
       body: JSON.stringify({ name: "Rahul Kumar", email: "r@example.com", whatsapp: "9876543210", amount: 100 })
     });
-    const res = await programOrder({ request, env: { RAZORPAY_KEY_ID: "k", RAZORPAY_KEY_SECRET: "s" } });
+    // 26 Dec: orders now need D1 (server seat hold, fail closed without it), so a real SQLite D1 is passed.
+    const res = await programOrder({ request, env: { RAZORPAY_KEY_ID: "k", RAZORPAY_KEY_SECRET: "s", NOTIFICATIONS_DB: createSqliteD1() } });
     const data = await res.json();
     assert.equal(sentBody.amount, 299900);
     assert.equal(sentBody.notes.product, PROGRAM.product);
@@ -117,7 +119,8 @@ test("webhook records a program payment whose product note is only on the order 
   const body = JSON.stringify({ event: "payment.captured", payload: { payment: { entity: payment } } });
   const signature = await hmacSha256Hex("whsec_test", body);
   const originalFetch = globalThis.fetch;
-  globalThis.fetch = async (url) => new Response(JSON.stringify(String(url).includes("/orders/") ? order : {}));
+  // 26 Dec: the webhook now also fetches the payment from the Razorpay API (independent verification).
+  globalThis.fetch = async (url) => new Response(JSON.stringify(String(url).includes("/orders/") ? order : String(url).includes("/payments/") ? payment : {}));
   try {
     const request = new Request("https://academy.example/api/webhook-razorpay", { method: "POST", headers: { "X-Razorpay-Signature": signature }, body });
     const data = await (await webhook({ request, env })).json();

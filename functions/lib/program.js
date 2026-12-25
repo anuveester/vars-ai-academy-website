@@ -2,15 +2,37 @@
 // the webinar-credit code and the schedule shown on program.html and charged by Razorpay.
 // The credit code is only ever checked here on the server — it is never sent to the browser.
 
-export const PROGRAM = {
+// COHORT is the single source of truth for the January 2027 batch: amounts, coupon, seats, hold,
+// first session and the balance deadline (design: docs/PROGRAM_ENROLLMENT_DESIGN.md §1).
+export const COHORT = {
+  programId: "builder",
+  cohortId: "2027-01",
   product: "VARS AI Builder Program",
-  fullAmount: 299900,          // paise, ₹2,999
-  creditAmount: 250000,        // paise, ₹2,500 with the webinar code (webinar attendee price)
-  creditCode: "WEBINAR499",    // announced live in the 27 Dec webinar only
-  creditDeadlineISO: "2026-12-29T23:59:59+05:30", // webinar + 48h, rounded to end of day
+  regularAmount: 299900,       // paise, ₹2,999
+  bookingAmount: 49900,        // paise, ₹499 seat booking (part of the fee, not extra)
+  coupon: { code: "WEBINAR499", discount: 49900, validUntilISO: "2026-12-29T23:59:59+05:30" },
+  seats: 20,
+  holdMinutes: 15,
+  firstSessionISO: "2027-01-06T20:00:00+05:30",
+  balanceDueHoursBefore: 24,   // => 5 January 2027, 8:00 PM IST
+  bookingEnabled: true,        // kill-switch: false = full payment only
   startLabel: "Week of Monday, 4 January 2027",
-  scheduleLabel: "Wednesday & Saturday, 8:00 PM IST · 8 live sessions (6 – 30 January 2027)",
-  seats: 20
+  scheduleLabel: "Wednesday & Saturday, 8:00 PM IST · 8 live sessions (6 – 30 January 2027)"
+};
+
+export const balanceDueAt = (cohort = COHORT) =>
+  new Date(Date.parse(cohort.firstSessionISO) - cohort.balanceDueHoursBefore * 3600 * 1000);
+
+// Legacy shape used by the existing full-payment code, derived from COHORT (no second copy of values).
+export const PROGRAM = {
+  product: COHORT.product,
+  fullAmount: COHORT.regularAmount,
+  creditAmount: COHORT.regularAmount - COHORT.coupon.discount, // ₹2,500 webinar attendee price
+  creditCode: COHORT.coupon.code,          // announced live in the 27 Dec webinar only
+  creditDeadlineISO: COHORT.coupon.validUntilISO,
+  startLabel: COHORT.startLabel,
+  scheduleLabel: COHORT.scheduleLabel,
+  seats: COHORT.seats
 };
 
 // quote — the amount to charge for an optional code at a given moment. Unknown or expired
@@ -31,6 +53,13 @@ export function quote(code, now = new Date()) {
 export function isProgramOrder(order) {
   return order?.notes?.product === PROGRAM.product && order.currency === "INR" &&
     (order.amount === PROGRAM.fullAmount || order.amount === PROGRAM.creditAmount);
+}
+
+// isProgramProductOrder — any Builder Program order (booking, full or balance, new or legacy):
+// the product note is set by the server when it creates the Razorpay order; amounts are checked
+// per payment type in lib/enrollment.js.
+export function isProgramProductOrder(order) {
+  return order?.notes?.product === PROGRAM.product && order.currency === "INR" && Number(order.amount) > 0;
 }
 
 // recordEnrollment — idempotent (payment_id is UNIQUE): the client callback and the
