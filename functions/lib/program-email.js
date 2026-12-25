@@ -66,18 +66,25 @@ export async function sendProgramEmail(env, message, fetchImpl = (...args) => fe
     return "failed";
   }
   if (hooks.afterClaim) await hooks.afterClaim();
+  let stored;
   try {
     await db.prepare(`UPDATE program_email_log SET provider_requested_at = ? WHERE dedupe_key = ? AND status = 'sending'`).bind(now, key).run();
+    stored = await db.prepare(`SELECT recipient, payload, provider_key FROM program_email_log WHERE dedupe_key = ?`).bind(key).first();
   } catch {
     return "failed"; // lease expires → back to pending (provider never called)
   }
+  // Resend idempotency (Founder-verified 25 Dec): the same Idempotency-Key must carry the SAME payload, and
+  // keys are kept 24 hours. Every attempt therefore sends the payload stored on the first attempt, never a
+  // rebuilt one, with the row's current provider key.
+  const payload = JSON.parse(stored?.payload || "{}");
+  const providerKey = (stored?.provider_key || key).slice(0, 256);
 
   let status, providerId = null, detail;
   try {
     const response = await fetchImpl("https://api.resend.com/emails", {
       method: "POST",
-      headers: { authorization: "Bearer " + env.RESEND_API_KEY, "content-type": "application/json", "Idempotency-Key": key.slice(0, 256) },
-      body: JSON.stringify({ from: SENDER, to: [message.to], subject: message.subject, html: message.html })
+      headers: { authorization: "Bearer " + env.RESEND_API_KEY, "content-type": "application/json", "Idempotency-Key": providerKey },
+      body: JSON.stringify({ from: SENDER, to: [stored?.recipient || message.to], subject: payload.subject ?? message.subject, html: payload.html ?? message.html })
     });
     const data = await response.json().catch(() => ({}));
     if (response.ok) { status = "sent"; providerId = data.id || null; detail = "sent " + (providerId || ""); }
@@ -97,18 +104,31 @@ export async function sendProgramEmail(env, message, fetchImpl = (...args) => fe
   return status;
 }
 
+// Resend keeps an Idempotency-Key for 24 hours. The window is counted conservatively from the row's
+// created_at (the key cannot have been used before that) with a 1-hour safety margin.
+export const IDEMPOTENCY_WINDOW_MS = 23 * 3600 * 1000;
+
 // retryEmailByAdmin — explicit admin decision for a failed/unknown email: one more attempt with the stored
-// content and the same Idempotency-Key.
-export async function retryEmailByAdmin(env, dedupeKey, actor, fetchImpl = (...args) => fetch(...args), nowMs = Date.now()) {
+// payload. "failed" (the provider said no) and "unknown" within the window reuse the same key, so Resend
+// deduplicates. "unknown" past the window cannot be deduplicated: it needs confirmChecked (the admin checked
+// Resend → Emails for this recipient and it was not delivered) and then goes out under a new, audited key.
+export async function retryEmailByAdmin(env, dedupeKey, actor, fetchImpl = (...args) => fetch(...args), nowMs = Date.now(), { confirmChecked = false } = {}) {
   const db = env.NOTIFICATIONS_DB;
   const row = await db.prepare(`SELECT * FROM program_email_log WHERE dedupe_key = ?`).bind(dedupeKey).first();
   if (!row) return { ok: false, status: 404, error: "Email not found." };
   if (!["failed", "unknown"].includes(row.status)) return { ok: false, status: 409, error: "Only a failed or unknown email can be retried." };
+  const pastWindow = nowMs - Date.parse(row.created_at) > IDEMPOTENCY_WINDOW_MS;
+  if (row.status === "unknown" && pastWindow && !confirmChecked) {
+    return { ok: false, status: 409, needsReview: true, error: "More than 24 hours have passed, so Resend can no longer deduplicate this email. Check Resend → Emails for this recipient first; retry only if it was not delivered." };
+  }
   const payload = JSON.parse(row.payload || "{}");
+  const newKey = row.status === "unknown" && pastWindow ? `${dedupeKey}:after24h:${nowMs}` : null;
   await db.batch([
-    db.prepare(`UPDATE program_email_log SET status = 'pending', attempts = ?, updated_at = ? WHERE dedupe_key = ?`).bind(MAX_ATTEMPTS - 1, iso(nowMs), dedupeKey),
-    db.prepare(`INSERT INTO program_audit (enrollment_id, actor, action, detail, at) VALUES (?, ?, 'email_retry_approved', ?, ?)`)
-      .bind(row.enrollment_id, actor, `${dedupeKey} was ${row.status}`, iso(nowMs))
+    db.prepare(`UPDATE program_email_log SET status = 'pending', attempts = ?, provider_key = COALESCE(?, provider_key), updated_at = ? WHERE dedupe_key = ?`)
+      .bind(MAX_ATTEMPTS - 1, newKey, iso(nowMs), dedupeKey),
+    db.prepare(`INSERT INTO program_audit (enrollment_id, actor, action, detail, at) VALUES (?, ?, ?, ?, ?)`)
+      .bind(row.enrollment_id, actor, newKey ? "email_retry_after_window_confirmed" : "email_retry_approved",
+        `${dedupeKey} was ${row.status}${newKey ? "; admin confirmed Resend shows it was not delivered; new key " + newKey : ""}`, iso(nowMs))
   ]);
   const status = await sendProgramEmail(env, { dedupeKey, enrollmentId: row.enrollment_id, kind: row.kind, to: row.recipient, subject: payload.subject, html: payload.html }, fetchImpl, nowMs);
   return { ok: true, emailStatus: status };

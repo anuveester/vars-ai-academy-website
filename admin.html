@@ -528,7 +528,12 @@
     box.querySelectorAll('[data-email-retry]').forEach((b) => b.addEventListener('click', async () => {
       const unknown = b.textContent.startsWith('Review');
       if (!confirm(unknown ? 'The first attempt may already have reached the student (outcome unknown). Retry anyway? Resend gets the same Idempotency-Key.' : 'Retry this email?')) return;
-      const res = await programAction({ enrollmentId: r.enrollment_id, action: 'email_retry', dedupeKey: b.dataset.emailRetry });
+      let res = await programAction({ enrollmentId: r.enrollment_id, action: 'email_retry', dedupeKey: b.dataset.emailRetry });
+      if (!res.ok && res.needsReview) {
+        // Past Resend's 24-hour idempotency window: only after checking Resend → Emails for this recipient.
+        if (!confirm(res.error + '\n\nResend → Emails mein check kar liya aur email deliver NAHI hua? Tabhi OK dabao.')) return;
+        res = await programAction({ enrollmentId: r.enrollment_id, action: 'email_retry', dedupeKey: b.dataset.emailRetry, confirmChecked: true });
+      }
       const status = document.querySelector('#program-action-status');
       status.style.color = res.ok ? '#65e6d1' : '#e58bff';
       status.textContent = res.ok ? 'Email: ' + res.emailStatus : (res.error || 'Failed.');

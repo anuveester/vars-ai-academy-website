@@ -101,6 +101,7 @@ CREATE TABLE IF NOT EXISTS program_email_log (
   claimed_at             TEXT,
   provider_requested_at  TEXT,
   payload                TEXT,
+  provider_key           TEXT,
   created_at             TEXT NOT NULL,
   updated_at             TEXT NOT NULL
 );

@@ -184,7 +184,7 @@ export async function adminAction(env, actor, body, { nowMs = Date.now(), fetchI
     const key = String(body.dedupeKey || "");
     const owned = await db.prepare(`SELECT 1 AS x FROM program_email_log WHERE dedupe_key = ? AND enrollment_id = ?`).bind(key, id).first();
     if (!owned) return { ok: false, status: 404, error: "Email not found for this enrolment." };
-    return retryEmailByAdmin(env, key, actor, fetchImpl, nowMs);
+    return retryEmailByAdmin(env, key, actor, fetchImpl, nowMs, { confirmChecked: body.confirmChecked === true });
   }
 
   if (action === "refund_requested") {

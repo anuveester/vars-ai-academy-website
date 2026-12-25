@@ -689,3 +689,56 @@ test("resume token is never in a query string: links use the fragment and status
   const mails = rz.emails.filter((m) => m.to[0] === "s1400@example.com");
   assert.ok(mails.every((m) => !/program\?e=/.test(m.html)));
 });
+
+// ---------- Resend idempotency window (Founder-verified: same key + same payload, 24-hour retention) ----------
+test("email: every retry sends the payload stored on the first attempt (same key ⇒ same payload)", async (t) => {
+  const { rz, env } = setup(t, { resendOk: false });
+  const { sendProgramEmail, processEmailOutbox } = await import("../functions/lib/program-email.js");
+  const first = { dedupeKey: "test:payload", kind: "test", to: "p@example.com", subject: "Original", html: "<p>v1</p>" };
+  assert.equal(await sendProgramEmail(env, first), "failed");
+  rz.resendOk = true;
+  t.mock.timers.setTime(BEFORE_DEADLINE + 2 * 60 * 1000);
+  assert.equal(await sendProgramEmail(env, { ...first, subject: "Rebuilt", html: "<p>v2</p>" }), "sent");
+  await processEmailOutbox(env);
+  const calls = rz.emails.filter((m) => m.to[0] === "p@example.com");
+  assert.equal(calls.length, 2);
+  assert.ok(calls.every((m) => m.subject === "Original" && m.html === "<p>v1</p>" && m.idempotencyKey === "test:payload"));
+});
+
+test("email: an UNKNOWN email past 24 hours is not retried without an explicit Resend check; then a new, audited key is used", async (t) => {
+  const { db, rz, env } = setup(t);
+  const { sendProgramEmail } = await import("../functions/lib/program-email.js");
+  const o = await order(env, { type: "booking", ...student(1500) });
+  await callback(env, pay(rz, o.data.orderId));
+  const m = { dedupeKey: "test:old-unknown", enrollmentId: o.data.enrollmentId, kind: "test", to: "u@example.com", subject: "s", html: "h" };
+  assert.equal(await sendProgramEmail(env, m, async () => { throw new Error("timeout"); }), "unknown");
+  t.mock.timers.setTime(BEFORE_DEADLINE + 25 * 3600 * 1000);
+  const headers = await adminHeaders(env);
+  const act = async (extra) => {
+    const r = await adminActionApi({ request: req("/api/admin/program-action", { enrollmentId: o.data.enrollmentId, action: "email_retry", dedupeKey: m.dedupeKey, ...extra }, headers), env });
+    return { status: r.status, data: await r.json() };
+  };
+  const blocked = await act({});
+  assert.equal(blocked.status, 409);
+  assert.equal(blocked.data.needsReview, true);
+  assert.equal(rz.emails.filter((x) => x.to[0] === "u@example.com").length, 0);
+  const approved = await act({ confirmChecked: true });
+  assert.equal(approved.data.emailStatus, "sent");
+  const sent = rz.emails.filter((x) => x.to[0] === "u@example.com");
+  assert.equal(sent.length, 1);
+  assert.match(sent[0].idempotencyKey, /^test:old-unknown:after24h:/);
+  assert.equal(count(db, "SELECT COUNT(*) FROM program_audit WHERE action = 'email_retry_after_window_confirmed'"), 1);
+});
+
+test("email: an UNKNOWN email within 24 hours is retried by admin with the same key (Resend deduplicates)", async (t) => {
+  const { rz, env } = setup(t);
+  const { sendProgramEmail } = await import("../functions/lib/program-email.js");
+  const o = await order(env, { type: "booking", ...student(1600) });
+  await callback(env, pay(rz, o.data.orderId));
+  const m = { dedupeKey: "test:fresh-unknown", enrollmentId: o.data.enrollmentId, kind: "test", to: "w@example.com", subject: "s", html: "h" };
+  assert.equal(await sendProgramEmail(env, m, async () => { throw new Error("timeout"); }), "unknown");
+  t.mock.timers.setTime(BEFORE_DEADLINE + 2 * 3600 * 1000);
+  const r = await adminActionApi({ request: req("/api/admin/program-action", { enrollmentId: o.data.enrollmentId, action: "email_retry", dedupeKey: m.dedupeKey }, await adminHeaders(env)), env });
+  assert.equal((await r.json()).emailStatus, "sent");
+  assert.equal(rz.emails.find((x) => x.to[0] === "w@example.com").idempotencyKey, m.dedupeKey);
+});
