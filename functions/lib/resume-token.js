@@ -1,5 +1,5 @@
 // Signed resume link for a Builder Program enrolment (design §7). The link carries no personal data:
-//   /program?e=<enrollment_id>&t=v<version>.<expiry unix seconds>.<signature>
+//   /program#e=<enrollment_id>&t=v<version>.<expiry unix seconds>.<signature>
 // signature = first 32 hex of HMAC-SHA256(ENROLLMENT_LINK_SECRET, "resume|<id>|<version>|<expiry>").
 // Expiry: 30 days from issue. Revocation: bump program_students.token_version (old links stop working).
 // Missing secret = fail closed (no token is ever issued or accepted).
@@ -21,7 +21,9 @@ export async function issueResumeToken(secret, enrollmentId, version, nowMs = Da
 
 export async function resumeLink(secret, origin, enrollmentId, version, nowMs = Date.now()) {
   const token = await issueResumeToken(secret, enrollmentId, version, nowMs);
-  return token ? `${origin}/program?e=${encodeURIComponent(enrollmentId)}&t=${encodeURIComponent(token)}` : "";
+  // Fragment (#), not query (?): browsers never send the fragment to any server, so the token stays out of
+  // request logs, CDN logs and Referer headers. The page reads it from location.hash and POSTs it.
+  return token ? `${origin}/program#e=${encodeURIComponent(enrollmentId)}&t=${encodeURIComponent(token)}` : "";
 }
 
 // verifyResumeToken — true only for a well-formed, unexpired token signed with the current secret for

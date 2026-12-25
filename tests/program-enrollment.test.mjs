@@ -9,7 +9,8 @@ import { issueResumeToken, verifyResumeToken } from "../functions/lib/resume-tok
 import { enrollmentReport } from "../functions/lib/enrollment.js";
 import { onRequestPost as programOrder } from "../functions/api/program-order.js";
 import { onRequestPost as programVerify } from "../functions/api/program-verify.js";
-import { onRequestGet as programStatus } from "../functions/api/program-status.js";
+import * as statusModule from "../functions/api/program-status.js";
+const programStatus = statusModule.onRequestPost;
 import { onRequestPost as programRecover } from "../functions/api/program-recover.js";
 import { onRequestPost as webhook } from "../functions/api/webhook-razorpay.js";
 import { onRequestPost as adminActionApi } from "../functions/api/admin/program-action.js";
@@ -46,7 +47,7 @@ function setup(t, { now = BEFORE_DEADLINE, secret = "s".repeat(64), resendOk = t
     if ((m = u.match(/\/v1\/refunds\/(.+)$/))) return rz.refunds.has(m[1]) ? new Response(JSON.stringify(rz.refunds.get(m[1]))) : new Response("{}", { status: 404 });
     if (u === "https://api.resend.com/emails") {
       const body = JSON.parse(init.body);
-      rz.emails.push(body);
+      rz.emails.push({ ...body, idempotencyKey: (init.headers || {})["Idempotency-Key"] });
       return rz.resendOk ? new Response(JSON.stringify({ id: "email_" + rz.emails.length })) : new Response(JSON.stringify({ message: "down" }), { status: 500 });
     }
     return new Response("{}", { status: 404 });
@@ -82,10 +83,10 @@ async function hook(env, payment, { event = "payment.captured", createdAt = DEAD
 const row = (db, id) => db.raw.prepare("SELECT * FROM program_students WHERE enrollment_id = ?").get(id);
 const count = (db, sql, ...a) => Number(Object.values(db.raw.prepare(sql).get(...a))[0]);
 async function status(env, id, token) {
-  const res = await programStatus({ request: new Request(`${ORIGIN}/api/program-status?e=${encodeURIComponent(id)}&t=${encodeURIComponent(token)}`), env });
+  const res = await programStatus({ request: req("/api/program-status", { e: id, t: token }), env });
   return { status: res.status, data: await res.json() };
 }
-const tokenFromLink = (link) => new URL(link).searchParams.get("t");
+const tokenFromLink = (link) => new URLSearchParams(new URL(link).hash.slice(1)).get("t");
 async function adminHeaders(env) {
   return { Authorization: "Bearer " + (await signSession(ADMIN, env.ADMIN_SESSION_SECRET)) };
 }
@@ -103,7 +104,7 @@ test("1. regular full payment: ₹2,999 → ENROLLED_PAID, seat reserved, confir
   assert.equal(e.status, "ENROLLED_PAID");
   assert.equal(e.final_amount, 299900);
   assert.equal(e.seat_state, "RESERVED");
-  assert.ok(v.data.resumeUrl.startsWith(ORIGIN + "/program?e="));
+  assert.ok(v.data.resumeUrl.startsWith(ORIGIN + "/program#e="), "token in the fragment, never the query");
   assert.equal(rz.emails.filter((m) => m.subject.includes("enrolment is confirmed")).length, 1);
 });
 
@@ -224,7 +225,7 @@ test("12. browser closed after paying: the webhook alone records it and emails t
   assert.equal(h.data.handled, "program payment.captured");
   assert.equal(row(db, o.data.enrollmentId).status, "ENROLLED_PAID");
   const mail = rz.emails.find((m) => m.to[0] === "s12@example.com");
-  assert.match(mail.html, /program\?e=enr_/);
+  assert.match(mail.html, /program#e=enr_/);
 });
 
 test("13 + 14. authorized/pending and failed payments are never treated as paid", async (t) => {
@@ -481,7 +482,7 @@ test("recovery: generic answer either way, link only to the stored email, rate l
   const sent = rz.emails.slice(before);
   assert.equal(sent.length, 1);
   assert.equal(sent[0].to[0], "s800@example.com");
-  assert.match(sent[0].html, /program\?e=enr_/);
+  assert.match(sent[0].html, /program#e=enr_/);
   await ask("S800@example.com"); await ask("S800@example.com");
   assert.equal((await ask("S800@example.com")).status, 429);
   assert.equal((await ask("x@example.com", { ...env, ENROLLMENT_LINK_SECRET: "" })).status, 503);
@@ -522,11 +523,17 @@ test("backfill: admin-only, dry-run writes nothing, import preserves the verifie
   assert.equal(dry.data.dryRun, true);
   assert.deepEqual(dry.data.counts, { scanned: 5, imported: 2, alreadyImported: 0, exceptions: { AMOUNT_UNKNOWN: 1, NO_EMAIL: 1, DUPLICATE_EMAIL: 1, SEAT_CONFLICT: 0 } });
   assert.equal(count(db, "SELECT COUNT(*) FROM program_students"), 0, "dry-run writes nothing");
+  assert.deepEqual(dry.data.reconciliation, { legacyPayments: 5, legacyAmount: 11121.45, legacyAlreadyInNewModel: 0, legacyAmountInNewModel: 0, wouldImportNow: 2,
+    exceptionsThisRun: 3, openExceptions: 0, newModelCapturedPayments: 0, newModelCapturedAmount: 0, balanced: true });
   assert.equal(count(db, "SELECT COUNT(*) FROM program_audit"), 0);
   assert.equal((await call({ mode: "import" })).status, 400, "import needs explicit confirm");
 
   const imp = await call({ mode: "import", confirm: "IMPORT" });
   assert.deepEqual(imp.data.counts, dry.data.counts);
+  assert.equal(imp.data.reconciliation.legacyAlreadyInNewModel, 2);
+  assert.equal(imp.data.reconciliation.legacyAmountInNewModel, 5499);
+  assert.equal(imp.data.reconciliation.openExceptions, 3);
+  assert.equal(imp.data.reconciliation.balanced, true);
   const asha = db.raw.prepare("SELECT * FROM program_students WHERE email_key = 'asha@example.com'").get();
   assert.equal(asha.status, "ENROLLED_PAID");
   assert.equal(asha.final_amount, 250000, "verified ₹2,500 kept even though the coupon deadline has passed");
@@ -573,4 +580,112 @@ test("a legacy order (pre-upgrade page, no enrolment id) paid after go-live is r
   assert.equal(e.final_amount, 250000);
   await hook(env, p);
   assert.equal(count(db, "SELECT COUNT(*) FROM program_students"), 1, "webhook after callback does not duplicate");
+});
+
+// ---------- hardening (Founder review, 25 Dec night) ----------
+const crash = () => { throw new Error("simulated crash"); };
+const emailRow = (db, key) => db.raw.prepare("SELECT * FROM program_email_log WHERE dedupe_key = ?").get(key);
+const providerCalls = (rz, to) => rz.emails.filter((m) => m.to[0] === to).length;
+
+test("email: crash after claim but before the provider call → lease expires → retried and sent exactly once", async (t) => {
+  const { db, rz, env } = setup(t);
+  const { sendProgramEmail } = await import("../functions/lib/program-email.js");
+  const m = { dedupeKey: "test:crash-before", kind: "test", to: "a@example.com", subject: "s", html: "h" };
+  await assert.rejects(sendProgramEmail(env, m, undefined, undefined, { hooks: { afterClaim: crash } }));
+  assert.equal(emailRow(db, m.dedupeKey).status, "sending");
+  assert.equal(emailRow(db, m.dedupeKey).provider_requested_at, null);
+  assert.equal(await sendProgramEmail(env, m), "skipped", "a live lease is respected (no parallel send)");
+  t.mock.timers.setTime(BEFORE_DEADLINE + 3 * 60 * 1000);
+  assert.equal(await sendProgramEmail(env, m), "sent");
+  assert.equal(providerCalls(rz, "a@example.com"), 1, "no loss, no duplicate");
+  assert.equal(count(db, "SELECT COUNT(*) FROM program_audit WHERE action = 'email_requeued'"), 1);
+});
+
+test("email: crash after the provider call → outcome unknown → never auto-resent; admin retry carries the Idempotency-Key", async (t) => {
+  const { db, rz, env } = setup(t);
+  const { sendProgramEmail, processEmailOutbox } = await import("../functions/lib/program-email.js");
+  const o = await order(env, { type: "booking", ...student(1100) });
+  await callback(env, pay(rz, o.data.orderId)); // creates enrolment + emails
+  const m = { dedupeKey: "test:crash-after", enrollmentId: o.data.enrollmentId, kind: "test", to: "b@example.com", subject: "s", html: "h" };
+  await assert.rejects(sendProgramEmail(env, m, undefined, undefined, { hooks: { afterProvider: crash } }));
+  assert.equal(providerCalls(rz, "b@example.com"), 1);
+  t.mock.timers.setTime(BEFORE_DEADLINE + 3 * 60 * 1000);
+  assert.equal(await sendProgramEmail(env, m), "skipped");
+  await processEmailOutbox(env);
+  assert.equal(emailRow(db, m.dedupeKey).status, "unknown");
+  assert.equal(providerCalls(rz, "b@example.com"), 1, "unknown outcome is not blindly resent");
+  assert.equal(count(db, "SELECT COUNT(*) FROM program_audit WHERE action = 'email_unknown'"), 1);
+
+  const headers = await adminHeaders(env);
+  const res = await adminActionApi({ request: req("/api/admin/program-action", { enrollmentId: o.data.enrollmentId, action: "email_retry", dedupeKey: m.dedupeKey }, headers), env });
+  assert.equal((await res.json()).emailStatus, "sent");
+  const retried = rz.emails.filter((x) => x.to[0] === "b@example.com");
+  assert.equal(retried.length, 2);
+  assert.ok(retried.every((x) => x.idempotencyKey === m.dedupeKey), "same Idempotency-Key on both provider calls");
+  assert.equal(emailRow(db, m.dedupeKey).status, "sent");
+  assert.equal(count(db, "SELECT COUNT(*) FROM program_audit WHERE action = 'email_retry_approved'"), 1);
+});
+
+test("email: no response from the provider (network error) → unknown, not retried by the outbox sweep", async (t) => {
+  const { db, rz, env } = setup(t);
+  const { sendProgramEmail, processEmailOutbox } = await import("../functions/lib/program-email.js");
+  const m = { dedupeKey: "test:net", kind: "test", to: "c@example.com", subject: "s", html: "h" };
+  const throwing = async () => { throw new Error("socket hang up"); };
+  assert.equal(await sendProgramEmail(env, m, throwing), "unknown");
+  t.mock.timers.setTime(BEFORE_DEADLINE + 10 * 60 * 1000);
+  await processEmailOutbox(env);
+  assert.equal(providerCalls(rz, "c@example.com"), 0);
+  assert.equal(emailRow(db, m.dedupeKey).status, "unknown");
+  assert.match(emailRow(db, m.dedupeKey).last_error, /no response/);
+});
+
+test("email: a failed email (provider said no) is retried by the outbox sweep, at most 3 attempts in total", async (t) => {
+  const { db, rz, env } = setup(t, { resendOk: false });
+  const { sendProgramEmail, processEmailOutbox } = await import("../functions/lib/program-email.js");
+  const m = { dedupeKey: "test:fail", kind: "test", to: "d@example.com", subject: "s", html: "h" };
+  assert.equal(await sendProgramEmail(env, m), "failed");
+  for (let i = 1; i <= 4; i++) { t.mock.timers.setTime(BEFORE_DEADLINE + i * 2 * 60 * 1000); await processEmailOutbox(env); }
+  assert.equal(emailRow(db, m.dedupeKey).attempts, 3);
+  assert.equal(providerCalls(rz, "d@example.com"), 3);
+  assert.equal(count(db, "SELECT COUNT(*) FROM program_audit WHERE action = 'email_attempt' AND detail LIKE 'test:fail%'"), 3);
+});
+
+test("privacy: an enrolled email gets the same generic answer as any refusal, no confirmation; the student is emailed a link", async (t) => {
+  const { rz, env } = setup(t);
+  const o = await order(env, { type: "booking", ...student(1200) });
+  await callback(env, pay(rz, o.data.orderId));
+  const before = rz.emails.length;
+  const again = await order(env, { type: "full", ...student(1200) });
+  assert.equal(again.status, 409);
+  assert.equal(again.data.notStarted, true);
+  assert.doesNotMatch(again.data.error, /already|exists|enrolled with/i);
+  const { GENERIC_NOT_STARTED } = await import("../functions/api/program-order.js");
+  assert.equal(again.data.error, GENERIC_NOT_STARTED);
+  const sent = rz.emails.slice(before);
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0].to[0], "s1200@example.com");
+  for (let i = 0; i < 3; i++) await order(env, { type: "full", ...student(1200) });
+  assert.equal(rz.emails.length - before, 1, "recovery emails share the 3-per-hour limit (and 10-minute dedupe)");
+});
+
+test("privacy: checkout starts are rate limited per IP (30/hour)", async (t) => {
+  const { env } = setup(t);
+  const results = [];
+  for (let i = 0; i < 31; i++) {
+    const res = await programOrder({ request: req("/api/program-order", { type: "booking", ...student(1300 + i) }, { "CF-Connecting-IP": "9.9.9.9" }), env });
+    results.push(res.status);
+  }
+  assert.equal(results.filter((s) => s === 429).length, 1);
+  assert.equal(results[30], 429);
+});
+
+test("resume token is never in a query string: links use the fragment and status is POST-only", async (t) => {
+  const { rz, env } = setup(t);
+  const o = await order(env, { type: "booking", ...student(1400) });
+  const v = await callback(env, pay(rz, o.data.orderId));
+  assert.equal(new URL(v.data.resumeUrl).search, "");
+  assert.match(new URL(v.data.resumeUrl).hash, /^#e=enr_.+&t=v1\./);
+  assert.equal(statusModule.onRequestGet, undefined);
+  const mails = rz.emails.filter((m) => m.to[0] === "s1400@example.com");
+  assert.ok(mails.every((m) => !/program\?e=/.test(m.html)));
 });

@@ -1,54 +1,134 @@
 // Builder Program emails through Resend from the verified varsaiacademy.com domain (design §7).
-// Durable idempotency: one program_email_log row per dedupe_key. A send is attempted only after
-// atomically claiming the row (status pending/failed → sending, attempts < 3); a row already 'sent'
-// is never sent again, so retries, double callbacks and webhooks cannot duplicate an email.
+// Reliability (Founder, 25 Dec): one program_email_log row per dedupe_key, and a send happens only after
+// an atomic claim with a 2-minute lease:
+//   pending/failed --claim--> sending --(provider_requested_at written)--> provider call
+//     2xx           → sent      (never sent again)
+//     HTTP error    → failed    (provider answered "no": retryable, up to 3 attempts)
+//     no response   → unknown   (the request may have reached Resend: NOT resent automatically; admin reviews)
+//   expired lease, provider_requested_at NULL     → back to pending (crash before the call: safe retry)
+//   expired lease, provider_requested_at NOT NULL → unknown (crash after the call: outcome unknown)
+// Every attempt and outcome is written to program_audit. The Resend Idempotency-Key header carries the
+// dedupe key, so an admin-approved retry of an "unknown" email can also be deduplicated by Resend.
 // An email failure never throws to the caller (payments must not depend on email).
 
 const SENDER = "VARS AI Academy <enroll@varsaiacademy.com>";
-const MAX_ATTEMPTS = 3;
+export const MAX_ATTEMPTS = 3;
+export const LEASE_MS = 2 * 60 * 1000;
 const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 export const rupees = (paise) => "₹" + (Number(paise || 0) / 100).toLocaleString("en-IN");
 const IST = { timeZone: "Asia/Kolkata", day: "numeric", month: "long", year: "numeric", hour: "numeric", minute: "2-digit" };
 export const istLabel = (iso) => new Date(iso).toLocaleString("en-IN", IST) + " IST";
+const iso = (ms) => new Date(ms).toISOString();
+const auditEmail = (db, key, action, detail, now) =>
+  db.prepare(`INSERT INTO program_audit (enrollment_id, actor, action, detail, at)
+              SELECT enrollment_id, 'system:email', ?, ?, ? FROM program_email_log WHERE dedupe_key = ?`)
+    .bind(action, `${key} ${detail}`.slice(0, 500), now, key);
 
-// sendProgramEmail({dedupeKey, enrollmentId, kind, to, subject, html}) → "sent" | "skipped" | "failed" | "unavailable"
-export async function sendProgramEmail(env, message, fetchImpl = (...args) => fetch(...args), nowMs = Date.now()) {
+// recoverStuckEmails — expired leases: never-requested → pending (safe); requested → unknown (review).
+export async function recoverStuckEmails(db, nowMs = Date.now(), dedupeKey = null) {
+  const now = iso(nowMs), cutoff = iso(nowMs - LEASE_MS);
+  const only = dedupeKey ? " AND dedupe_key = ?" : "";
+  const args = dedupeKey ? [cutoff, dedupeKey] : [cutoff];
+  await db.batch([
+    db.prepare(`INSERT INTO program_audit (enrollment_id, actor, action, detail, at)
+                SELECT enrollment_id, 'system:email', 'email_requeued', dedupe_key || ' lease expired before provider call', ?
+                  FROM program_email_log WHERE status = 'sending' AND claimed_at < ? AND provider_requested_at IS NULL${only}`).bind(now, ...args),
+    db.prepare(`UPDATE program_email_log SET status = 'pending', claimed_at = NULL, last_error = 'lease expired before provider call', updated_at = ?
+                 WHERE status = 'sending' AND claimed_at < ? AND provider_requested_at IS NULL${only}`).bind(now, ...args),
+    db.prepare(`INSERT INTO program_audit (enrollment_id, actor, action, detail, at)
+                SELECT enrollment_id, 'system:email', 'email_unknown', dedupe_key || ' lease expired after provider call: outcome unknown', ?
+                  FROM program_email_log WHERE status = 'sending' AND claimed_at < ? AND provider_requested_at IS NOT NULL${only}`).bind(now, ...args),
+    db.prepare(`UPDATE program_email_log SET status = 'unknown', last_error = 'lease expired after provider call: outcome unknown', updated_at = ?
+                 WHERE status = 'sending' AND claimed_at < ? AND provider_requested_at IS NOT NULL${only}`).bind(now, ...args)
+  ]);
+}
+
+// sendProgramEmail({dedupeKey, enrollmentId, kind, to, subject, html})
+//   → "sent" | "skipped" | "failed" | "unknown" | "unavailable"
+// opts.hooks (tests only) can throw to simulate a crash after the claim or after the provider call.
+export async function sendProgramEmail(env, message, fetchImpl = (...args) => fetch(...args), nowMs = Date.now(), { hooks = {} } = {}) {
   const db = env.NOTIFICATIONS_DB;
   if (!db || !env.RESEND_API_KEY || !message?.to) return "unavailable";
-  const now = new Date(nowMs).toISOString();
+  const key = message.dedupeKey;
+  const now = iso(nowMs);
   try {
     await db.prepare(
-      `INSERT OR IGNORE INTO program_email_log (dedupe_key, enrollment_id, kind, recipient, status, attempts, created_at, updated_at)
-       VALUES (?, ?, ?, ?, 'pending', 0, ?, ?)`
-    ).bind(message.dedupeKey, message.enrollmentId || null, message.kind, message.to, now, now).run();
+      `INSERT OR IGNORE INTO program_email_log (dedupe_key, enrollment_id, kind, recipient, status, attempts, payload, created_at, updated_at)
+       VALUES (?, ?, ?, ?, 'pending', 0, ?, ?, ?)`
+    ).bind(key, message.enrollmentId || null, message.kind, message.to, JSON.stringify({ subject: message.subject, html: message.html }), now, now).run();
+    await recoverStuckEmails(db, nowMs, key);
     const claim = await db.prepare(
-      `UPDATE program_email_log SET status = 'sending', attempts = attempts + 1, updated_at = ?
+      `UPDATE program_email_log SET status = 'sending', attempts = attempts + 1, claimed_at = ?, provider_requested_at = NULL, updated_at = ?
         WHERE dedupe_key = ? AND status IN ('pending','failed') AND attempts < ?`
-    ).bind(now, message.dedupeKey, MAX_ATTEMPTS).run();
+    ).bind(now, now, key, MAX_ATTEMPTS).run();
     if (!claim?.meta?.changes) return "skipped";
   } catch {
     return "failed";
   }
+  if (hooks.afterClaim) await hooks.afterClaim();
+  try {
+    await db.prepare(`UPDATE program_email_log SET provider_requested_at = ? WHERE dedupe_key = ? AND status = 'sending'`).bind(now, key).run();
+  } catch {
+    return "failed"; // lease expires → back to pending (provider never called)
+  }
 
-  let status = "failed", providerId = null, error = "";
+  let status, providerId = null, detail;
   try {
     const response = await fetchImpl("https://api.resend.com/emails", {
       method: "POST",
-      headers: { authorization: "Bearer " + env.RESEND_API_KEY, "content-type": "application/json" },
+      headers: { authorization: "Bearer " + env.RESEND_API_KEY, "content-type": "application/json", "Idempotency-Key": key.slice(0, 256) },
       body: JSON.stringify({ from: SENDER, to: [message.to], subject: message.subject, html: message.html })
     });
     const data = await response.json().catch(() => ({}));
-    if (response.ok) { status = "sent"; providerId = data.id || null; } else { error = String(data.message || response.status).slice(0, 300); }
+    if (response.ok) { status = "sent"; providerId = data.id || null; detail = "sent " + (providerId || ""); }
+    else { status = "failed"; detail = "HTTP " + response.status + " " + String(data.message || "").slice(0, 200); }
   } catch (err) {
-    error = String(err?.message || err).slice(0, 300);
+    status = "unknown";
+    detail = "no response: " + String(err?.message || err).slice(0, 200);
   }
+  if (hooks.afterProvider) await hooks.afterProvider();
   try {
-    await db.prepare(
-      `UPDATE program_email_log SET status = ?, provider_message_id = COALESCE(?, provider_message_id), last_error = ?, updated_at = ?
-        WHERE dedupe_key = ?`
-    ).bind(status, providerId, error || null, new Date(nowMs).toISOString(), message.dedupeKey).run();
-  } catch { /* the send already happened or failed; the row stays 'sending' and is visible to admin */ }
+    await db.batch([
+      db.prepare(`UPDATE program_email_log SET status = ?, provider_message_id = COALESCE(?, provider_message_id), last_error = ?, claimed_at = NULL, updated_at = ?
+                   WHERE dedupe_key = ?`).bind(status, providerId, status === "sent" ? null : detail, iso(nowMs), key),
+      auditEmail(db, key, "email_attempt", detail, iso(nowMs))
+    ]);
+  } catch { /* row stays 'sending'; when its lease expires, recovery marks it 'unknown' (the provider was called) */ }
   return status;
+}
+
+// retryEmailByAdmin — explicit admin decision for a failed/unknown email: one more attempt with the stored
+// content and the same Idempotency-Key.
+export async function retryEmailByAdmin(env, dedupeKey, actor, fetchImpl = (...args) => fetch(...args), nowMs = Date.now()) {
+  const db = env.NOTIFICATIONS_DB;
+  const row = await db.prepare(`SELECT * FROM program_email_log WHERE dedupe_key = ?`).bind(dedupeKey).first();
+  if (!row) return { ok: false, status: 404, error: "Email not found." };
+  if (!["failed", "unknown"].includes(row.status)) return { ok: false, status: 409, error: "Only a failed or unknown email can be retried." };
+  const payload = JSON.parse(row.payload || "{}");
+  await db.batch([
+    db.prepare(`UPDATE program_email_log SET status = 'pending', attempts = ?, updated_at = ? WHERE dedupe_key = ?`).bind(MAX_ATTEMPTS - 1, iso(nowMs), dedupeKey),
+    db.prepare(`INSERT INTO program_audit (enrollment_id, actor, action, detail, at) VALUES (?, ?, 'email_retry_approved', ?, ?)`)
+      .bind(row.enrollment_id, actor, `${dedupeKey} was ${row.status}`, iso(nowMs))
+  ]);
+  const status = await sendProgramEmail(env, { dedupeKey, enrollmentId: row.enrollment_id, kind: row.kind, to: row.recipient, subject: payload.subject, html: payload.html }, fetchImpl, nowMs);
+  return { ok: true, emailStatus: status };
+}
+
+// processEmailOutbox — recovery sweep (run on admin reads): requeue expired leases, then retry a few
+// pending/failed emails whose content is stored. Never touches 'unknown' (admin decides).
+export async function processEmailOutbox(env, nowMs = Date.now(), limit = 5, fetchImpl = (...args) => fetch(...args)) {
+  const db = env.NOTIFICATIONS_DB;
+  if (!db || !env.RESEND_API_KEY) return 0;
+  await recoverStuckEmails(db, nowMs);
+  const due = (await db.prepare(
+    `SELECT * FROM program_email_log WHERE status IN ('pending','failed') AND attempts < ? AND payload IS NOT NULL AND updated_at < ?
+      ORDER BY updated_at LIMIT ?`
+  ).bind(MAX_ATTEMPTS, iso(nowMs - 60 * 1000), limit).all())?.results || [];
+  for (const row of due) {
+    const payload = JSON.parse(row.payload || "{}");
+    await sendProgramEmail(env, { dedupeKey: row.dedupe_key, enrollmentId: row.enrollment_id, kind: row.kind, to: row.recipient, subject: payload.subject, html: payload.html }, fetchImpl, nowMs);
+  }
+  return due.length;
 }
 
 const wrap = (body) => `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.55;color:#151a33;max-width:560px">${body}

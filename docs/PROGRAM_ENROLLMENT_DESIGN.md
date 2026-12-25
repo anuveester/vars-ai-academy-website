@@ -440,3 +440,28 @@ The full suite (77 existing tests plus the new ones) must pass, and real output 
 4. **Backfill security.** `POST /api/admin/program-backfill` is admin-authenticated. `mode:"dry-run"` writes nothing. `mode:"import"` requires `confirm:"IMPORT"`. Every import, every exception and the run summary are written to `program_audit`, and exceptions also go to `program_backfill_exceptions`.
 
 **Change made during implementation:** the partial unique index "one booking per enrolment" was removed from 0010. `INSERT OR IGNORE` would have silently dropped a second *captured* booking (two tabs both paid). One booking per enrolment is now enforced at order creation: an enrolment that already has a payment cannot get a new booking order. A second captured booking is recorded and flagged `DUPLICATE_BOOKING` for admin, so captured money is never ignored.
+
+## 16. Hardening after the Phase 2 review (25 Dec ~23:30)
+
+1. **Stuck email recovery.**
+   - `program_email_log` has `claimed_at` (a 2-minute lease), `provider_requested_at` and `payload`.
+   - **Crash before the provider call** (lease expired, no `provider_requested_at`): the row returns to `pending` and is retried. Nothing is lost.
+   - **Crash after the provider call, or no response:** the row is `unknown`. It is never resent automatically, and admin sees "Review: retry".
+   - **HTTP error from Resend:** the row is `failed` and is retried by the outbox sweep, up to 3 attempts.
+   - Every attempt or outcome is written to `program_audit` (`email_attempt`, `email_requeued`, `email_unknown`, `email_retry_approved`).
+   - Provider calls carry the `Idempotency-Key` header with the dedupe key.
+   - The sweep `processEmailOutbox` runs on every admin load.
+2. **No email enumeration.**
+   - An enrolled email starting a checkout gets the same generic "could not start a new checkout…" answer, which never confirms or denies an enrolment.
+   - The genuine student is emailed a fresh link at the stored address, under the "Lost your link?" limits (3 per email per hour, 10-minute dedupe).
+   - Checkout starts are limited to 30 per IP per hour.
+3. **Resume token never reaches a server log.**
+   - Links use the URL **fragment** (`/program#e=…&t=…`), which browsers never send to servers or put in Referer.
+   - The page POSTs the token to `/api/program-status` (now POST-only) and removes it from the address bar before any third-party script runs.
+   - The new code has no `console.*` calls. The audit records only token versions, never tokens.
+4. **Admin.**
+   - The price-pending label and filter now work for bookings too.
+   - Failed and unknown emails have a Retry or Review button.
+   - The backfill report includes a **reconciliation** block: legacy payments and amount, already in the new model, would import, exceptions, and a `balanced` flag.
+5. **Student page.** Opening a second resume link in the same tab now reloads the right enrolment (`hashchange`).
+6. **Preview test plan:** `docs/PROGRAM_PREVIEW_TEST_PLAN.md`. It is gated on isolated Preview D1 and Razorpay test keys.

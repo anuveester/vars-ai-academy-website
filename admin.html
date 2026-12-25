@@ -114,7 +114,7 @@
         <option value="paid">With payment</option>
         <option value="ENROLLED_PAID">Fully paid</option>
         <option value="SEAT_RESERVED_BALANCE_PENDING">Seat reserved (balance due)</option>
-        <option value="PENDING_VERIFICATION">Price pending</option>
+        <option value="pricePending">Price pending</option>
         <option value="PAYMENT_OVERDUE">Overdue</option>
         <option value="REFUND_PENDING">Refund pending</option>
         <option value="exceptions">Exceptions</option>
@@ -493,12 +493,13 @@
     const rows = programData.rows.filter((r) => {
       if (filter === 'paid' && !(r.amount_paid > 0)) return false;
       if (filter === 'exceptions' && !r.flags.some((f) => programExceptionFlags.includes(f))) return false;
-      if (!['paid', 'exceptions', 'all'].includes(filter) && r.status !== filter) return false;
+      if (filter === 'pricePending' && r.price_lock !== 'PENDING_CAPTURE_EVENT') return false;
+      if (!['paid', 'exceptions', 'all', 'pricePending'].includes(filter) && r.status !== filter) return false;
       if (!q) return true;
       return [r.student_name, r.email, r.whatsapp, r.enrollment_id].some((v) => String(v || '').toLowerCase().includes(q));
     });
     const head = '<thead><tr style="color:#9caaca">' + ['Enrolment', 'Name', 'WhatsApp', 'Final', 'Paid', 'Balance', 'Status', 'Due', 'Flags'].map(c => `<th style="padding:6px">${c}</th>`).join('') + '</tr></thead>';
-    const body = rows.map((r) => `<tr data-enrollment="${escapeHtml(r.enrollment_id)}" style="cursor:pointer">${td(r.enrollment_id.slice(0, 10) + '…')}${td(r.student_name)}${td(r.whatsapp)}${td(programRupees(r.final_amount))}${td(programRupees(r.amount_paid))}${td(programRupees(r.balance))}${td(programStatusLabel[r.status] || r.status)}${td(r.balance ? programIst(r.balance_due_at) : '—')}${td(r.flags.filter((f) => f !== 'BACKFILLED').join(' '))}</tr>`);
+    const body = rows.map((r) => `<tr data-enrollment="${escapeHtml(r.enrollment_id)}" style="cursor:pointer">${td(r.enrollment_id.slice(0, 10) + '…')}${td(r.student_name)}${td(r.whatsapp)}${td(programRupees(r.final_amount))}${td(programRupees(r.amount_paid))}${td(programRupees(r.balance))}${td((programStatusLabel[r.status] || r.status) + (r.price_lock === 'PENDING_CAPTURE_EVENT' && r.status !== 'PENDING_VERIFICATION' ? ' · price pending' : ''))}${td(r.balance ? programIst(r.balance_due_at) : '—')}${td(r.flags.filter((f) => f !== 'BACKFILLED').join(' '))}</tr>`);
     tableEl.innerHTML = head + '<tbody>' + (body.length ? body.join('') : `<tr>${td('Nothing here yet.')}</tr>`) + '</tbody>';
     tableEl.querySelectorAll('tr[data-enrollment]').forEach((tr) => tr.addEventListener('click', () => { programSelected = tr.dataset.enrollment; renderProgramDetail(); }));
   }
@@ -510,7 +511,7 @@
     const line = (k, v) => `<div><span style="color:#9caaca">${k}:</span> ${escapeHtml(v)}</div>`;
     const pays = r.payments.map((p) => `<li>${escapeHtml(p.payment_type)} · ${programRupees(p.amount)} · ${escapeHtml(p.razorpay_payment_id)} · order ${escapeHtml(p.razorpay_order_id)} · ${escapeHtml(p.verified_via)}${p.capture_event_at ? ' · captured ' + escapeHtml(programIst(p.capture_event_at)) : ''}</li>`).join('') || '<li>None</li>';
     const audits = r.audit.map((a) => `<li>${escapeHtml(programIst(a.at))} · ${escapeHtml(a.actor)} · ${escapeHtml(a.action)} ${escapeHtml(a.detail)}</li>`).join('') || '<li>None</li>';
-    const mails = r.emails.map((m) => `<li>${escapeHtml(m.kind)} · ${escapeHtml(m.status)} (${m.attempts})${m.last_error ? ' · ' + escapeHtml(m.last_error) : ''}</li>`).join('') || '<li>None</li>';
+    const mails = r.emails.map((m) => `<li>${escapeHtml(m.kind)} · ${escapeHtml(m.status)} (${m.attempts})${m.last_error ? ' · ' + escapeHtml(m.last_error) : ''}${['failed', 'unknown'].includes(m.status) ? ` <button class="button button-small" type="button" data-email-retry="${escapeHtml(m.dedupe_key)}">${m.status === 'unknown' ? 'Review: retry (may duplicate)' : 'Retry'}</button>` : ''}</li>`).join('') || '<li>None</li>';
     const btn = (id, label) => `<button class="button button-small" type="button" data-pa="${id}">${label}</button>`;
     const conflict = r.flags.includes('SEAT_CONFLICT');
     box.innerHTML = `<h3 style="margin:0 0 8px;font-size:16px">${escapeHtml(r.student_name)} <span style="font-size:12px;color:#9caaca">${escapeHtml(r.enrollment_id)}</span></h3>
@@ -524,6 +525,15 @@
       <p id="program-action-status" style="font-size:12px;margin:8px 0 0"></p>`;
     box.hidden = false;
     box.querySelectorAll('[data-pa]').forEach((b) => b.addEventListener('click', () => runProgramAction(b.dataset.pa, r)));
+    box.querySelectorAll('[data-email-retry]').forEach((b) => b.addEventListener('click', async () => {
+      const unknown = b.textContent.startsWith('Review');
+      if (!confirm(unknown ? 'The first attempt may already have reached the student (outcome unknown). Retry anyway? Resend gets the same Idempotency-Key.' : 'Retry this email?')) return;
+      const res = await programAction({ enrollmentId: r.enrollment_id, action: 'email_retry', dedupeKey: b.dataset.emailRetry });
+      const status = document.querySelector('#program-action-status');
+      status.style.color = res.ok ? '#65e6d1' : '#e58bff';
+      status.textContent = res.ok ? 'Email: ' + res.emailStatus : (res.error || 'Failed.');
+      if (res.ok) loadProgram();
+    }));
   }
 
   async function runProgramAction(kind, r) {
@@ -593,7 +603,8 @@
     const res = await fetch('/api/admin/program-backfill', { method: 'POST', headers: { 'content-type': 'application/json', Authorization: 'Bearer ' + sessionToken }, body: JSON.stringify(mode === 'import' ? { mode, confirm: 'IMPORT' } : { mode }) });
     const data = await res.json().catch(() => ({}));
     if (!data.ok) { out.textContent = data.error || 'Failed.'; return; }
-    out.textContent = (data.dryRun ? 'DRY RUN (nothing written)\n' : 'IMPORTED\n') + JSON.stringify(data.counts, null, 2) + '\n\n' +
+    out.textContent = (data.dryRun ? 'DRY RUN (nothing written)\n' : 'IMPORTED\n') + JSON.stringify(data.counts, null, 2) +
+      '\n\nRECONCILIATION (compare legacyPayments / legacyAmount with Razorpay → Payments, product "VARS AI Builder Program")\n' + JSON.stringify(data.reconciliation, null, 2) + '\n\n' +
       data.items.map((i) => `${i.paymentId} · ${i.name} · ₹${i.amount} → ${i.result}${i.reason ? ' (' + i.reason + ')' : ''}${i.seatConflict ? ' SEAT_CONFLICT' : ''}`).join('\n');
     document.querySelector('#backfill-import').disabled = !data.dryRun;
     if (!data.dryRun) loadProgram();

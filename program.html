@@ -205,14 +205,13 @@
 
   async function loadResume() {
     if (!resume) return;
-    const res = await fetch('/api/program-status?e=' + encodeURIComponent(resume.e) + '&t=' + encodeURIComponent(resume.t));
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok || !data.enrollment) {
+    const { ok, data } = await post('/api/program-status', { e: resume.e, t: resume.t });
+    if (!ok || !data.enrollment) {
       refreshQuote('');
       setStatus(payStatus, data.error || 'This link could not be opened. Use "Lost your link?" below.', true);
       return;
     }
-    saveResume(location.href);
+    saveResume(location.origin + location.pathname + '#e=' + encodeURIComponent(resume.e) + '&t=' + encodeURIComponent(resume.t));
     renderEnrollment(data.enrollment);
   }
 
@@ -259,8 +258,8 @@
       const description = type === 'booking' ? 'Seat booking – VARS AI Builder Program' : 'VARS AI Builder Program (January 2027)';
       openCheckout(order, { name: customer.name, email: customer.email, contact: customer.whatsapp }, description, (data) => {
         if (data.resumeUrl) {
-          const u = new URL(data.resumeUrl);
-          resume = { e: u.searchParams.get('e'), t: u.searchParams.get('t') };
+          const h = new URLSearchParams(new URL(data.resumeUrl).hash.slice(1));
+          resume = { e: h.get('e'), t: h.get('t') };
           saveResume(data.resumeUrl);
         }
         if (data.enrollment) renderEnrollment(data.enrollment);
@@ -296,9 +295,19 @@
     setStatus($('#recover-status'), data.message || data.error || 'Please try again.', !data.message);
   });
 
-  const params = new URLSearchParams(location.search);
-  if (params.get('e') && params.get('t')) { resume = { e: params.get('e'), t: params.get('t') }; loadResume(); }
-  else refreshQuote('');
+  // The resume token lives in the URL fragment (never sent to servers). Read it, then strip it from the address bar
+  // so third-party scripts on the page (Razorpay Checkout) never see it.
+  function readHash() {
+    const hash = new URLSearchParams(location.hash.slice(1));
+    if (!(hash.get('e') && hash.get('t'))) return false;
+    resume = { e: hash.get('e'), t: hash.get('t') };
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* older browsers */ }
+    $('#program-success').hidden = true; $('#enrol-box').hidden = false; setStatus(payStatus, '');
+    loadResume();
+    return true;
+  }
+  window.addEventListener('hashchange', readHash); // another link opened in the same tab
+  if (!readHash()) refreshQuote('');
 </script>
 </body>
 </html>

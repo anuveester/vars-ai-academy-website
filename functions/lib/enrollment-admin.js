@@ -4,7 +4,7 @@
 import { COHORT, PROGRAM, balanceDueAt } from "./program.js";
 import { TYPES, LIVE_STATUSES, getEnrollment, findLiveByEmail, emailKey, hasFlag, DEFAULT_ORIGIN } from "./enrollment.js";
 import { resumeLink } from "./resume-token.js";
-import { sendProgramEmail, enrolledEmail, bookingEmail } from "./program-email.js";
+import { sendProgramEmail, enrolledEmail, bookingEmail, retryEmailByAdmin } from "./program-email.js";
 
 const iso = (ms) => new Date(ms).toISOString();
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -108,7 +108,27 @@ export async function runBackfill(env, { dryRun = true, actor = "admin", nowMs =
   if (!dryRun) {
     await audit(db, null, actor, "backfill_run", JSON.stringify(counts), iso(nowMs)).run();
   }
-  return { ok: true, dryRun, counts, items };
+  // Reconciliation: legacy ledger vs what the new model holds. The Founder compares legacyPayments and
+  // legacyAmount with Razorpay Dashboard → Payments (captured, product note "VARS AI Builder Program").
+  const legacyTotals = await db.prepare(`SELECT COUNT(*) AS n, COALESCE(SUM(amount), 0) AS total FROM program_enrollments`).first();
+  const legacyInNew = await db.prepare(
+    `SELECT COUNT(*) AS n, COALESCE(SUM(amount), 0) AS total FROM program_payments WHERE razorpay_payment_id IN (SELECT payment_id FROM program_enrollments)`
+  ).first();
+  const newTotals = await db.prepare(`SELECT COUNT(*) AS n, COALESCE(SUM(amount), 0) AS total FROM program_payments WHERE payment_type <> ?`).bind(TYPES.REFUND).first();
+  const openExceptions = await db.prepare(`SELECT COUNT(*) AS n FROM program_backfill_exceptions WHERE resolved_at IS NULL`).first();
+  const reconciliation = {
+    legacyPayments: Number(legacyTotals?.n || 0),
+    legacyAmount: Number(legacyTotals?.total || 0) / 100,
+    legacyAlreadyInNewModel: Number(legacyInNew?.n || 0),
+    legacyAmountInNewModel: Number(legacyInNew?.total || 0) / 100,
+    wouldImportNow: dryRun ? counts.imported : 0,
+    exceptionsThisRun: Object.values(counts.exceptions).reduce((a, b) => a + b, 0),
+    openExceptions: Number(openExceptions?.n || 0),
+    newModelCapturedPayments: Number(newTotals?.n || 0),
+    newModelCapturedAmount: Number(newTotals?.total || 0) / 100,
+    balanced: Number(legacyTotals?.n || 0) === Number(legacyInNew?.n || 0) + (dryRun ? counts.imported : 0) + counts.exceptions.AMOUNT_UNKNOWN + counts.exceptions.NO_EMAIL + counts.exceptions.DUPLICATE_EMAIL
+  };
+  return { ok: true, dryRun, counts, reconciliation, items };
 }
 
 async function fetchRefund(env, refundId, fetchImpl) {
@@ -158,6 +178,13 @@ export async function adminAction(env, actor, body, { nowMs = Date.now(), fetchI
     const status = await sendProgramEmail(env, { ...m, dedupeKey: `resend:${id}:${Math.floor(nowMs / 600000)}`, enrollmentId: id, kind: "resend", to: e.email }, fetchImpl, nowMs);
     await audit(db, id, actor, "email_resent", status, now).run();
     return { ok: true, emailStatus: status };
+  }
+
+  if (action === "email_retry") {
+    const key = String(body.dedupeKey || "");
+    const owned = await db.prepare(`SELECT 1 AS x FROM program_email_log WHERE dedupe_key = ? AND enrollment_id = ?`).bind(key, id).first();
+    if (!owned) return { ok: false, status: 404, error: "Email not found for this enrolment." };
+    return retryEmailByAdmin(env, key, actor, fetchImpl, nowMs);
   }
 
   if (action === "refund_requested") {

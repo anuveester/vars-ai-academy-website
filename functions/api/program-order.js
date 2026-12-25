@@ -1,6 +1,26 @@
 import { COHORT, PROGRAM, quote } from "../lib/program.js";
 import { TYPES, normalizeStudent, holdSeat, recordOrder, seatsLeft, sweepOverdue, getEnrollment, openBalanceOrder } from "../lib/enrollment.js";
-import { verifyResumeToken, isEnrollmentId } from "../lib/resume-token.js";
+import { verifyResumeToken, isEnrollmentId, resumeLink } from "../lib/resume-token.js";
+import { sha256Hex } from "../lib/admin-auth.js";
+import { sendProgramEmail, recoveryEmail } from "../lib/program-email.js";
+
+// One generic answer when a checkout cannot start for these details (never says whether the email is enrolled).
+export const GENERIC_NOT_STARTED = "We could not start a new checkout with these details. If you have enrolled before, " +
+  "your private link is in your email; you can also use \"Lost your link?\" below. Otherwise please contact us.";
+
+async function quietRecovery(env, db, enrollment, nowMs, origin) {
+  if (!env.ENROLLMENT_LINK_SECRET || !(enrollment.amount_paid > 0)) return;
+  const emailBucket = "email:" + (await sha256Hex(enrollment.email_key));
+  const recent = await db.prepare(`SELECT COUNT(*) AS n FROM program_recover_attempts WHERE key = ? AND at > ?`)
+    .bind(emailBucket, new Date(nowMs - 3600 * 1000).toISOString()).first();
+  if (Number(recent?.n || 0) >= 3) return;
+  await db.prepare(`INSERT INTO program_recover_attempts (key, at) VALUES (?, ?)`).bind(emailBucket, new Date(nowMs).toISOString()).run();
+  const link = await resumeLink(env.ENROLLMENT_LINK_SECRET, origin, enrollment.enrollment_id, enrollment.token_version, nowMs);
+  await sendProgramEmail(env, {
+    ...recoveryEmail(enrollment, link), dedupeKey: `recover:${enrollment.enrollment_id}:${Math.floor(nowMs / 600000)}`,
+    enrollmentId: enrollment.enrollment_id, kind: "recover", to: enrollment.email
+  }, undefined, nowMs);
+}
 
 // POST — creates a Razorpay order for the Builder Program (design: docs/PROGRAM_ENROLLMENT_DESIGN.md).
 //   { quoteOnly: true, code? }                          → price preview + seats left (no order)
@@ -101,6 +121,17 @@ export async function onRequestPost({ request, env }) {
   if (type === "booking" && !COHORT.bookingEnabled) return json({ error: "Seat booking is not open. Please pay the full fee." }, 400);
   if (!db) return json({ error: "Enrolment system is not configured yet. Please try again later." }, 503);
 
+  // Rate limit checkout starts per IP (also slows email probing): 30 per hour.
+  const ipKey = "order-ip:" + (request.headers.get("CF-Connecting-IP") || "unknown");
+  try {
+    const recent = await db.prepare(`SELECT COUNT(*) AS n FROM program_recover_attempts WHERE key = ? AND at > ?`)
+      .bind(ipKey, new Date(nowMs - 3600 * 1000).toISOString()).first();
+    if (Number(recent?.n || 0) >= 30) return json({ error: "Too many attempts. Please try again in an hour, or contact us." }, 429);
+    await db.prepare(`INSERT INTO program_recover_attempts (key, at) VALUES (?, ?)`).bind(ipKey, new Date(nowMs).toISOString()).run();
+  } catch {
+    return json({ error: "Could not reserve a seat right now. Please try again." }, 503);
+  }
+
   let held;
   try {
     held = await holdSeat(db, student, String(data.code || "").trim().toUpperCase().slice(0, 20), nowMs);
@@ -109,7 +140,10 @@ export async function onRequestPost({ request, env }) {
   }
   if (held.error === "full") return json({ error: `All ${COHORT.seats} seats are taken.`, seatsFull: true }, 409);
   if (held.error === "exists") {
-    return json({ error: "This email already has an enrolment. Check your email for your private link, or use \"Lost your link?\" below." }, 409);
+    // Never confirm or deny an existing enrolment (Founder, 25 Dec). The genuine student gets a fresh link at the
+    // email stored on the enrolment, under the same limits as "Lost your link?" (3 per email per hour).
+    await quietRecovery(env, db, held.enrollment, nowMs, new URL(request.url).origin).catch(() => {});
+    return json({ error: GENERIC_NOT_STARTED, notStarted: true }, 409);
   }
 
   const enrollmentId = held.enrollment.enrollment_id;

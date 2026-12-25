@@ -85,20 +85,27 @@ CREATE TABLE IF NOT EXISTS program_audit (
 CREATE INDEX IF NOT EXISTS program_audit_enrollment ON program_audit (enrollment_id, at);
 
 -- Durable email dedupe: one row per logical email; a retry never sends twice.
+-- status: pending → sending (claimed, lease) → sent | failed (provider said no; retryable)
+--         | unknown (request may have reached the provider; needs admin review, never auto-resent).
+-- claimed_at = lease start; provider_requested_at = written immediately before the provider call, so a
+-- crash before it is safe to retry and a crash after it is "unknown".
 CREATE TABLE IF NOT EXISTS program_email_log (
-  dedupe_key           TEXT PRIMARY KEY,
-  enrollment_id        TEXT,
-  kind                 TEXT NOT NULL,
-  recipient            TEXT NOT NULL,
-  status               TEXT NOT NULL DEFAULT 'pending',
-  provider_message_id  TEXT,
-  attempts             INTEGER NOT NULL DEFAULT 0,
-  last_error           TEXT,
-  created_at           TEXT NOT NULL,
-  updated_at           TEXT NOT NULL
+  dedupe_key             TEXT PRIMARY KEY,
+  enrollment_id          TEXT,
+  kind                   TEXT NOT NULL,
+  recipient              TEXT NOT NULL,
+  status                 TEXT NOT NULL DEFAULT 'pending',
+  provider_message_id    TEXT,
+  attempts               INTEGER NOT NULL DEFAULT 0,
+  last_error             TEXT,
+  claimed_at             TEXT,
+  provider_requested_at  TEXT,
+  payload                TEXT,
+  created_at             TEXT NOT NULL,
+  updated_at             TEXT NOT NULL
 );
 
--- Rate limit for "Lost your link?" (key = hashed email or IP).
+-- Rate limits for "Lost your link?" and checkout starts (key = hashed email or IP, with a prefix).
 CREATE TABLE IF NOT EXISTS program_recover_attempts (
   id   INTEGER PRIMARY KEY AUTOINCREMENT,
   key  TEXT NOT NULL,
