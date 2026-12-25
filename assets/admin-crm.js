@@ -39,7 +39,8 @@
     L3: (r) => [
       `${hi(r)} 🙏 Kal (Sun 27 Dec) 11 baje hamara LIVE webinar hai: AI se apna pehla app banao, bina coding ke 🚀`,
       `Aapke liye entry khuli hai, yeh raha Zoom link 👉 ${zoomLink || "[Zoom link]"}`,
-      "10:50 tak join kar lena. Laptop ho toh saath mein bana bhi paoge 💻 Zaroor aana!"
+      "10:50 tak join kar lena. Laptop ho toh saath mein bana bhi paoge 💻 Zaroor aana!",
+      "Aa rahe ho toh 👍 reply kar do"
     ],
     P1: (r) => [
       `${hi(r)} 🎉 Aapki seat pakki ho gayi! Main Anuj, VARS AI Academy se.`,
@@ -55,7 +56,7 @@
       "2) Chrome browser",
       "Bas itna, baaki sab live saath karenge 🙌"
     ],
-    "P5 Zoom": () => ["Kal 11 baje milte hain! 🚀", `Zoom: ${zoomLink || "[Zoom link]"}`, "10:50 tak join kar lena, laptop charge rakhna 🔋"],
+    "P5 Zoom": () => ["Kal 11 baje milte hain! 🚀", `Zoom: ${zoomLink || "[Zoom link]"}`, "10:50 tak join kar lena, laptop charge rakhna 🔋", "Aa rahe ho toh 👍 reply kar do"],
     "P6 Morning": () => [`Aaj 11 baje! ☕ Link: ${zoomLink || "[Zoom link]"}`],
     "P7 Starting": () => [`10 minute mein shuru 🔴 Abhi join karo 👉 ${zoomLink || "[Zoom link]"}`]
   };
