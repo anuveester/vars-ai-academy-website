@@ -107,3 +107,23 @@ test("program-verify confirms a correctly signed captured payment and records it
     globalThis.fetch = originalFetch;
   }
 });
+
+test("webhook records a program payment whose product note is only on the order (browser callback lost)", async () => {
+  const { onRequestPost: webhook } = await import("../functions/api/webhook-razorpay.js");
+  const db = fakeEnrollDb();
+  const env = { RAZORPAY_WEBHOOK_SECRET: "whsec_test", RAZORPAY_KEY_ID: "k", RAZORPAY_KEY_SECRET: "secret", NOTIFICATIONS_DB: db };
+  const order = { id: "order_p2", amount: 250000, currency: "INR", notes: { product: PROGRAM.product, customer_name: "Asha", credit_applied: "true" } };
+  const payment = { id: "pay_p2", order_id: "order_p2", amount: 250000, currency: "INR", status: "captured", notes: {} };
+  const body = JSON.stringify({ event: "payment.captured", payload: { payment: { entity: payment } } });
+  const signature = await hmacSha256Hex("whsec_test", body);
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async (url) => new Response(JSON.stringify(String(url).includes("/orders/") ? order : {}));
+  try {
+    const request = new Request("https://academy.example/api/webhook-razorpay", { method: "POST", headers: { "X-Razorpay-Signature": signature }, body });
+    const data = await (await webhook({ request, env })).json();
+    assert.equal(data.handled, "program payment.captured");
+    assert.equal(db.rows.size, 1);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});

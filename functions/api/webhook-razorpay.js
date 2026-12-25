@@ -4,7 +4,7 @@
 // network drop, crash) between a successful capture and the browser reporting it.
 import { syncPaymentToRegistrationSheet, isWebinarProduct } from "../lib/payment-sync.js";
 import { notifyPaymentCaptured, notifyPaymentFailed, notifyRegistrationReceived } from "../lib/notifications.js";
-import { isProgramOrder, recordEnrollment } from "../lib/program.js";
+import { PROGRAM, isProgramOrder, recordEnrollment } from "../lib/program.js";
 import { isWebinarAmount } from "../lib/fee.js";
 
 const json = (data, status = 200) => new Response(JSON.stringify(data), {
@@ -60,7 +60,11 @@ export async function onRequestPost({ request, env }) {
 
   // Builder Program payments: only a captured one matters, and it is just recorded
   // (idempotent with functions/api/program-verify.js). No Sheet sync, no webinar WhatsApp.
-  if (isProgramOrder(payment)) {
+  // 25 Dec fix: checkout payments can carry the product only on the ORDER notes (same cause as
+  // the 24 Dec webinar miss), so a program-priced payment is also checked against its order.
+  const programPriced = payment.currency === "INR" &&
+    (payment.amount === PROGRAM.fullAmount || payment.amount === PROGRAM.creditAmount);
+  if (isProgramOrder(payment) || programPriced) {
     if (eventType !== "payment.captured") return json({ ok: true, ignored: "program payment not captured" }, 200);
     let order;
     try {
