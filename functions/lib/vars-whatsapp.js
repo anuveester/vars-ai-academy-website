@@ -155,13 +155,26 @@ export async function handleWebhook(payload, env, now = Date.now(), fetchImpl = 
   return summary;
 }
 
-// flushForwards — called after every webhook and by the cron Worker every 10 minutes.
+// flushForwards — called after every webhook and by the cron Worker every 10 minutes. Several calls can
+// run at once (Meta sends the inbound message and the auto-reply's status event as separate POSTs), so
+// rows are claimed with one atomic UPDATE before anything is sent; a claim older than CLAIM_TTL_MS
+// (a crash mid-send) becomes claimable again. forward_method holds "claim:<ms>:<random>" while claimed.
+const CLAIM_TTL_MS = 10 * 60 * 1000;
+
 export async function flushForwards(env, now = Date.now(), fetchImpl = defaultFetch) {
   const db = env.NOTIFICATIONS_DB;
+  const claim = "claim:" + now + ":" + crypto.randomUUID().slice(0, 8);
+  await db.prepare(
+    "UPDATE wa_inbound SET forward_method=? WHERE forwarded_at IS NULL AND (forward_method IS NULL OR " +
+    "(forward_method LIKE 'claim:%' AND CAST(substr(forward_method, 7, 13) AS INTEGER) < ?))"
+  ).bind(claim, now - CLAIM_TTL_MS).run();
   const pending = (await db.prepare(
-    "SELECT * FROM wa_inbound WHERE forwarded_at IS NULL ORDER BY received_at"
-  ).all()).results || [];
+    "SELECT * FROM wa_inbound WHERE forward_method=? ORDER BY received_at"
+  ).bind(claim).all()).results || [];
   if (!pending.length) return { forwarded: 0, method: null };
+  const release = (row, error) => db.prepare(
+    "UPDATE wa_inbound SET forward_method=NULL, last_error=COALESCE(?, last_error) WHERE id=? AND forward_method=?"
+  ).bind(error ?? null, row.id, claim).run();
 
   const windowOpen = now - (await founderLastAt(db)) < WINDOW_MS;
   if (windowOpen) {
@@ -173,13 +186,16 @@ export async function flushForwards(env, now = Date.now(), fetchImpl = defaultFe
         await db.prepare("UPDATE wa_inbound SET forwarded_at=?, forward_method='free', last_error=NULL WHERE id=?").bind(now, row.id).run();
         forwarded++;
       } else {
-        await db.prepare("UPDATE wa_inbound SET last_error=? WHERE id=?").bind(sent.error, row.id).run();
+        await release(row, sent.error);
       }
     }
     return { forwarded, method: "free" };
   }
 
-  if (now - Number(pending[0].received_at) < HOLD_MS) return { forwarded: 0, method: "held" };
+  if (now - Number(pending[0].received_at) < HOLD_MS) {
+    for (const row of pending) await release(row);
+    return { forwarded: 0, method: "held" };
+  }
 
   // One paid alert for everything waiting (Founder: batch to save cost).
   const names = pending.map((r) => r.profile_name || "Naam nahi");
@@ -191,7 +207,7 @@ export async function flushForwards(env, now = Date.now(), fetchImpl = defaultFe
     if (sent.ok) {
       await db.prepare("UPDATE wa_inbound SET forwarded_at=?, forward_method='template', last_error=NULL WHERE id=?").bind(now, row.id).run();
     } else {
-      await db.prepare("UPDATE wa_inbound SET last_error=? WHERE id=?").bind(sent.error, row.id).run();
+      await release(row, sent.error);
     }
   }
   return { forwarded: sent.ok ? pending.length : 0, method: "template", error: sent.ok ? undefined : sent.error };

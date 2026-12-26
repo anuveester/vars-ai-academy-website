@@ -100,6 +100,32 @@ test("after the 1-hour hold with no window, ONE paid alert carries every held re
   assert.equal((await flushForwards(env, T0 + 2 * HOLD_MS, fetchImpl)).forwarded, 0);
 });
 
+test("two flushes at the same moment forward each reply only once (webhook + status event race)", async () => {
+  const { sent, env } = setup();
+  const slowFetch = async (url, init) => {
+    sent.push({ url, body: JSON.parse(init.body) });
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    return new Response(JSON.stringify({ messages: [{ id: "wamid." + sent.length }] }), { status: 200 });
+  };
+  await handleWebhook(inbound(FOUNDER_NUMBER, "f1", "hi", { name: "Anuj" }), env, T0, slowFetch);
+  await env.NOTIFICATIONS_DB.prepare(
+    "INSERT INTO wa_inbound (wa_message_id, from_number, profile_name, body, received_at, auto_replied_at) VALUES ('m1','919876501230','Rahul','Link?',?,?)"
+  ).bind(T0, T0).run();
+  await Promise.all([flushForwards(env, T0 + 1000, slowFetch), flushForwards(env, T0 + 1000, slowFetch)]);
+  assert.equal(sent.filter((s) => s.body.to === FOUNDER_NUMBER).length, 1);
+});
+
+test("a stale claim (crash mid-send) is picked up again after 10 minutes", async () => {
+  const { db, sent, fetchImpl, env } = setup();
+  await db.prepare(
+    "INSERT INTO wa_inbound (wa_message_id, from_number, profile_name, body, received_at, forward_method) VALUES ('m1','919876501230','Rahul','Link?',?,?)"
+  ).bind(T0, "claim:" + T0 + ":dead").run();
+  await db.prepare("INSERT INTO wa_state (key, value) VALUES ('founder_last_at', ?)").bind(String(T0)).run();
+  assert.equal((await flushForwards(env, T0 + 60_000, fetchImpl)).forwarded, 0);
+  assert.equal((await flushForwards(env, T0 + 11 * 60_000, fetchImpl)).forwarded, 1);
+  assert.equal(sent.length, 1);
+});
+
 test("a failed alert keeps the replies pending for the next flush", async () => {
   const { db, env } = setup();
   await handleWebhook(inbound("919876501230", "m1", "Link?"), env, T0, async () => new Response("{}"));
