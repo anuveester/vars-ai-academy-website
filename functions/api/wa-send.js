@@ -1,4 +1,4 @@
-import { sendInviteOnce, VARS_WABA_ID } from "../lib/vars-whatsapp.js";
+import { sendInviteOnce, VARS_PHONE_NUMBER_ID, VARS_WABA_ID } from "../lib/vars-whatsapp.js";
 import { safeEqual } from "../lib/admin-auth.js";
 
 // Operator endpoints for the VARS API number, protected by WA_SEND_SECRET (kept only in Cloudflare and
@@ -44,7 +44,13 @@ export async function onRequestPost({ request, env }) {
     return json({ ok: !result.error, result });
   }
   if (data.action === "status") {
-    return json({ result: await graph("GET", "/" + VARS_WABA_ID + "/subscribed_apps", null, env) });
+    // Who the token is, whether it can see the VARS number, and the WABA's subscriptions.
+    const [me, phone, apps] = await Promise.all([
+      graph("GET", "/me?fields=id,name", null, env),
+      graph("GET", "/" + VARS_PHONE_NUMBER_ID + "?fields=display_phone_number,verified_name,name_status,quality_rating", null, env),
+      graph("GET", "/" + VARS_WABA_ID + "/subscribed_apps", null, env)
+    ]);
+    return json({ me, phone, apps });
   }
   return json({ ok: false, error: "Unknown action." }, 400);
 }
