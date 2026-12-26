@@ -43,6 +43,10 @@ export async function onRequestPost({ request, env }) {
     }, env);
     return json({ ok: !result.error, result });
   }
+  if (data.action === "templates") {
+    const result = await graph("GET", "/" + VARS_WABA_ID + "/message_templates?fields=name,status,category,rejected_reason&limit=20", null, env);
+    return json({ templates: (result.data || []).map((t) => ({ name: t.name, status: t.status, category: t.category, rejected_reason: t.rejected_reason })), error: result.error?.message });
+  }
   if (data.action === "status") {
     // Who the token is, whether it can see the VARS number, and the WABA's subscriptions.
     const [me, phone, apps] = await Promise.all([
