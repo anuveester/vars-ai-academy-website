@@ -1,5 +1,6 @@
 import { getEventConfig } from "../lib/event-config.js";
 import { WEBINAR_FEE_PAISE } from "../lib/fee.js";
+import { liveBannerOn } from "../lib/live-banner.js";
 
 const json = (data, status = 200) => new Response(JSON.stringify(data), {
   status,
@@ -25,6 +26,7 @@ export async function onRequestGet({ env }) {
     eventDateISO: eventConfig.dateISO,
     eventDateLabel: eventConfig.dateLabel,
     eventTimeLabel: eventConfig.timeLabel,
-    eventMode: eventConfig.mode
+    eventMode: eventConfig.mode,
+    liveBanner: liveBannerOn()
   });
 }

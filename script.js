@@ -88,7 +88,7 @@ const zoomLinkAnchor = document.querySelector('#payment-success-zoom-link');
 const PAYMENT_SESSION_KEY = 'varsai.webinar.payment.session.v1';
 const SEAT_CONFIRMED_MESSAGE =
   '✅ Aapki seat confirm ho gayi! Confirmation email aapke inbox mein aa raha hai (spam folder bhi dekh lena). ' +
-  'Zoom link 26 Dec ko WhatsApp aur email pe milega.';
+  'Zoom link aur Community link neeche hain. Webinar ki recording Community group mein milegi.';
 let paymentConfig = null;
 
 function readPaymentSession() {
@@ -169,6 +169,9 @@ function applyEventConfigToPage(config) {
       if (el) el.textContent = config.eventTimeLabel;
     });
   }
+  // Webinar day 10:00–14:00 IST only (/api/config decides); it links to the Community, not Zoom.
+  const liveBanner = document.querySelector('#live-zoom-banner');
+  if (liveBanner && config.liveBanner) liveBanner.hidden = false;
 }
 
 // Runs on every page that includes this script (not just the registration page) so the
