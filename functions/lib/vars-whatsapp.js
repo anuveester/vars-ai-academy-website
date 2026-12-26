@@ -180,8 +180,10 @@ export async function flushForwards(env, now = Date.now(), fetchImpl = defaultFe
   if (windowOpen) {
     let forwarded = 0;
     for (const row of pending) {
-      const label = (row.profile_name || "Naam nahi") + " (+" + row.from_number + ")";
-      const sent = await sendText(FOUNDER_NUMBER, "📩 Naya reply 8318352008 par: " + label + "\n\"" + row.body + "\"", env, fetchImpl);
+      // wa.me link so one tap opens the user's chat on the Founder's 9560141243 (Founder ask, 26 Dec).
+      const text = "📩 Naya reply 8318352008 par\nNaam: " + (row.profile_name || "Naam nahi") +
+        "\nMessage: \"" + row.body + "\"\n👉 Reply karein: https://wa.me/" + row.from_number;
+      const sent = await sendText(FOUNDER_NUMBER, text, env, fetchImpl);
       if (sent.ok) {
         await db.prepare("UPDATE wa_inbound SET forwarded_at=?, forward_method='free', last_error=NULL WHERE id=?").bind(now, row.id).run();
         forwarded++;
@@ -200,7 +202,7 @@ export async function flushForwards(env, now = Date.now(), fetchImpl = defaultFe
   // One paid alert for everything waiting (Founder: batch to save cost).
   const names = pending.map((r) => r.profile_name || "Naam nahi");
   const nameParam = names.length === 1 ? names[0] : names[0] + " + " + (names.length - 1) + " aur";
-  const numberParam = pending.map((r) => "+" + r.from_number).join(", ");
+  const numberParam = pending.map((r) => "https://wa.me/" + r.from_number).join(" , ");
   const messageParam = pending.map((r) => (r.profile_name || "+" + r.from_number) + ": " + r.body).join(" | ");
   const sent = await sendAlert(nameParam, numberParam, messageParam, env, fetchImpl);
   for (const row of pending) {
