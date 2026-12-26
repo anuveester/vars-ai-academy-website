@@ -74,7 +74,7 @@ test("a message from the Founder opens the window and held replies go out free, 
   assert.equal(forwards.length, 1);
   assert.equal(forwards[0].body.type, "text");
   assert.match(forwards[0].body.text.body, /Naam: Rahul/);
-  assert.match(forwards[0].body.text.body, /Reply karein: https:\/\/wa\.me\/919876501230/);
+  assert.match(forwards[0].body.text.body, /Reply karein: \+919876501230$/);
   assert.match(forwards[0].body.text.body, /Sir kal link\?/);
   const row = await db.prepare("SELECT forward_method FROM wa_inbound WHERE wa_message_id='m1'").first();
   assert.equal(row.forward_method, "free");
@@ -95,7 +95,7 @@ test("after the 1-hour hold with no window, ONE paid alert carries every held re
   assert.equal(alerts[0].body.to, FOUNDER_NUMBER);
   assert.equal(alerts[0].body.template.name, "vars_reply_alert");
   const params = alerts[0].body.template.components[0].parameters.map((p) => p.text);
-  assert.deepEqual(params.slice(0, 2), ["Rahul + 1 aur", "https://wa.me/919876501230 , https://wa.me/919812300001"]);
+  assert.deepEqual(params.slice(0, 2), ["Rahul + 1 aur", "+919876501230, +919812300001"]);
   assert.equal(params[2], "Rahul: Link? | Priya: Recording milegi?");
   assert.equal((await db.prepare("SELECT COUNT(*) AS n FROM wa_inbound WHERE forwarded_at IS NULL").first()).n, 0);
   assert.equal((await flushForwards(env, T0 + 2 * HOLD_MS, fetchImpl)).forwarded, 0);
