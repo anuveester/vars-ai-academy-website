@@ -4,7 +4,8 @@
 // network drop, crash) between a successful capture and the browser reporting it.
 import { syncPaymentToRegistrationSheet, isWebinarProduct } from "../lib/payment-sync.js";
 import { notifyPaymentCaptured, notifyPaymentFailed, notifyRegistrationReceived } from "../lib/notifications.js";
-import { PROGRAM, isProgramOrder, recordEnrollment } from "../lib/program.js";
+import { isProgramProductOrder } from "../lib/program.js";
+import { applyCapturedPayment } from "../lib/enrollment.js";
 import { isWebinarAmount } from "../lib/fee.js";
 
 const json = (data, status = 200) => new Response(JSON.stringify(data), {
@@ -29,6 +30,41 @@ async function hmacSha256Hex(secret, message) {
     { name: "HMAC", hash: "SHA-256" }, false, ["sign"]
   );
   return bytesToHex(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(message)));
+}
+
+// handleProgramPayment — returns a Response for a Builder Program payment, or null if the order is not
+// a program order (the caller then continues with its existing non-webinar handling).
+async function handleProgramPayment(event, eventType, payment, env) {
+  const auth = { authorization: "Basic " + btoa(env.RAZORPAY_KEY_ID + ":" + env.RAZORPAY_KEY_SECRET) };
+  let order;
+  try {
+    const orderResponse = await fetch("https://api.razorpay.com/v1/orders/" + encodeURIComponent(payment.order_id), { headers: auth });
+    order = orderResponse.ok ? await orderResponse.json() : {};
+  } catch {
+    return json({ error: "Could not verify the order with Razorpay." }, 502);
+  }
+  if (order.id !== payment.order_id || !isProgramProductOrder(order)) return null;
+  if (eventType !== "payment.captured") return json({ ok: true, ignored: "program payment not captured" }, 200);
+
+  let verified;
+  try {
+    const paymentResponse = await fetch("https://api.razorpay.com/v1/payments/" + encodeURIComponent(payment.id), { headers: auth });
+    verified = paymentResponse.ok ? await paymentResponse.json() : {};
+  } catch {
+    return json({ error: "Could not verify the payment with Razorpay." }, 502);
+  }
+  const captureEventAt = Number(event.created_at);
+  let result;
+  try {
+    result = await applyCapturedPayment(env, {
+      order, payment: verified, via: "webhook",
+      captureEventAt: Number.isFinite(captureEventAt) && captureEventAt > 0 ? captureEventAt : null
+    });
+  } catch {
+    return json({ error: "Program payment could not be recorded; please retry." }, 500);
+  }
+  if (!result.ok) return json({ ok: true, ignored: "program payment " + result.reason }, 200);
+  return json({ ok: true, handled: "program payment.captured" }, 200);
 }
 
 export async function onRequestPost({ request, env }) {
@@ -58,28 +94,14 @@ export async function onRequestPost({ request, env }) {
     return json({ ok: true, ignored: "no payment entity" }, 200);
   }
 
-  // Builder Program payments: only a captured one matters, and it is just recorded
-  // (idempotent with functions/api/program-verify.js). No Sheet sync, no webinar WhatsApp.
-  // 25 Dec fix: checkout payments can carry the product only on the ORDER notes (same cause as
-  // the 24 Dec webinar miss), so a program-priced payment is also checked against its order.
-  const programPriced = payment.currency === "INR" &&
-    (payment.amount === PROGRAM.fullAmount || payment.amount === PROGRAM.creditAmount);
-  if (isProgramOrder(payment) || programPriced) {
-    if (eventType !== "payment.captured") return json({ ok: true, ignored: "program payment not captured" }, 200);
-    let order;
-    try {
-      const orderResponse = await fetch("https://api.razorpay.com/v1/orders/" + encodeURIComponent(payment.order_id), {
-        headers: { authorization: "Basic " + btoa(env.RAZORPAY_KEY_ID + ":" + env.RAZORPAY_KEY_SECRET) }
-      });
-      order = orderResponse.ok ? await orderResponse.json() : {};
-    } catch {
-      return json({ error: "Could not verify the order with Razorpay." }, 502);
-    }
-    if (order.id !== payment.order_id || !isProgramOrder(order) || order.amount !== payment.amount) {
-      return json({ ok: true, ignored: "program order lookup failed" }, 200);
-    }
-    await recordEnrollment(payment, order, env);
-    return json({ ok: true, handled: "program payment.captured" }, 200);
+  // Builder Program payments (booking ₹499, full, balance, or a legacy full payment). Webinar amounts
+  // (₹9/₹99) never enter this branch, so the webinar path below is unchanged. The order AND the payment
+  // are fetched from the Razorpay API; the coupon price is decided only from this verified
+  // payment.captured event's top-level created_at (Founder D2). A D1 failure answers 500 so Razorpay
+  // retries (the batch is a transaction: nothing is half-written).
+  if (!isWebinarAmount(payment.amount) || payment.currency !== "INR") {
+    const program = await handleProgramPayment(event, eventType, payment, env);
+    if (program) return program;
   }
 
   if (!isWebinarAmount(payment.amount) || payment.currency !== "INR") {

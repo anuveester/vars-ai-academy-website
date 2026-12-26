@@ -1,9 +1,10 @@
 import { hmacSha256Hex, safeEqual } from "../lib/admin-auth.js";
-import { PROGRAM, isProgramOrder, recordEnrollment } from "../lib/program.js";
+import { PROGRAM } from "../lib/program.js";
+import { applyCapturedPayment, checkProgramCapture, publicView } from "../lib/enrollment.js";
 
-// Client callback after Razorpay Checkout for the Builder Program: checks the signature,
-// confirms the payment is captured for this order and amount, then records the enrolment.
-// The Razorpay webhook does the same recording if this call never arrives.
+// Client callback after Razorpay Checkout for the Builder Program: checks the signature, fetches the
+// order and payment from Razorpay, confirms capture, then applies it through the same idempotent path
+// as the webhook. The callback never decides a coupon price (no verified capture-event time here).
 
 const json = (data, status = 200) => new Response(JSON.stringify(data), {
   status,
@@ -46,20 +47,28 @@ export async function onRequestPost({ request, env }) {
     return json({ error: "Could not check the payment with Razorpay. Please contact VARS AI before paying again." }, 502);
   }
 
-  if (order.id !== orderId || !isProgramOrder(order)) {
+  const check = checkProgramCapture(order, payment);
+  if (!check.ok && check.reason === "order_invalid") {
     return json({ error: "The Razorpay order could not be validated." }, 400);
   }
-  if (payment.order_id !== orderId || payment.amount !== order.amount || payment.status !== "captured") {
+  if (!check.ok) {
     return json({ error: "Payment is not yet marked as captured. Please check your payment status before retrying." }, 409);
   }
 
-  await recordEnrollment(payment, order, env);
+  let result;
+  try {
+    result = await applyCapturedPayment(env, { order, payment, via: "callback", captureEventAt: null }, { origin: new URL(request.url).origin });
+  } catch {
+    return json({ error: "Payment received. Your confirmation will follow by email shortly. Please do not pay again.", paymentReceived: true, paymentId: payment.id }, 503);
+  }
   return json({
     verified: true,
     paymentId: payment.id,
     amount: payment.amount,
     name: order.notes?.customer_name || "",
     startLabel: PROGRAM.startLabel,
-    scheduleLabel: PROGRAM.scheduleLabel
+    scheduleLabel: PROGRAM.scheduleLabel,
+    enrollment: result.legacy ? null : publicView(result.enrollment),
+    resumeUrl: result.legacy ? "" : (result.link || "")
   });
 }

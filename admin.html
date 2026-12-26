@@ -98,7 +98,7 @@
 </div>
 
   <div id="program-panel" hidden>
-    <h2 style="font-size:20px">Builder Program (₹2,999)</h2>
+    <h2 style="font-size:20px">Builder Program (₹2,999 · ₹499 seat booking)</h2>
     <p style="font-size:12px;color:#b2bdd1">Yeh link logon ko bhejo. Koi pay karega toh woh yahan apne aap dikhega (har minute refresh). Webinar code sirf live bolna, kahin likhna nahi.</p>
     <div class="payment-form" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0">
       <input id="program-link" type="text" readonly value="https://varsaiacademy.com/program" style="flex:1;min-width:220px">
@@ -108,8 +108,28 @@
     </div>
     <p id="program-copy-status" style="font-size:12px;margin:0"></p>
     <div id="program-kpis" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:12px 0"></div>
+    <div class="payment-form" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0">
+      <input id="program-search" type="search" placeholder="Search name / email / phone / enrolment id" style="flex:1;min-width:200px">
+      <select id="program-filter" style="min-width:170px">
+        <option value="paid">With payment</option>
+        <option value="ENROLLED_PAID">Fully paid</option>
+        <option value="SEAT_RESERVED_BALANCE_PENDING">Seat reserved (balance due)</option>
+        <option value="pricePending">Price pending</option>
+        <option value="PAYMENT_OVERDUE">Overdue</option>
+        <option value="REFUND_PENDING">Refund pending</option>
+        <option value="exceptions">Exceptions</option>
+        <option value="all">All (incl. abandoned checkouts)</option>
+      </select>
+    </div>
     <div style="overflow-x:auto"><table class="rtable" id="program-table" style="width:100%;border-collapse:collapse;font-size:13px;text-align:left"><tbody><tr><td style="padding:6px">Loading…</td></tr></tbody></table></div>
+    <div id="program-detail" hidden style="margin-top:12px;padding:14px;border:1px solid #ffffff24;border-radius:12px;background:#0b1224;font-size:13px"></div>
     <div style="display:flex;gap:10px;align-items:center;margin-top:10px"><button class="button button-small button-primary" id="program-refresh" type="button">Refresh</button><span id="program-updated" style="font-size:12px;color:#9caaca"></span></div>
+    <details style="margin-top:14px">
+      <summary style="cursor:pointer;font-size:13px;color:#b2bdd1">Legacy full payments (old checkout) → backfill</summary>
+      <p style="font-size:12px;color:#b2bdd1">Pehle Dry run (kuch nahi likhta, sirf report). Report sahi lage toh Import. Same payment do baar import nahi hota. Har import/exception audit mein jaata hai.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="button button-small" id="backfill-dry" type="button">Dry run</button><button class="button button-small button-primary" id="backfill-import" type="button" disabled>Import</button></div>
+      <pre id="backfill-report" style="white-space:pre-wrap;font-size:12px;color:#cfd8ea;margin-top:8px"></pre>
+    </details>
   </div>
 
   <div id="students-panel" hidden style="margin-top:28px">
@@ -447,29 +467,160 @@
   }
   document.querySelector('#students-refresh').addEventListener('click', loadStudents);
 
-  async function loadProgram() {
-    const istTime = iso => new Date(String(iso).replace(' ', 'T') + 'Z').toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+  // Builder Program enrolments (booking / full / balance). Data: GET /api/admin/program.
+  // Actions: POST /api/admin/program-action (audited). No mark-paid, no price override, no bulk actions.
+  let programData = null;
+  let programSelected = null;
+  const programRupees = (paise) => paise == null ? '—' : '₹' + (Number(paise) / 100).toLocaleString('en-IN');
+  const programIst = (iso) => iso ? new Date(iso).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—';
+  const programStatusLabel = { PENDING_PAYMENT: 'Checkout started', PENDING_VERIFICATION: 'Price pending', SEAT_RESERVED_BALANCE_PENDING: 'Seat reserved', ENROLLED_PAID: 'Fully paid', PAYMENT_OVERDUE: 'Overdue', REFUND_PENDING: 'Refund pending', REFUNDED: 'Refunded', CANCELLED: 'Cancelled' };
+  const programExceptionFlags = ['SEAT_CONFLICT', 'OVERPAID', 'DUPLICATE_BOOKING', 'PRICE_PENDING_TOO_LONG', 'COUPON_EXPIRED_AT_CAPTURE'];
+
+  async function programAction(body) {
+    const res = await fetch('/api/admin/program-action', { method: 'POST', headers: { 'content-type': 'application/json', Authorization: 'Bearer ' + sessionToken }, body: JSON.stringify(body) });
+    return res.json().catch(() => ({ ok: false, error: 'No response.' }));
+  }
+
+  function renderProgramTable() {
     const td = v => `<td style="padding:6px;border-top:1px solid #ffffff14">${escapeHtml(v)}</td>`;
-    const kpis = document.querySelector('#program-kpis');
     const tableEl = document.querySelector('#program-table');
+    if (!programData || programData.tableMissing) {
+      tableEl.innerHTML = `<tbody><tr>${td('Enrolment tables missing in D1: run functions/migrations/0010_program_enrollment_lifecycle.sql once.')}</tr></tbody>`;
+      return;
+    }
+    const q = document.querySelector('#program-search').value.trim().toLowerCase();
+    const filter = document.querySelector('#program-filter').value;
+    const rows = programData.rows.filter((r) => {
+      if (filter === 'paid' && !(r.amount_paid > 0)) return false;
+      if (filter === 'exceptions' && !r.flags.some((f) => programExceptionFlags.includes(f))) return false;
+      if (filter === 'pricePending' && r.price_lock !== 'PENDING_CAPTURE_EVENT') return false;
+      if (!['paid', 'exceptions', 'all', 'pricePending'].includes(filter) && r.status !== filter) return false;
+      if (!q) return true;
+      return [r.student_name, r.email, r.whatsapp, r.enrollment_id].some((v) => String(v || '').toLowerCase().includes(q));
+    });
+    const head = '<thead><tr style="color:#9caaca">' + ['Enrolment', 'Name', 'WhatsApp', 'Final', 'Paid', 'Balance', 'Status', 'Due', 'Flags'].map(c => `<th style="padding:6px">${c}</th>`).join('') + '</tr></thead>';
+    const body = rows.map((r) => `<tr data-enrollment="${escapeHtml(r.enrollment_id)}" style="cursor:pointer">${td(r.enrollment_id.slice(0, 10) + '…')}${td(r.student_name)}${td(r.whatsapp)}${td(programRupees(r.final_amount))}${td(programRupees(r.amount_paid))}${td(programRupees(r.balance))}${td((programStatusLabel[r.status] || r.status) + (r.price_lock === 'PENDING_CAPTURE_EVENT' && r.status !== 'PENDING_VERIFICATION' ? ' · price pending' : ''))}${td(r.balance ? programIst(r.balance_due_at) : '—')}${td(r.flags.filter((f) => f !== 'BACKFILLED').join(' '))}</tr>`);
+    tableEl.innerHTML = head + '<tbody>' + (body.length ? body.join('') : `<tr>${td('Nothing here yet.')}</tr>`) + '</tbody>';
+    tableEl.querySelectorAll('tr[data-enrollment]').forEach((tr) => tr.addEventListener('click', () => { programSelected = tr.dataset.enrollment; renderProgramDetail(); }));
+  }
+
+  function renderProgramDetail() {
+    const box = document.querySelector('#program-detail');
+    const r = programData && programData.rows.find((x) => x.enrollment_id === programSelected);
+    if (!r) { box.hidden = true; return; }
+    const line = (k, v) => `<div><span style="color:#9caaca">${k}:</span> ${escapeHtml(v)}</div>`;
+    const pays = r.payments.map((p) => `<li>${escapeHtml(p.payment_type)} · ${programRupees(p.amount)} · ${escapeHtml(p.razorpay_payment_id)} · order ${escapeHtml(p.razorpay_order_id)} · ${escapeHtml(p.verified_via)}${p.capture_event_at ? ' · captured ' + escapeHtml(programIst(p.capture_event_at)) : ''}</li>`).join('') || '<li>None</li>';
+    const audits = r.audit.map((a) => `<li>${escapeHtml(programIst(a.at))} · ${escapeHtml(a.actor)} · ${escapeHtml(a.action)} ${escapeHtml(a.detail)}</li>`).join('') || '<li>None</li>';
+    const mails = r.emails.map((m) => `<li>${escapeHtml(m.kind)} · ${escapeHtml(m.status)} (${m.attempts})${m.last_error ? ' · ' + escapeHtml(m.last_error) : ''}${['failed', 'unknown'].includes(m.status) ? ` <button class="button button-small" type="button" data-email-retry="${escapeHtml(m.dedupe_key)}">${m.status === 'unknown' ? 'Review: retry (may duplicate)' : 'Retry'}</button>` : ''}</li>`).join('') || '<li>None</li>';
+    const btn = (id, label) => `<button class="button button-small" type="button" data-pa="${id}">${label}</button>`;
+    const conflict = r.flags.includes('SEAT_CONFLICT');
+    box.innerHTML = `<h3 style="margin:0 0 8px;font-size:16px">${escapeHtml(r.student_name)} <span style="font-size:12px;color:#9caaca">${escapeHtml(r.enrollment_id)}</span></h3>
+      ${line('Email', r.email)}${line('WhatsApp', r.whatsapp)}${line('Status', programStatusLabel[r.status] || r.status)}${line('Seat', r.seat_state)}
+      ${line('Regular', programRupees(r.regular_amount))}${line('Discount', programRupees(r.discount_amount))}${line('Final', programRupees(r.final_amount))}${line('Paid', programRupees(r.amount_paid))}${line('Balance', programRupees(r.balance))}${line('Due', programIst(r.balance_due_at))}
+      ${line('Coupon typed', r.coupon_requested || '—')}${line('Flags', r.flags.join(' ') || '—')}${line('Note', r.support_note || '—')}
+      <div style="margin-top:8px"><b>Payments</b><ul style="margin:4px 0 0 18px">${pays}</ul></div>
+      <div style="margin-top:8px"><b>Emails</b><ul style="margin:4px 0 0 18px">${mails}</ul></div>
+      <div style="margin-top:8px"><b>Audit</b><ul style="margin:4px 0 0 18px">${audits}</ul></div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px">${btn('resume_link', 'Copy resume link')}${btn('reminder', 'Copy WhatsApp reminder')}${btn('resend_email', 'Re-send email')}${btn('note', 'Support note')}${btn('refund_requested', 'Mark refund requested')}${btn('refunded', 'Mark refunded (refund id)')}${btn('revoke_links', 'Revoke links')}${conflict ? btn('conflict_extra', 'Conflict: allow extra seat') + btn('conflict_refund', 'Conflict: refund') + btn('conflict_transfer', 'Conflict: next batch') : ''}${r.status === 'PAYMENT_OVERDUE' ? btn('transfer', 'Transfer to next batch') : ''}</div>
+      <p id="program-action-status" style="font-size:12px;margin:8px 0 0"></p>`;
+    box.hidden = false;
+    box.querySelectorAll('[data-pa]').forEach((b) => b.addEventListener('click', () => runProgramAction(b.dataset.pa, r)));
+    box.querySelectorAll('[data-email-retry]').forEach((b) => b.addEventListener('click', async () => {
+      const unknown = b.textContent.startsWith('Review');
+      if (!confirm(unknown ? 'The first attempt may already have reached the student (outcome unknown). Retry anyway? Resend gets the same Idempotency-Key.' : 'Retry this email?')) return;
+      let res = await programAction({ enrollmentId: r.enrollment_id, action: 'email_retry', dedupeKey: b.dataset.emailRetry });
+      if (!res.ok && res.needsReview) {
+        // Past Resend's 24-hour idempotency window: only after checking Resend → Emails for this recipient.
+        if (!confirm(res.error + '\n\nResend → Emails mein check kar liya aur email deliver NAHI hua? Tabhi OK dabao.')) return;
+        res = await programAction({ enrollmentId: r.enrollment_id, action: 'email_retry', dedupeKey: b.dataset.emailRetry, confirmChecked: true });
+      }
+      const status = document.querySelector('#program-action-status');
+      status.style.color = res.ok ? '#65e6d1' : '#e58bff';
+      status.textContent = res.ok ? 'Email: ' + res.emailStatus : (res.error || 'Failed.');
+      if (res.ok) loadProgram();
+    }));
+  }
+
+  async function runProgramAction(kind, r) {
+    const status = document.querySelector('#program-action-status');
+    const say = (text, ok) => { status.style.color = ok ? '#65e6d1' : '#e58bff'; status.textContent = text; };
+    const id = r.enrollment_id;
+    let body = null;
+    if (kind === 'resume_link' || kind === 'reminder') {
+      const res = await programAction({ enrollmentId: id, action: 'resume_link' });
+      if (!res.ok) return say(res.error || 'Failed.');
+      const text = kind === 'resume_link' ? res.link
+        : `Namaste ${r.student_name.split(' ')[0]} ji 🙏 VARS AI Builder Program mein aapki seat reserved hai. Baaki ${programRupees(r.balance)} ${programIst(r.balance_due_at)} tak pay kar dijiye: ${res.link}`;
+      try { await navigator.clipboard.writeText(text); say('Copied.', true); } catch { say(text, true); }
+      return;
+    }
+    if (kind === 'note') { const note = prompt('Support note', r.support_note || ''); if (note === null) return; body = { action: 'note', note }; }
+    else if (kind === 'refund_requested') { if (!confirm('Mark refund requested? The seat is released. The refund itself is done in Razorpay.')) return; body = { action: 'refund_requested', reason: prompt('Reason (optional)') || '' }; }
+    else if (kind === 'refunded') { const refundId = prompt('Razorpay refund id (rfnd_…)'); if (!refundId) return; body = { action: 'refunded', refundId }; }
+    else if (kind === 'revoke_links') { if (!confirm('Old resume links will stop working. Continue?')) return; body = { action: 'revoke_links' }; }
+    else if (kind === 'resend_email') body = { action: 'resend_email' };
+    else if (kind === 'transfer') { if (!confirm('Move this overdue student to the next batch (status Cancelled)?')) return; body = { action: 'transfer', note: prompt('Note (optional)') || '' }; }
+    else if (kind.startsWith('conflict_')) {
+      const resolution = { conflict_extra: 'extra_seat', conflict_refund: 'refund', conflict_transfer: 'transfer' }[kind];
+      if (!confirm('Resolve seat conflict: ' + resolution.replace('_', ' ') + '?')) return;
+      body = { action: 'resolve_conflict', resolution, note: prompt('Note (optional)') || '' };
+    }
+    if (!body) return;
+    const res = await programAction({ enrollmentId: id, ...body });
+    say(res.ok ? 'Done.' + (res.emailStatus ? ' Email: ' + res.emailStatus : '') : (res.error || 'Failed.'), res.ok);
+    if (res.ok) loadProgram();
+  }
+
+  async function loadProgram() {
+    const kpis = document.querySelector('#program-kpis');
     try {
       const res = await fetch('/api/admin/program', { headers: { Authorization: 'Bearer ' + sessionToken } });
       const data = await res.json();
       if (!data.ok) { kpis.textContent = data.error || 'Could not load.'; return; }
+      programData = data;
       const box = (label, value) => `<div style="padding:12px;border:1px solid #ffffff1f;border-radius:10px;background:#0b1224"><div style="font-size:11px;color:#9caaca">${label}</div><div style="font-size:22px;font-weight:700">${escapeHtml(value)}</div></div>`;
-      kpis.innerHTML = box('Enrolled', data.enrolled + ' / ' + data.seats) + box('Seats left', data.seatsLeft) +
-        box('Revenue', '₹' + Number(data.revenue).toLocaleString('en-IN')) + box('Webinar code used', data.withCode);
-      const head = '<thead><tr style="color:#9caaca">' + ['#', 'Paid at', 'Name', 'WhatsApp', 'Email', '₹', 'Code', 'Payment ID'].map(c => `<th style="padding:6px">${c}</th>`).join('') + '</tr></thead>';
-      const rows = data.rows.map((r, i) => `<tr>${td(data.rows.length - i)}${td(istTime(r.created_at))}${td(r.customer_name)}${td(r.customer_whatsapp)}${td(r.customer_email)}${td(Number(r.amount) / 100)}${td(Number(r.credit_applied) === 1 ? 'Yes' : 'No')}${td(r.payment_id)}</tr>`);
-      const empty = data.tableMissing ? 'Enrolment table missing in D1: run functions/migrations/0005_create_program_enrollments.sql once.' : 'No enrolments yet. Share the link above.';
-      tableEl.innerHTML = head + '<tbody>' + (rows.length ? rows.join('') : `<tr>${td(empty)}</tr>`) + '</tbody>';
-      document.querySelector('#program-updated').textContent = 'Updated ' + new Date().toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit' });
+      const inr = (n) => '₹' + Number(n || 0).toLocaleString('en-IN');
+      if (data.tableMissing) {
+        kpis.innerHTML = box('Legacy enrolled', data.legacy.enrolled + ' / ' + data.legacy.seats) + box('Legacy revenue', '₹' + Number(data.legacy.revenue).toLocaleString('en-IN'));
+      } else {
+        const k = data.kpis;
+        kpis.innerHTML = box('Seats reserved', k.seatsReserved + ' / ' + data.seats) + box('Seats left', k.seatsLeft) + box('Fully paid', k.fullyPaid) +
+          box('Seat reserved (balance due)', k.seatReserved) + box('Price pending', k.pricePending) + box('Overdue', k.overdue) +
+          box('Gross Collected', inr(k.grossCollected)) + box('Refunds Completed', inr(k.refundsCompleted) + ' (' + k.refundsCompletedCount + ')') +
+          box('Net Collected', inr(k.netCollected)) + box('Outstanding', inr(k.outstanding)) +
+          box('Refund pending', k.refundPending) + box('Coupon used', k.couponUsed) + box('Exceptions', k.exceptions);
+        if (data.money && !data.money.grossMatchesStudentTotals) {
+          kpis.innerHTML += box('⚠ Reconciliation', 'Gross ' + inr(data.money.grossCollected) + ' ≠ student totals ' + inr(data.money.studentAmountPaidTotal));
+        }
+      }
+      renderProgramTable();
+      renderProgramDetail();
+      document.querySelector('#program-updated').textContent = 'Updated ' + new Date().toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit' }) +
+        (data.legacy && data.legacy.enrolled ? ` · legacy ledger: ${data.legacy.enrolled} payment(s)` : '') +
+        (data.backfillExceptions && data.backfillExceptions.length ? ` · ${data.backfillExceptions.length} backfill exception(s)` : '');
     } catch {
       kpis.textContent = 'Could not reach the server.';
     }
   }
   document.querySelector('#program-refresh').addEventListener('click', loadProgram);
+  document.querySelector('#program-search').addEventListener('input', renderProgramTable);
+  document.querySelector('#program-filter').addEventListener('change', renderProgramTable);
   setInterval(() => { if (sessionToken && !document.querySelector('#program-panel').hidden) loadProgram(); }, 60000);
+
+  async function runBackfillUi(mode) {
+    const out = document.querySelector('#backfill-report');
+    out.textContent = mode === 'import' ? 'Importing…' : 'Running dry run…';
+    const res = await fetch('/api/admin/program-backfill', { method: 'POST', headers: { 'content-type': 'application/json', Authorization: 'Bearer ' + sessionToken }, body: JSON.stringify(mode === 'import' ? { mode, confirm: 'IMPORT' } : { mode }) });
+    const data = await res.json().catch(() => ({}));
+    if (!data.ok) { out.textContent = data.error || 'Failed.'; return; }
+    out.textContent = (data.dryRun ? 'DRY RUN (nothing written)\n' : 'IMPORTED\n') + JSON.stringify(data.counts, null, 2) +
+      '\n\nRECONCILIATION (compare legacyPayments / legacyAmount with Razorpay → Payments, product "VARS AI Builder Program")\n' + JSON.stringify(data.reconciliation, null, 2) + '\n\n' +
+      data.items.map((i) => `${i.paymentId} · ${i.name} · ₹${i.amount} → ${i.result}${i.reason ? ' (' + i.reason + ')' : ''}${i.seatConflict ? ' SEAT_CONFLICT' : ''}`).join('\n');
+    document.querySelector('#backfill-import').disabled = !data.dryRun;
+    if (!data.dryRun) loadProgram();
+  }
+  document.querySelector('#backfill-dry').addEventListener('click', () => runBackfillUi('dry-run'));
+  document.querySelector('#backfill-import').addEventListener('click', () => { if (confirm('Import the legacy payments shown in the dry run?')) runBackfillUi('import'); });
 
   const programMessage = 'Namaste 🙏 VARS AI Builder Program ki seats khul gayi hain!\n🗓 6–30 Jan · Wed + Sat raat 8 baje · 8 live sessions\n💻 Ek mahine mein AI se apna asli app banao, bina coding ke\n👥 Sirf 20 seats · pehle session ke baad pasand na aaye toh poora refund\n👉 Seat yahan book karo: https://varsaiacademy.com/program';
   async function copyText(text, label) {
