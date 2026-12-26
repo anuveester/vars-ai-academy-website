@@ -48,7 +48,7 @@ export async function onRequestPost({ request, env }) {
     const [me, phone, apps] = await Promise.all([
       graph("GET", "/me?fields=id,name", null, env),
       graph("GET", "/" + VARS_PHONE_NUMBER_ID + "?fields=display_phone_number,verified_name,name_status,quality_rating", null, env),
-      graph("GET", "/" + VARS_WABA_ID + "/subscribed_apps", null, env)
+      graph("GET", "/" + (/^\d+$/.test(String(data.waba || "")) ? data.waba : VARS_WABA_ID) + "/subscribed_apps", null, env)
     ]);
     return json({ me, phone, apps });
   }
