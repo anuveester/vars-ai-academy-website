@@ -19,7 +19,7 @@ import { onRequestGet as adminProgramApi } from "../functions/api/admin/program.
 
 const T = (isoIst) => Date.parse(isoIst);
 const BEFORE_DEADLINE = T("2026-12-28T10:00:00+05:30");
-const DEADLINE_SEC = T("2026-12-29T23:59:59+05:30") / 1000;
+const DEADLINE_SEC = T("2026-12-29T11:00:00+05:30") / 1000;
 const ORIGIN = "https://varsaiacademy.com";
 const ADMIN = "founder@example.com";
 
@@ -110,7 +110,7 @@ test("1. regular full payment: ₹2,999 → ENROLLED_PAID, seat reserved, confir
 
 test("2. coupon full payment: callback leaves price pending; verified webhook ≤ deadline locks ₹2,500", async (t) => {
   const { db, rz, env } = setup(t);
-  const o = await order(env, { type: "full", ...student(2), code: "webinar499" });
+  const o = await order(env, { type: "full", ...student(2), code: "webinar01499" });
   assert.equal(o.data.amount, 250000);
   const p = pay(rz, o.data.orderId);
   await callback(env, p);
@@ -150,7 +150,7 @@ test("3 + 5. regular booking ₹499 → balance ₹2,500 by 5 Jan 8 PM → balan
 
 test("4 + 6. coupon booking: price pending until webhook, then ₹2,500 locked, balance ₹2,001 paid", async (t) => {
   const { db, rz, env } = setup(t);
-  const o = await order(env, { type: "booking", ...student(4), code: "WEBINAR499" });
+  const o = await order(env, { type: "booking", ...student(4), code: "WEBINAR01499" });
   assert.equal(o.data.amount, 49900);
   const p = pay(rz, o.data.orderId);
   const v = await callback(env, p);
@@ -178,30 +178,30 @@ test("7. invalid coupon is refused before any seat hold or order", async (t) => 
   assert.equal(count(db, "SELECT COUNT(*) FROM program_students"), 0);
 });
 
-test("8. expired coupon: no ₹2,500 order after 29 Dec; capture event after deadline locks ₹2,999 + flag", async (t) => {
+test("8. expired coupon: no ₹2,500 order after 29 Dec 11:00; capture event after deadline locks ₹2,999 + flag", async (t) => {
   const { db, rz, env } = setup(t);
-  const o = await order(env, { type: "booking", ...student(8), code: "WEBINAR499" });
+  const o = await order(env, { type: "booking", ...student(8), code: "WEBINAR01499" });
   const p = pay(rz, o.data.orderId);
-  await hook(env, p, { createdAt: DEADLINE_SEC + 1 }); // 30 Dec 00:00:00 IST
+  await hook(env, p, { createdAt: DEADLINE_SEC + 1 }); // 29 Dec 11:00:01 IST
   const e = row(db, o.data.enrollmentId);
   assert.equal(e.final_amount, 299900);
   assert.match(e.flags, /COUPON_EXPIRED_AT_CAPTURE/);
   assert.equal(count(db, "SELECT COUNT(*) FROM coupon_usage"), 0);
-  t.mock.timers.setTime(T("2026-12-30T00:00:01+05:30"));
-  const late = await order(env, { type: "full", ...student(81), code: "WEBINAR499" });
+  t.mock.timers.setTime(T("2026-12-29T11:00:01+05:30"));
+  const late = await order(env, { type: "full", ...student(81), code: "WEBINAR01499" });
   assert.equal(late.status, 400);
   assert.match(late.data.error, /expired/);
 });
 
 test("9. a coupon cannot be reused: one live enrolment per email, one coupon_usage row per email", async (t) => {
   const { db, rz, env } = setup(t);
-  const o = await order(env, { type: "full", ...student(9), code: "WEBINAR499" });
+  const o = await order(env, { type: "full", ...student(9), code: "WEBINAR01499" });
   const p = pay(rz, o.data.orderId);
   await hook(env, p);
-  const again = await order(env, { type: "full", ...student(9), code: "WEBINAR499" });
+  const again = await order(env, { type: "full", ...student(9), code: "WEBINAR01499" });
   assert.equal(again.status, 409);
   assert.equal(count(db, "SELECT COUNT(*) FROM coupon_usage"), 1);
-  assert.throws(() => db.raw.prepare("INSERT INTO coupon_usage (coupon_code, enrollment_id, email_key, discount_amount, used_at) VALUES ('WEBINAR499','x','s9@example.com',49900,'t')").run(), /UNIQUE/);
+  assert.throws(() => db.raw.prepare("INSERT INTO coupon_usage (coupon_code, enrollment_id, email_key, discount_amount, used_at) VALUES ('WEBINAR01499','x','s9@example.com',49900,'t')").run(), /UNIQUE/);
 });
 
 // ---------- 10–15: idempotency and failures ----------
@@ -467,7 +467,7 @@ test("overdue: at 5 Jan 20:00:01 IST an unpaid balance becomes PAYMENT_OVERDUE, 
 
 test("price pending > 30 minutes shows PRICE_PENDING_TOO_LONG in the admin report; KPIs add up", async (t) => {
   const { db, rz, env } = setup(t);
-  const a = await order(env, { type: "booking", ...student(600), code: "WEBINAR499" });
+  const a = await order(env, { type: "booking", ...student(600), code: "WEBINAR01499" });
   await callback(env, pay(rz, a.data.orderId)); // no webhook
   const b = await order(env, { type: "full", ...student(601) });
   await callback(env, pay(rz, b.data.orderId));
