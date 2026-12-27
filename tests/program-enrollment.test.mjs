@@ -18,8 +18,8 @@ import { onRequestPost as backfillApi } from "../functions/api/admin/program-bac
 import { onRequestGet as adminProgramApi } from "../functions/api/admin/program.js";
 
 const T = (isoIst) => Date.parse(isoIst);
-const BEFORE_DEADLINE = T("2026-12-28T10:00:00+05:30");
-const DEADLINE_SEC = T("2026-12-29T11:00:00+05:30") / 1000;
+const BEFORE_DEADLINE = T("2026-12-27T13:00:00+05:30");
+const DEADLINE_SEC = T("2026-12-28T11:00:00+05:30") / 1000;
 const ORIGIN = "https://varsaiacademy.com";
 const ADMIN = "founder@example.com";
 
@@ -178,16 +178,16 @@ test("7. invalid coupon is refused before any seat hold or order", async (t) => 
   assert.equal(count(db, "SELECT COUNT(*) FROM program_students"), 0);
 });
 
-test("8. expired coupon: no ₹2,500 order after 29 Dec 11:00; capture event after deadline locks ₹2,999 + flag", async (t) => {
+test("8. expired coupon: no ₹2,500 order after 28 Dec 11:00; capture event after deadline locks ₹2,999 + flag", async (t) => {
   const { db, rz, env } = setup(t);
   const o = await order(env, { type: "booking", ...student(8), code: "WEBINAR01499" });
   const p = pay(rz, o.data.orderId);
-  await hook(env, p, { createdAt: DEADLINE_SEC + 1 }); // 29 Dec 11:00:01 IST
+  await hook(env, p, { createdAt: DEADLINE_SEC + 1 }); // 28 Dec 11:00:01 IST
   const e = row(db, o.data.enrollmentId);
   assert.equal(e.final_amount, 299900);
   assert.match(e.flags, /COUPON_EXPIRED_AT_CAPTURE/);
   assert.equal(count(db, "SELECT COUNT(*) FROM coupon_usage"), 0);
-  t.mock.timers.setTime(T("2026-12-29T11:00:01+05:30"));
+  t.mock.timers.setTime(T("2026-12-28T11:00:01+05:30"));
   const late = await order(env, { type: "full", ...student(81), code: "WEBINAR01499" });
   assert.equal(late.status, 400);
   assert.match(late.data.error, /expired/);

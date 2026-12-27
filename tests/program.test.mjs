@@ -6,10 +6,10 @@ import { onRequestPost as programVerify } from "../functions/api/program-verify.
 import { hmacSha256Hex } from "../functions/lib/admin-auth.js";
 import { createSqliteD1 } from "./helpers/sqlite-d1.mjs";
 
-const beforeDeadline = new Date("2026-12-28T10:00:00+05:30");
-const afterDeadline = new Date("2026-12-29T11:00:01+05:30");
+const beforeDeadline = new Date("2026-12-27T13:00:00+05:30");
+const afterDeadline = new Date("2026-12-28T11:00:01+05:30");
 
-test("quote: no code = ₹2,999; right code before 29 Dec 11:00 = ₹2,500; wrong or expired code = ₹2,999 with a reason", () => {
+test("quote: no code = ₹2,999; right code before 28 Dec 11:00 = ₹2,500; wrong or expired code = ₹2,999 with a reason", () => {
   assert.deepEqual(quote("", beforeDeadline), { amount: 299900, creditApplied: false });
   assert.deepEqual(quote(" webinar01499 ", beforeDeadline), { amount: 250000, creditApplied: true });
   assert.equal(quote("FREE100", beforeDeadline).codeError, "This code is not valid.");
@@ -148,8 +148,8 @@ test("programReport counts seats, revenue and code use, and flags a missing tabl
   assert.equal((await programReport(undefined)).seatsLeft, PROGRAM.seats);
 });
 
-test("coupon: batch-01 code only, valid for 48 hours after the 27 Dec webinar (till 29 Dec 11:00 IST)", () => {
+test("coupon: batch-01 code only, valid for 24 hours after the 27 Dec webinar starts (till 28 Dec 11:00 IST)", () => {
   assert.equal(quote("WEBINAR499", beforeDeadline).creditApplied, false); // old code retired
-  assert.equal(quote("WEBINAR01499", new Date("2026-12-29T11:00:00+05:30")).amount, 250000);
-  assert.equal(quote("WEBINAR01499", new Date("2026-12-29T11:00:01+05:30")).amount, 299900);
+  assert.equal(quote("WEBINAR01499", new Date("2026-12-28T11:00:00+05:30")).amount, 250000);
+  assert.equal(quote("WEBINAR01499", new Date("2026-12-28T11:00:01+05:30")).amount, 299900);
 });

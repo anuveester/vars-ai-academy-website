@@ -10,7 +10,7 @@ export const COHORT = {
   product: "VARS AI Builder Program",
   regularAmount: 299900,       // paise, ₹2,999
   bookingAmount: 49900,        // paise, ₹499 seat booking (part of the fee, not extra)
-  coupon: { code: "WEBINAR01499", discount: 49900, validUntilISO: "2026-12-29T11:00:00+05:30" },
+  coupon: { code: "WEBINAR01499", discount: 49900, validUntilISO: "2026-12-28T11:00:00+05:30" },
   seats: 20,
   holdMinutes: 15,
   firstSessionISO: "2027-01-06T20:00:00+05:30",
@@ -44,7 +44,7 @@ export function quote(code, now = new Date()) {
     return { amount: PROGRAM.fullAmount, creditApplied: false, codeError: "This code is not valid." };
   }
   if (now.getTime() > Date.parse(PROGRAM.creditDeadlineISO)) {
-    return { amount: PROGRAM.fullAmount, creditApplied: false, codeError: "This code expired on 29 December, 11:00 AM IST." };
+    return { amount: PROGRAM.fullAmount, creditApplied: false, codeError: "This code expired on 28 December, 11:00 AM IST." };
   }
   return { amount: PROGRAM.creditAmount, creditApplied: true };
 }
