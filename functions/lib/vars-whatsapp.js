@@ -1,6 +1,6 @@
 // VARS AI Academy API number +91 83183 52008 (Cloud API only, no phone app; Founder decision 26 Dec).
 // Handles its webhook: every user who writes to it gets an instant auto-reply pointing to the Founder's
-// own WhatsApp (9560141243), and their message is forwarded to that number:
+// own WhatsApp (6393539579 since 28 Dec; was 9560141243, restricted 27 Dec), and their message is forwarded to that number:
 //   - free-form text while the Founder's 24 h customer-service window is open (the Founder wrote to
 //     8318352008 within the last ~24 h),
 //   - otherwise held for HOLD_MS (so a "hi" from the Founder can still make it free), then ONE paid
@@ -11,15 +11,15 @@
 
 export const VARS_PHONE_NUMBER_ID = "1561650860357898";
 export const VARS_WABA_ID = "1144944881840321";
-export const FOUNDER_NUMBER = "919560141243";
+export const FOUNDER_NUMBER = "916393539579"; // Founder, 28 Dec: forward here instead of 9560141243
 export const HOLD_MS = 60 * 60 * 1000;            // Founder decision: wait 1 hour for a free window
 export const WINDOW_MS = 23.5 * 60 * 60 * 1000;   // a little under Meta's 24 h, to be safe
 export const AUTO_REPLY_GAP_MS = 12 * 60 * 60 * 1000;
 export const INVITE_TEMPLATE = "vars_free_webinar_27dec";
 export const ALERT_TEMPLATE = "vars_reply_alert";
 export const AUTO_REPLY_TEXT =
-  "Namaste! Is number par hum WhatsApp messages nahi dekh paate. Kripya 9560141243 par WhatsApp karein, " +
-  "wahan aapko jawab milega 👉 https://wa.me/919560141243\n– VARS AI Academy";
+  "Namaste! Is number par hum WhatsApp messages nahi dekh paate. Kripya 6393539579 par WhatsApp karein, " +
+  "wahan aapko jawab milega 👉 https://wa.me/916393539579\n– VARS AI Academy";
 
 const GRAPH = "https://graph.facebook.com/v23.0";
 const defaultFetch = (...args) => fetch(...args);
